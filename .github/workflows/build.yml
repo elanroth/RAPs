@@ -15,14 +15,11 @@ jobs:
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Fetch Mathlib cache
-        working-directory: acm
         run: lake exe cache get
-      - name: Build library and regression tests
-        working-directory: acm
+      - name: Build library and tests
         run: lake build
-      # `lake build` already compiles Test/AxiomGate.lean, whose `#guard_msgs` checks fail the
-      # build if any public theorem depends on `sorryAx` or a non-standard axiom. This step only
+      # `lake build` already compiles RAPsTest/AxiomGate.lean, whose `#guard_msgs` checks fail
+      # the build if a public theorem depends on `sorryAx` or a non-standard axiom. This step
       # prints the axiom lists so they appear in the job log.
       - name: Print axioms of the public theorems
-        working-directory: acm
-        run: lake env lean Test/AxiomGate.lean
+        run: lake env lean RAPsTest/AxiomGate.lean
