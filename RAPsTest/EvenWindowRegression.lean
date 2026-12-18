@@ -1,8 +1,7 @@
-import RAPs.BackForth.OddFiniteExtension
 import RAPs.BackForth.EvenFiniteExtension
-import RAPs.BackForth.EvenToOdd
 import RAPs.BackForth.LimitRestriction
 import RAPs.BackForth.Necessity
+import RAPs.BackForth.OddFiniteExtension
 
 /-!
 # Even-window specification regressions

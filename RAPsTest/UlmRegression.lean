@@ -1,5 +1,5 @@
-import Ulm.Extension
 import RAPs.BackForth.Algebraic
+import Ulm.Extension
 
 /-!
 # Ulm specification regressions

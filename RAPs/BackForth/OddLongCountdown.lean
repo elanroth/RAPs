@@ -1,4 +1,5 @@
-import RAPs.BackForth.EvenHighCountdown
+import RAPs.BackForth.EvenToOdd
+import RAPs.BackForth.FiniteEmbedding
 
 /-!
 # The cap-truncated finite countdown for the long odd response

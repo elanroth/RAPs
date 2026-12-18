@@ -1,4 +1,3 @@
-import RAPs.Scott.Tuples
 import RAPs.BackForth.Characterization
 
 /-!

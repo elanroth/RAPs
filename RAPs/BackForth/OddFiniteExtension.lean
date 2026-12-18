@@ -1,4 +1,3 @@
-import RAPs.BackForth.Algebraic
 import RAPs.BackForth.LocalFiniteEmbedding
 import RAPs.BackForth.OddLongCountdown
 

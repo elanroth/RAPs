@@ -1,5 +1,5 @@
-import RAPs.Scott.BackAndForth
-import RAPs.Scott.Domination
+import RAPs.BackForth.Characterization
+import RAPs.Scott.AlgebraicTail
 
 /-!
 # Scott-complexity target templates

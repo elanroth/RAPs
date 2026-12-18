@@ -1,4 +1,3 @@
-import RAPs.BackForth.EvenToOdd
 import RAPs.BackForth.EvenHighCountdown
 import RAPs.BackForth.LocalFiniteEmbedding
 
