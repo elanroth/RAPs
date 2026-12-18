@@ -47,7 +47,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     {α δ : Ordinal.{0}} (hδα : Order.succ δ ≤ α)
     {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFLimitCondData p hG hH α a b) :
-    AlgBFEvenCondData p hG hH δ a b :=
+    AlgBFEvenStrongCondData p hG hH δ a b :=
   C.toEven p hG hH hδα
 
 /-- The bounded odd response at a limit parameter produces the reversed
@@ -230,7 +230,7 @@ example {p : ℕ} [Fact p.Prime]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
     BFRel p (2 * α + 2) n a b ↔
-      AlgBFEvenExactCond p hG hH α a b :=
+      AlgBFEvenCond p hG hH α a b :=
   bf_even_iff_algebraic p hG hH α a b
 
 /-- Rank two transfers every finite independent family in a natural Ulm

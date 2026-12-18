@@ -43,7 +43,7 @@ def AlgBFEvenSufficiencyAt (α : Ordinal.{0}) : Prop :=
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} (a : Fin n → G) (b : Fin n → H),
-    AlgBFEvenCond p hG hH α a b → BFRel p (2 * α + 2) n a b
+    AlgBFEvenStrongCond p hG hH α a b → BFRel p (2 * α + 2) n a b
 
 /-- Limit/zero sufficiency at the literal relation rank `α`. -/
 def AlgBFLimitSufficiencyAt (α : Ordinal.{0}) : Prop :=
@@ -66,7 +66,7 @@ theorem AlgBFEvenSufficiencyAt.of_odd
     {α : Ordinal.{0}} (hOdd : AlgBFOddSufficiencyAt.{u} p α) :
     AlgBFEvenSufficiencyAt.{u} p α := by
   rintro G H _ _ _ _ hG hH n a b ⟨C⟩
-  exact bf_even_of_evenData_of_oddSufficiency p hG hH C (hOdd hH hG)
+  exact bf_even_of_strongEvenData_of_oddSufficiency p hG hH C (hOdd hH hG)
 
 /-- The limit/zero sufficiency package is closed at rank zero. -/
 theorem AlgBFLimitSufficiencyAt.zero : AlgBFLimitSufficiencyAt.{u} p 0 :=
@@ -332,7 +332,7 @@ def AlgBFEvenNecessityAt (α : Ordinal.{0}) : Prop :=
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} (a : Fin n → G) (b : Fin n → H),
-    BFRel p (2 * α + 2) n a b → AlgBFEvenExactCond p hG hH α a b
+    BFRel p (2 * α + 2) n a b → AlgBFEvenCond p hG hH α a b
 
 /-- Limit/zero necessity at the literal relation rank `α`. -/
 def AlgBFLimitNecessityAt (α : Ordinal.{0}) : Prop :=
@@ -359,7 +359,7 @@ theorem algBFNecessityAtRank (γ : Ordinal.{0}) :
   · rintro α rfl G H _ _ _ _ hG hH n a b
     exact AlgBFNecessity.odd_necessity_of_BFRel p hG hH
   · rintro α rfl G H _ _ _ _ hG hH n a b
-    exact AlgBFNecessity.even_exact_of_BFRel_even p hG hH
+    exact AlgBFNecessity.even_necessity_of_BFRel p hG hH
   · rintro (hlimit | rfl) G H _ _ _ _ hG hH n a b
     · exact AlgBFNecessity.limit_necessity_of_BFRel p hG hH hlimit
     · exact (bf_limit_iff_algebraic_zero p hG hH a b).mp
@@ -415,9 +415,9 @@ theorem bf_even_iff_algebraic
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
     BFRel p (2 * α + 2) n a b ↔
-      AlgBFEvenExactCond p hG hH α a b :=
-  ⟨AlgBFNecessity.even_exact_of_BFRel_even p hG hH, fun ⟨C⟩ ↦
-    bf_even_of_exactEvenData_of_oddSufficiency p hG hH C (algBFOddSufficiency p α hH hG)⟩
+      AlgBFEvenCond p hG hH α a b :=
+  ⟨AlgBFNecessity.even_necessity_of_BFRel p hG hH, fun ⟨C⟩ ↦
+    bf_even_of_evenData_of_oddSufficiency p hG hH C (algBFOddSufficiency p α hH hG)⟩
 
 /-- Compatibility name retained for code written during packets E1--E4.
 New code should use `bf_even_iff_algebraic`. -/
@@ -425,10 +425,10 @@ theorem bf_even_exact_iff_algebraic
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
     BFRel p (2 * α + 2) n a b ↔
-      AlgBFEvenExactCond p hG hH α a b :=
+      AlgBFEvenCond p hG hH α a b :=
   bf_even_iff_algebraic p hG hH α a b
 
-/-- The legacy crossed algebraic package is a strong sufficient condition.
+/-- The crossed strengthening `AlgBFEvenStrongCond` is a sufficient condition.
 
 The converse is false for arbitrary countable ambient groups: an infinite
 direct sum of `Z/p²` absorbs one additional `Z/p` direction in every finite
@@ -465,7 +465,7 @@ structure AlgBFCharacterizationAtRank (γ : Ordinal.{0}) : Prop where
       [Countable G] [Countable H]
       (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
       {n : ℕ} (a : Fin n → G) (b : Fin n → H),
-      BFRel p γ n a b ↔ AlgBFEvenExactCond p hG hH α a b
+      BFRel p γ n a b ↔ AlgBFEvenCond p hG hH α a b
   limit : (Order.IsSuccLimit γ ∨ γ = 0) →
     ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H]
       [Countable G] [Countable H]

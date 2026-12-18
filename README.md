@@ -42,7 +42,7 @@ ACM back-and-forth relation `(G, a) ≤_α (H, b)`.
 ```lean
 -- acm/Lib/BackForth/Characterization.lean
 theorem bf_odd_iff_algebraic   : BFRel p (2 * α + 1) n a b ↔ AlgBFOddCond p hG hH α a b
-theorem bf_even_iff_algebraic  : BFRel p (2 * α + 2) n a b ↔ AlgBFEvenExactCond p hG hH α a b
+theorem bf_even_iff_algebraic  : BFRel p (2 * α + 2) n a b ↔ AlgBFEvenCond p hG hH α a b
 theorem bf_limit_iff_algebraic (hα : Order.IsSuccLimit α ∨ α = 0) :
                                  BFRel p α n a b ↔ AlgBFLimitCond p hG hH α a b
 

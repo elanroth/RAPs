@@ -20,7 +20,7 @@ example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     {m : ℕ} (c : Fin m → H) :
     Nonempty (EvenFiniteTupleHighMapData p hG hH
       (EvenHighCountdown.Context.ofStrong p hG hH C) c) :=
@@ -33,7 +33,7 @@ example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     {m : ℕ} (c : Fin m → H)
     (M : EvenFiniteTupleHighMapData p hG hH
       (EvenHighCountdown.Context.ofStrong p hG hH C) c) :
@@ -48,11 +48,11 @@ example {p : ℕ} [Fact p.Prime]
     [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     {m : ℕ} (c : Fin m → H) :
     Nonempty (EvenFiniteTupleOddMapData p hG hH
       (EvenHighCountdown.Context.ofStrong p hG hH C) c) :=
-  exists_evenFiniteTupleOddMapData p hG hH C c
+  exists_evenFiniteTupleOddMapData_of_strongEvenData p hG hH C c
 
 /-- The exact enlarged odd response now follows unconditionally from current
 even data in the countable ambient setting. -/
@@ -61,9 +61,9 @@ example {p : ℕ} [Fact p.Prime]
     [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b) :
+    (C : AlgBFEvenStrongCondData p hG hH α a b) :
     EvenFiniteTupleOddResponses p hG hH α a b :=
-  evenFiniteTupleOddResponses p hG hH C
+  evenFiniteTupleOddResponses_of_strongEvenData p hG hH C
 
 /-- Map-sensitive responses still expose a useful intermediate seam and package
 the unchanged ambient clauses automatically. -/
@@ -72,7 +72,7 @@ example {p : ℕ} [Fact p.Prime]
     [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (hmap : ∀ (m : ℕ) (c : Fin m → H),
       Nonempty (EvenFiniteTupleOddMapData p hG hH
         (EvenHighCountdown.Context.ofStrong p hG hH C) c)) :
@@ -100,8 +100,8 @@ example {p : ℕ} [Fact p.Prime]
     [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (hOdd : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
       AlgBFOddCond p hH hG α u v → BFRel p (2 * α + 1) k u v) :
     BFRel p (2 * α + 2) n a b :=
-  bf_even_of_evenData_of_oddSufficiency p hG hH C hOdd
+  bf_even_of_strongEvenData_of_oddSufficiency p hG hH C hOdd

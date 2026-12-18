@@ -1316,7 +1316,7 @@ inequalities.  Pairing them yields the even length dichotomy and exact height
 matching below `ω`.  Rank two itself supplies the absolute window comparison;
 the marked comparison remains an explicit strengthening and is not necessary
 in arbitrary countable ambient groups (see the infinite-reserve note above). -/
-theorem even_zero_of_BFRel_two_of_markedWindow
+theorem evenStrong_zero_of_BFRel_two_of_markedWindow
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -1324,7 +1324,7 @@ theorem even_zero_of_BFRel_two_of_markedWindow
     (hmarked : ∀ β : Ordinal.{0}, 0 ≤ β → β < ω →
       markedGradedInvariant p (tupleSubgroup a) β ≤
         markedGradedInvariant p (tupleSubgroup b) β) :
-    AlgBFEvenCond p hG hH 0 a b := by
+    AlgBFEvenStrongCond p hG hH 0 a b := by
   obtain ⟨C⟩ := odd_zero_necessity_of_BFRel_one p hG hH (BFRel_antitone p (by norm_num) a b h)
   obtain ⟨D⟩ := odd_zero_necessity_of_BFRel_one p hH hG (swapped_BFRel_one_of_BFRel_two p h)
   exact ⟨{
@@ -1348,12 +1348,12 @@ The reverse room comparison comes from reversed odd-zero necessity after the
 inverse tuple map has been identified and its nonnegative jump-kernel summand
 discarded.  The two odd directions also supply the common length and marked
 height fields. -/
-theorem even_zero_exact_of_BFRel_two
+theorem even_zero_of_BFRel_two
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel p 2 n a b) :
-    AlgBFEvenExactCond p hG hH 0 a b := by
+    AlgBFEvenCond p hG hH 0 a b := by
   obtain ⟨C⟩ := odd_zero_necessity_of_BFRel_one p hG hH (BFRel_antitone p (by norm_num) a b h)
   obtain ⟨D⟩ := odd_zero_necessity_of_BFRel_one p hH hG (swapped_BFRel_one_of_BFRel_two p h)
   refine ⟨{
@@ -1381,12 +1381,12 @@ the exact length and marked-height fields.  N1 supplies the ordinary Ulm
 comparison in the active block; finite-stage cancellation converts it to the
 standard-Hill comparison.  The reversed odd room--kernel budget supplies
 reverse room after its nonnegative kernel term is discarded. -/
-theorem even_exact_of_BFRel_even
+theorem even_necessity_of_BFRel
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {alpha : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel p (2 * alpha + 2) n a b) :
-    AlgBFEvenExactCond p hG hH alpha a b := by
+    AlgBFEvenCond p hG hH alpha a b := by
   obtain ⟨C⟩ := odd_necessity_of_BFRel p hG hH
     (BFRel_antitone p (by simp) a b h : BFRel p (2 * alpha + 1) n a b)
   obtain ⟨D⟩ := odd_necessity_of_BFRel p hH hG (swapped_BFRel_odd_of_BFRel_even p h)
@@ -1447,7 +1447,7 @@ theorem ulmLength_eq_of_lt_limitBase
     (ulmLength p (G := G) hG : Ordinal.{0}) =
       (ulmLength p (G := H) hH : Ordinal.{0}) := by
   obtain ⟨delta, hdelta, r, hr, hlength⟩ := lt_mul_iff.mp hshort
-  obtain ⟨E⟩ := even_exact_of_BFRel_even p hG hH
+  obtain ⟨E⟩ := even_necessity_of_BFRel p hG hH
     (BFRel_antitone p (two_mul_add_two_lt halpha hdelta).le a b h)
   exact (E.lengths.resolve_right fun hl ↦
     hl.1.not_gt (hlength.trans_lt ((add_lt_add_iff_left _).2 hr))).1

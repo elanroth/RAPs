@@ -13,7 +13,7 @@ internal strong sufficient condition.
 
 The parameter shapes are:
 - Odd (γ = 2α+1): `AlgBFOddCond`
-- Even (γ = 2α+2): `AlgBFEvenExactCond`
+- Even (γ = 2α+2): `AlgBFEvenCond`
 - Limit (relation level `α`, algebraic cutoff `ω·α`): `AlgBFLimitCond`
 -/
 
@@ -46,7 +46,7 @@ theorem ScottBFRel_eq_even [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
     ScottBFRel p hG hH (2 * α + 2) a b ↔
-      AlgBFEvenExactCond p hG hH α a b :=
+      AlgBFEvenCond p hG hH α a b :=
   bf_even_iff_algebraic p hG hH α a b
 
 /-- The crossed package remains available under an explicitly strong name. -/

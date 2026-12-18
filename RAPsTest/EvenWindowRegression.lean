@@ -48,7 +48,7 @@ example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenExactCondData p hG hH α a b) :
+    (C : AlgBFEvenCondData p hG hH α a b) :
     IsHeightPresBelowOn p C.iso.equiv.toAddMonoidHom (ω * α + ω) :=
   C.heightPresBelowCap p hG hH
 
@@ -59,9 +59,9 @@ example {p : ℕ} [Fact p.Prime]
     [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenExactCondData p hG hH α a b) :
+    (C : AlgBFEvenCondData p hG hH α a b) :
     AlgebraicBFConditions.EvenFiniteTupleOddResponses p hG hH α a b :=
-  AlgebraicBFConditions.evenFiniteTupleOddResponses_of_exactData
+  AlgebraicBFConditions.evenFiniteTupleOddResponses_of_evenData
     p hG hH C
 
 /-- Exact-even data implies the even successor once odd sufficiency is known
@@ -71,11 +71,11 @@ example {p : ℕ} [Fact p.Prime]
     [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenExactCondData p hG hH α a b)
+    (C : AlgBFEvenCondData p hG hH α a b)
     (hOdd : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
       AlgBFOddCond p hH hG α u v → BFRel p (2 * α + 1) k u v) :
     BFRel p (2 * α + 2) n a b :=
-  AlgebraicBFConditions.bf_even_of_exactEvenData_of_oddSufficiency
+  AlgebraicBFConditions.bf_even_of_evenData_of_oddSufficiency
     p hG hH C hOdd
 
 /-- The old package has a single guarded adapter to the exact package; callers
@@ -85,13 +85,13 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (hhill : ∀ β : Ordinal.{0}, ω * α ≤ β → β < ω * α + ω →
       hillInvariant p (tupleSubgroup b) β = hillInvariant p (tupleSubgroup a) β)
     (hroom : ∀ β : Ordinal.{0}, ω * α ≤ β → β < ω * α + ω →
       roomInvariant p (tupleSubgroup a) β = roomInvariant p (tupleSubgroup b) β) :
-    AlgBFEvenExactCondData p hG hH α a b :=
-  C.toExactData_of_windowEq p hG hH hhill hroom
+    AlgBFEvenCondData p hG hH α a b :=
+  C.toEvenCondData_of_windowEq p hG hH hhill hroom
 
 /-- The compiled overhang bridge discharges both equality hypotheses for the
 established crossed package in countable reduced ambient groups. -/
@@ -100,9 +100,9 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b) :
-    AlgBFEvenExactCondData p hG hH α a b :=
-  C.toExactData p hG hH
+    (C : AlgBFEvenStrongCondData p hG hH α a b) :
+    AlgBFEvenCondData p hG hH α a b :=
+  C.toEvenCondData p hG hH
 
 /-- Rank two now supplies the exact-even candidate at the base without the
 rejected opposite marked-graded hypothesis. -/
@@ -112,8 +112,8 @@ example {p : ℕ} [Fact p.Prime]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {a : Fin n → G} {b : Fin n → H}
     (h : BFRel p 2 n a b) :
-    AlgBFEvenExactCond p hG hH 0 a b :=
-  AlgBFNecessity.even_zero_exact_of_BFRel_two p hG hH h
+    AlgBFEvenCond p hG hH 0 a b :=
+  AlgBFNecessity.even_zero_of_BFRel_two p hG hH h
 
 /-- The finite-mark transfer is independent of reducedness, countability, and
 the back-and-forth relation. -/
@@ -148,7 +148,7 @@ example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (hroom : ∀ β : Ordinal.{0}, ω * α ≤ β → β < ω * α + ω →
       roomInvariant p (tupleSubgroup b) β ≤ roomInvariant p (tupleSubgroup a) β) :
     Nonempty (AlgBFOddCondData p hG hH α a b) :=
@@ -160,7 +160,7 @@ example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (β : Ordinal.{0}) (hbase : ω * α ≤ β) (hcap : β < ω * α + ω) :
     ulmInvariant p β (G := G) = ulmInvariant p β (G := H) ∧
       markedGradedInvariant p (tupleSubgroup a) β =
@@ -182,7 +182,7 @@ example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (hshort :
       (ulmLength p (G := G) hG : Ordinal.{0}) =
           (ulmLength p (G := H) hH : Ordinal.{0}) ∧
@@ -199,7 +199,7 @@ example {p : ℕ} [Fact p.Prime]
     [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b) :
+    (C : AlgBFEvenStrongCondData p hG hH α a b) :
     Nonempty (AlgBFOddCondData p hG hH α a b) :=
   ⟨C.toOddData p hG hH⟩
 
@@ -210,7 +210,7 @@ example {p : ℕ} [Fact p.Prime]
     [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b) :
+    (C : AlgBFEvenStrongCondData p hG hH α a b) :
     Nonempty (AlgBFOddCondData p hH hG α b a) :=
   ⟨C.toOddDataSymm p hG hH⟩
 
@@ -227,7 +227,7 @@ example {p : ℕ} [Fact p.Prime]
     (d : Fin m → H) :
     ∃ c : Fin m → G,
       Nonempty
-        (AlgBFEvenCondData p hH hG δ (Fin.append b d) (Fin.append a c)) :=
+        (AlgBFEvenStrongCondData p hH hG δ (Fin.append b d) (Fin.append a c)) :=
   AlgebraicBFConditions.exists_finiteTuple_evenPredecessorData_of_oddData_of_boundedTarget
     p hG hH C hGcap d
 
@@ -242,7 +242,7 @@ example {p : ℕ} [Fact p.Prime]
     (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) <
       ω * Order.succ δ + ω)
     (hEven : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
-      AlgBFEvenCond p hH hG δ u v → BFRel p (2 * δ + 2) k u v) :
+      AlgBFEvenStrongCond p hH hG δ u v → BFRel p (2 * δ + 2) k u v) :
     BFRel p (2 * Order.succ δ + 1) n a b :=
   AlgebraicBFConditions.bf_odd_succ_of_oddData_of_boundedTarget_of_evenSufficiency
     p hG hH C hGcap hEven

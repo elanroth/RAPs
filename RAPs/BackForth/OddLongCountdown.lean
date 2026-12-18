@@ -172,7 +172,7 @@ theorem exists_target_root_outside_range
   let R : AddSubgroup G := AddMonoidHom.range raw
   obtain ⟨w₁, hw₁, hpw₁⟩ := (mem_ulmSubgroup_succ_iff p ρ y).1 hy
   have hPinf : Set.Infinite (pSocleAt p ρ (G := G) : Set G) :=
-    AlgBFEvenCondData.infinite_pSocleAt_of_longWindow
+    AlgBFEvenStrongCondData.infinite_pSocleAt_of_longWindow
       p hG hlong hbase hcap
   have hRfinite : Set.Finite (R : Set G) := by
     letI : Finite S := hSfinite.to_subtype

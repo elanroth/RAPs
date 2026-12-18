@@ -25,13 +25,13 @@ variable (p : ℕ) [Fact p.Prime]
 variable {G H : Type u} [AddCommGroup G] [AddCommGroup H]
 variable {n : ℕ}
 
-namespace AlgBFEvenCondData
+namespace AlgBFEvenStrongCondData
 
 /-- The even height clause is exactly filtration preservation below its cap. -/
 theorem heightPresBelowCap
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b) :
+    (C : AlgBFEvenStrongCondData p hG hH α a b) :
     IsHeightPresBelowOn p C.iso.equiv.toAddMonoidHom (ω * α + ω) := by
   intro γ hγ x
   rw [mem_ulmSubgroup_iff_le_ulmHeight, mem_ulmSubgroup_iff_le_ulmHeight]
@@ -45,7 +45,7 @@ theorem heightPresBelowCap
 theorem jumpKernelInvariant_eq_zero_belowCap
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (β : Ordinal.{0}) (hβ : β < ω * α + ω) :
     jumpKernelInvariant p C.iso.equiv.toAddMonoidHom
         (fun x hx ↦ (C.heightPresBelowCap p hG hH
@@ -62,7 +62,7 @@ correction needed for cardinal cancellation. -/
 theorem window_eq
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (β : Ordinal.{0}) (hbase : ω * α ≤ β) (hcap : β < ω * α + ω) :
     ulmInvariant p β (G := G) = ulmInvariant p β (G := H) ∧
       markedGradedInvariant p (tupleSubgroup a) β =
@@ -92,7 +92,7 @@ arguments used in the even response. -/
 theorem ulm_eq_belowCap
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (β : Ordinal.{0}) (hβ : β < ω * α + ω) :
     ulmInvariant p β (G := H) = ulmInvariant p β (G := G) := by
   by_cases hbase : β < ω * α
@@ -105,8 +105,8 @@ the two ambient groups are exchanged. -/
 noncomputable def symm
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b) :
-    AlgBFEvenCondData p hH hG α b a := by
+    (C : AlgBFEvenStrongCondData p hG hH α a b) :
+    AlgBFEvenStrongCondData p hH hG α b a := by
   let hsymm : ∀ x : tupleSubgroup a,
       (ulmHeight p (x : G) = ulmHeight p (C.iso.equiv.symm x : H) ∧
         ulmHeight p (x : G) < ω * α + ω) ∨
@@ -158,7 +158,7 @@ equality gives room equality. -/
 theorem roomInvariant_eq_of_shortLengths
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (hshort :
       (ulmLength p (G := G) hG : Ordinal.{0}) =
           (ulmLength p (G := H) hH : Ordinal.{0}) ∧
@@ -217,7 +217,7 @@ theorem roomDomination
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b) :
+    (C : AlgBFEvenStrongCondData p hG hH α a b) :
     ∀ β : Ordinal.{0}, ω * α ≤ β → β < ω * α + ω →
       roomInvariant p (tupleSubgroup b) β ≤
         roomInvariant p (tupleSubgroup a) β := by
@@ -231,12 +231,12 @@ theorem roomDomination
 /-- The established crossed package implies the exact Hill/room candidate.
 The Hill equality uses the mark-only overhang transport; room equality uses
 the same short/long split as the even-to-odd restriction. -/
-noncomputable def toExactData
+noncomputable def toEvenCondData
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b) :
-    AlgBFEvenExactCondData p hG hH α a b := by
+    (C : AlgBFEvenStrongCondData p hG hH α a b) :
+    AlgBFEvenCondData p hG hH α a b := by
   have hhill : ∀ β : Ordinal.{0}, ω * α ≤ β → β < ω * α + ω →
       hillInvariant p (tupleSubgroup b) β =
         hillInvariant p (tupleSubgroup a) β := by
@@ -260,7 +260,7 @@ noncomputable def toExactData
     · exact (roomInvariant_eq_of_infiniteSocles p hG hH β
         (infinite_pSocleAt_of_longWindow p hG hlong.1 hbase hcap)
         (infinite_pSocleAt_of_longWindow p hH hlong.2 hbase hcap)).symm
-  exact C.toExactData_of_windowEq p hG hH hhill hroom
+  exact C.toEvenCondData_of_windowEq p hG hH hhill hroom
 
 /-- The complete room comparison from even data, conditional only on the
 classical Kaplansky consequence used in the long-length branch.
@@ -274,7 +274,7 @@ theorem roomDomination_of_kaplanskyLongSocles
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (hGkap : ω * α + ω ≤ (ulmLength p (G := G) hG : Ordinal.{0}) →
       ∀ β : Ordinal.{0}, β < ω * α + ω →
         Set.Infinite (pSocleAt p β (G := G) : Set G))
@@ -299,7 +299,7 @@ remaining map-free room hypothesis from even data. -/
 noncomputable def toOddData_of_roomDom
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (hroom : ∀ β : Ordinal.{0}, ω * α ≤ β → β < ω * α + ω →
       roomInvariant p (tupleSubgroup b) β ≤ roomInvariant p (tupleSubgroup a) β) :
     AlgBFOddCondData p hG hH α a b := by
@@ -361,7 +361,7 @@ noncomputable def toOddData_of_kaplanskyLongSocles
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (hGkap : ω * α + ω ≤ (ulmLength p (G := G) hG : Ordinal.{0}) →
       ∀ β : Ordinal.{0}, β < ω * α + ω →
         Set.Infinite (pSocleAt p β (G := G) : Set G))
@@ -379,7 +379,7 @@ noncomputable def toOddData
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b) :
+    (C : AlgBFEvenStrongCondData p hG hH α a b) :
     AlgBFOddCondData p hG hH α a b :=
   C.toOddData_of_roomDom p hG hH (C.roomDomination p hG hH)
 
@@ -388,8 +388,8 @@ noncomputable def toOddDataSymm
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b) :
+    (C : AlgBFEvenStrongCondData p hG hH α a b) :
     AlgBFOddCondData p hH hG α b a :=
   (C.symm p hG hH).toOddData p hH hG
 
-end AlgBFEvenCondData
+end AlgBFEvenStrongCondData

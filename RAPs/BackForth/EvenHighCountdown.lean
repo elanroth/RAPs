@@ -80,7 +80,7 @@ Ulm equality below the cap. -/
 noncomputable def ofStrong
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b) :
+    (C : AlgBFEvenStrongCondData p hG hH α a b) :
     Context p hG hH α a b where
   iso := C.iso
   lengths := C.lengths
@@ -97,10 +97,10 @@ noncomputable def ofStrong
 /-- The exact candidate supplies the same countdown interface.  Below the odd
 base it uses the unchanged ambient Ulm equality.  Inside the active window it
 transfers the initial Hill domination to the current finite exact stage. -/
-noncomputable def ofExact
+noncomputable def ofEvenData
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenExactCondData p hG hH α a b) :
+    (C : AlgBFEvenCondData p hG hH α a b) :
     Context p hG hH α a b where
   iso := C.iso
   lengths := C.lengths
@@ -148,20 +148,20 @@ end Context
 
 /-- The established crossed package can be used wherever the countdown's
 smaller context interface is expected. -/
+noncomputable instance instCoeEvenStrongCondDataContext
+    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
+    {alpha : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H} :
+    Coe (AlgBFEvenStrongCondData p hG hH alpha a b)
+      (Context p hG hH alpha a b) where
+  coe := Context.ofStrong p hG hH
+
+/-- The exact Hill--room package supplies the same countdown interface. -/
 noncomputable instance instCoeEvenCondDataContext
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {alpha : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H} :
     Coe (AlgBFEvenCondData p hG hH alpha a b)
       (Context p hG hH alpha a b) where
-  coe := Context.ofStrong p hG hH
-
-/-- The exact Hill--room package supplies the same countdown interface. -/
-noncomputable instance instCoeEvenExactCondDataContext
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {alpha : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H} :
-    Coe (AlgBFEvenExactCondData p hG hH alpha a b)
-      (Context p hG hH alpha a b) where
-  coe := Context.ofExact p hG hH
+  coe := Context.ofEvenData p hG hH
 
 /-- A finite stage of the Case 2 high countdown.
 
@@ -327,7 +327,7 @@ theorem exists_high_target_outside_range
   rw [mem_ulmSubgroup_succ_iff] at hySucc
   obtain ⟨w₁, hw₁, hpw₁⟩ := hySucc
   have hPinf : Set.Infinite (pSocleAt p (ω * α + N) (G := G) : Set G) :=
-    AlgBFEvenCondData.infinite_pSocleAt_of_longWindow p hG hlong le_self_add
+    AlgBFEvenStrongCondData.infinite_pSocleAt_of_longWindow p hG hlong le_self_add
       ((add_lt_add_iff_left _).2 (Ordinal.natCast_lt_omega0 N))
   have hRfinite : Set.Finite (R : Set G) := by
     letI : Finite S := hSfinite.to_subtype

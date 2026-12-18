@@ -62,7 +62,7 @@ noncomputable def AlgBFLimitCondData.toEven
     {α δ : Ordinal.{0}} (hδα : Order.succ δ ≤ α)
     {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFLimitCondData p hG hH α a b) :
-    AlgBFEvenCondData p hG hH δ a b := by
+    AlgBFEvenStrongCondData p hG hH δ a b := by
   let L : AlgBFLimitCondData p hG hH (Order.succ δ) a b :=
     C.restrict p hG hH hδα
   have hcut : ω * Order.succ δ = ω * δ + ω := Ordinal.mul_succ _ _
@@ -96,5 +96,5 @@ theorem AlgBFLimitCond.toEven
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α δ : Ordinal.{0}} (hδα : Order.succ δ ≤ α)
     {a : Fin n → G} {b : Fin n → H} :
-    AlgBFLimitCond p hG hH α a b → AlgBFEvenCond p hG hH δ a b :=
+    AlgBFLimitCond p hG hH α a b → AlgBFEvenStrongCond p hG hH δ a b :=
   fun ⟨C⟩ ↦ ⟨C.toEven p hG hH hδα⟩

@@ -126,9 +126,10 @@ def GeneratedHeightsThreeBand
 
 /-! ### Odd case conditions (Theorem 1.2, part 1) -/
 
-/-! ### Legacy strong even case -/
+/-! ### Strong even case -/
 
-/-- **The legacy crossed-window sufficient strengthening.**
+/-- **The crossed-window strengthening of the even condition.**  It is sufficient
+for the even relation but not necessary; the proof uses it internally.
 
 This keeps the source-facing crossed window package: absolute Ulm domination
 runs from the right ambient group to the left, while marked-graded domination
@@ -143,7 +144,7 @@ The isomorphism is shared.  Previously `tuple_iso` and `heights` each
 
 No jump map appears here, so unlike the odd case this carries no injectivity
 clause; the data is nonetheless kept as data so that clause (e) can name `iso`. -/
-structure AlgBFEvenCondData
+structure AlgBFEvenStrongCondData
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Type u where
   /-- (a) `g` extends to an isomorphism `⟨b̄⟩ → ⟨ā⟩`. -/
@@ -167,27 +168,18 @@ structure AlgBFEvenCondData
     (((ω * α + ω : Ordinal.{0}) : WithTop Ordinal.{0}) ≤ ulmHeight p (x : H) ∧
       ((ω * α + ω : Ordinal.{0}) : WithTop Ordinal.{0}) ≤ ulmHeight p (iso.equiv x : G))
 
-/-- Compatibility proposition for the legacy crossed-window strengthening.
-New public statements should use `AlgBFEvenExactCond`. -/
-def AlgBFEvenCond
+/-- Proposition form of the crossed-window strengthening `AlgBFEvenStrongCondData`;
+the even condition of the characterization theorem is `AlgBFEvenCond`. -/
+def AlgBFEvenStrongCond
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Prop :=
-  Nonempty (AlgBFEvenCondData p hG hH α a b)
+  Nonempty (AlgBFEvenStrongCondData p hG hH α a b)
 
-/-- Explicit name for the legacy crossed-window sufficient strengthening.
-The shorter `AlgBFEvenCondData` name remains as an implementation compatibility
-alias for the established construction modules; it is not the exact public
-even condition. -/
-abbrev AlgBFEvenStrongCondData := AlgBFEvenCondData
-
-/-- Proposition form of the legacy crossed-window sufficient strengthening. -/
-abbrev AlgBFEvenStrongCond := AlgBFEvenCond
-
-/-- The exact-even condition.  It deliberately duplicates the
-non-window fields of `AlgBFEvenCondData` while replacing only its crossed
-marked/ambient window by `EvenWindowHillRoom`.  The old data remains the input
+/-- The even condition of the characterization theorem.  It deliberately duplicates the
+non-window fields of `AlgBFEvenStrongCondData` while replacing only its crossed
+marked/ambient window by `EvenWindowHillRoom`.  The strong data remains the input
 to the established sufficiency development. -/
-structure AlgBFEvenExactCondData
+structure AlgBFEvenCondData
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Type u where
   iso : TupleIsoMap a b
@@ -207,18 +199,18 @@ structure AlgBFEvenExactCondData
       ((ω * α + ω : Ordinal.{0}) : WithTop Ordinal.{0}) ≤ ulmHeight p (iso.equiv x : G))
 
 /-- Proposition form of the exact-even condition. -/
-def AlgBFEvenExactCond
+def AlgBFEvenCond
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Prop :=
-  Nonempty (AlgBFEvenExactCondData p hG hH α a b)
+  Nonempty (AlgBFEvenCondData p hG hH α a b)
 
-namespace AlgBFEvenExactCondData
+namespace AlgBFEvenCondData
 
 /-- Exact-even height data gives filtration equivalence below the cap. -/
 theorem heightPresBelowCap
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenExactCondData p hG hH α a b) :
+    (C : AlgBFEvenCondData p hG hH α a b) :
     IsHeightPresBelowOn p C.iso.equiv.toAddMonoidHom (ω * α + ω) := by
   intro γ hγ x
   rw [mem_ulmSubgroup_iff_le_ulmHeight, mem_ulmSubgroup_iff_le_ulmHeight]
@@ -227,30 +219,30 @@ theorem heightPresBelowCap
   · have hγ : (γ : WithTop Ordinal.{0}) ≤ ↑(ω * α + ω) := WithTop.coe_le_coe.mpr hγ.le
     exact iff_of_true (hγ.trans h.1) (hγ.trans h.2)
 
-end AlgBFEvenExactCondData
+end AlgBFEvenCondData
 
-namespace AlgBFEvenCondData
+namespace AlgBFEvenStrongCondData
 
 /-- Convert the established crossed data to exact-even data once the two
 window equalities have been supplied.  This deliberately makes the missing
 overhang theorem an explicit hypothesis: `window_eq` alone is only
 marked-graded equality and is insufficient for `hill_eq`. -/
-noncomputable def toExactData_of_windowEq
+noncomputable def toEvenCondData_of_windowEq
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     (hhill : ∀ β : Ordinal.{0}, ω * α ≤ β → β < ω * α + ω →
       hillInvariant p (tupleSubgroup b) β = hillInvariant p (tupleSubgroup a) β)
     (hroom : ∀ β : Ordinal.{0}, ω * α ≤ β → β < ω * α + ω →
       roomInvariant p (tupleSubgroup a) β = roomInvariant p (tupleSubgroup b) β) :
-    AlgBFEvenExactCondData p hG hH α a b where
+    AlgBFEvenCondData p hG hH α a b where
   iso := C.iso
   lengths := C.lengths
   ulm_below := C.ulm_below
   window := EvenWindowHillRoom.of_eq p hhill hroom
   heights := C.heights
 
-end AlgBFEvenCondData
+end AlgBFEvenStrongCondData
 
 /-! ### Limit/zero case (Theorem 1.2, part 3) -/
 

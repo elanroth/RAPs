@@ -290,9 +290,9 @@ theorem EvenFiniteTupleOddCoreData.kernel_room_of_countable
     exact ExactStageTransfer.roomInvariant_reverse_of_initial
       p initial current (by simpa [initial] using hroom β hbase hcap)
   · rw [roomInvariant_eq_aleph0_of_infinite p F hFfinite β
-        (AlgBFEvenCondData.infinite_pSocleAt_of_longWindow p hG hlong.1 hbase hcap),
+        (AlgBFEvenStrongCondData.infinite_pSocleAt_of_longWindow p hG hlong.1 hbase hcap),
       roomInvariant_eq_aleph0_of_infinite p E hEfinite β
-        (AlgBFEvenCondData.infinite_pSocleAt_of_longWindow p hH hlong.2 hbase hcap)]
+        (AlgBFEvenStrongCondData.infinite_pSocleAt_of_longWindow p hH hlong.2 hbase hcap)]
     exact Cardinal.add_le_aleph0.2 ⟨le_rfl,
       (jumpKernelInvariant_lt_aleph0_of_finite_source p hFfinite φ hsucc hβfloor).le⟩
 
@@ -312,16 +312,16 @@ theorem exists_evenFiniteTupleOddMapData_of_context
     ⟨⟨R, R.kernel_room_of_countable p hG hH hroom⟩⟩
 
 /-- Compatibility wrapper for the established crossed even package. -/
-theorem exists_evenFiniteTupleOddMapData
+theorem exists_evenFiniteTupleOddMapData_of_strongEvenData
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenCondData p hG hH α a b)
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
     {m : ℕ} (c : Fin m → H) :
     Nonempty (EvenFiniteTupleOddMapData p hG hH
       (EvenHighCountdown.Context.ofStrong p hG hH C) c) :=
   exists_evenFiniteTupleOddMapData_of_context p hG hH _
-    (C.toExactData p hG hH).window.room_reverse c
+    (C.toEvenCondData p hG hH).window.room_reverse c
 
 /-- Once the map-sensitive response fields are built, current even data supplies
 the unchanged ambient fields and packages the complete enlarged odd data. -/
@@ -388,25 +388,25 @@ theorem evenFiniteTupleOddResponses_of_context
       p hG hH C hroom c)
 
 /-- The established crossed even package has every finite odd response. -/
-theorem evenFiniteTupleOddResponses
+theorem evenFiniteTupleOddResponses_of_strongEvenData
+    [Countable G] [Countable H]
+    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
+    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
+    (C : AlgBFEvenStrongCondData p hG hH α a b) :
+    EvenFiniteTupleOddResponses p hG hH α a b :=
+  evenFiniteTupleOddResponses_of_context p hG hH
+    (EvenHighCountdown.Context.ofStrong p hG hH C)
+    (C.toEvenCondData p hG hH).window.room_reverse
+
+/-- The exact Hill--room even package has every finite odd response. -/
+theorem evenFiniteTupleOddResponses_of_evenData
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFEvenCondData p hG hH α a b) :
     EvenFiniteTupleOddResponses p hG hH α a b :=
   evenFiniteTupleOddResponses_of_context p hG hH
-    (EvenHighCountdown.Context.ofStrong p hG hH C)
-    (C.toExactData p hG hH).window.room_reverse
-
-/-- The exact Hill--room even package has every finite odd response. -/
-theorem evenFiniteTupleOddResponses_of_exactData
-    [Countable G] [Countable H]
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenExactCondData p hG hH α a b) :
-    EvenFiniteTupleOddResponses p hG hH α a b :=
-  evenFiniteTupleOddResponses_of_context p hG hH
-    (EvenHighCountdown.Context.ofExact p hG hH C)
+    (EvenHighCountdown.Context.ofEvenData p hG hH C)
     C.window.room_reverse
 
 /-- The even successor relation follows from the exact algebraic response seam
@@ -430,6 +430,20 @@ theorem bf_even_of_evenFiniteTupleOddResponses_of_oddSufficiency
 
 /-- The even sufficiency step is now fully reduced to the predecessor odd
 sufficiency theorem; all finite response algebra is discharged internally. -/
+theorem bf_even_of_strongEvenData_of_oddSufficiency
+    [Countable G] [Countable H]
+    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
+    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
+    (C : AlgBFEvenStrongCondData p hG hH α a b)
+    (hOdd : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
+      AlgBFOddCond p hH hG α u v →
+        BFRel p (2 * α + 1) k u v) :
+    BFRel p (2 * α + 2) n a b :=
+  bf_even_of_evenFiniteTupleOddResponses_of_oddSufficiency
+    p hG hH (evenFiniteTupleOddResponses_of_strongEvenData p hG hH C) hOdd
+
+/-- Exact Hill--room even data implies the successor relation once odd
+sufficiency is known at the predecessor level. -/
 theorem bf_even_of_evenData_of_oddSufficiency
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -440,20 +454,6 @@ theorem bf_even_of_evenData_of_oddSufficiency
         BFRel p (2 * α + 1) k u v) :
     BFRel p (2 * α + 2) n a b :=
   bf_even_of_evenFiniteTupleOddResponses_of_oddSufficiency
-    p hG hH (evenFiniteTupleOddResponses p hG hH C) hOdd
-
-/-- Exact Hill--room even data implies the successor relation once odd
-sufficiency is known at the predecessor level. -/
-theorem bf_even_of_exactEvenData_of_oddSufficiency
-    [Countable G] [Countable H]
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenExactCondData p hG hH α a b)
-    (hOdd : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
-      AlgBFOddCond p hH hG α u v →
-        BFRel p (2 * α + 1) k u v) :
-    BFRel p (2 * α + 2) n a b :=
-  bf_even_of_evenFiniteTupleOddResponses_of_oddSufficiency
-    p hG hH (evenFiniteTupleOddResponses_of_exactData p hG hH C) hOdd
+    p hG hH (evenFiniteTupleOddResponses_of_evenData p hG hH C) hOdd
 
 end AlgebraicBFConditions

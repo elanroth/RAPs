@@ -550,7 +550,7 @@ private theorem limitData_of_heights (hG : IsReducedPGroup p G) (hH : IsReducedP
   · exact .inl ⟨h.1.symm, h.1 ▸ h.2⟩
   · exact .inr ⟨h.1, (le_min h.1 le_self_add).trans h.2⟩
 
-private theorem evenData_of_heights [Countable G] [Countable H]
+private theorem evenStrongData_of_heights [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {δ : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH (Order.succ δ) a b) {m : ℕ} {c : Fin m → G} {d : Fin m → H}
@@ -560,7 +560,7 @@ private theorem evenData_of_heights [Countable G] [Countable H]
         ulmHeight p (x : H) < ω * Order.succ δ) ∨
         (ω * Order.succ δ ≤ ulmHeight p (x : H) ∧
           ω * Order.succ δ ≤ ulmHeight p (C'.equiv x : G))) :
-    Nonempty (AlgBFEvenCondData p hH hG δ (Fin.append b d) (Fin.append a c)) := by
+    Nonempty (AlgBFEvenStrongCondData p hH hG δ (Fin.append b d) (Fin.append a c)) := by
   obtain ⟨-, hlen, hulm, -, -⟩ := C
   rw [Ordinal.mul_succ] at hlen hulm
   refine ⟨{ iso := C'.symm, lengths := ?_,
@@ -680,10 +680,10 @@ theorem exists_finiteTuple_evenPredecessorData_of_oddData_of_boundedTarget
     {m : ℕ} (d : Fin m → H) :
     ∃ (c : Fin m → G),
       Nonempty
-        (AlgBFEvenCondData p hH hG δ (Fin.append b d) (Fin.append a c)) := by
+        (AlgBFEvenStrongCondData p hH hG δ (Fin.append b d) (Fin.append a c)) := by
   obtain ⟨c, C', -, hheight⟩ :=
     exists_finiteTuple_predecessorHeightResponse_of_oddData_of_boundedTarget p hG hH C hGcap d
-  exact ⟨c, evenData_of_heights p hG hH C C' hheight⟩
+  exact ⟨c, evenStrongData_of_heights p hG hH C C' hheight⟩
 
 /-- **Long odd response packaged as corrected even predecessor data.** -/
 theorem exists_finiteTuple_evenPredecessorData_of_oddData_of_longTarget
@@ -696,10 +696,10 @@ theorem exists_finiteTuple_evenPredecessorData_of_oddData_of_longTarget
     {m : ℕ} (d : Fin m → H) :
     ∃ (c : Fin m → G),
       Nonempty
-        (AlgBFEvenCondData p hH hG δ (Fin.append b d) (Fin.append a c)) := by
+        (AlgBFEvenStrongCondData p hH hG δ (Fin.append b d) (Fin.append a c)) := by
   obtain ⟨c, C', hheight⟩ :=
     exists_finiteTuple_predecessorHeightResponse_of_oddData_of_longTarget p hG hH C hlongTarget d
-  exact ⟨c, evenData_of_heights p hG hH C C' hheight⟩
+  exact ⟨c, evenStrongData_of_heights p hG hH C C' hheight⟩
 
 /-- **Conditional relation wrapper for the bounded successor branch.**
 
@@ -716,7 +716,7 @@ theorem bf_odd_succ_of_oddData_of_boundedTarget_of_evenSufficiency
     (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) <
       ω * Order.succ δ + ω)
     (hEven : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
-      AlgBFEvenCond p hH hG δ u v →
+      AlgBFEvenStrongCond p hH hG δ u v →
         BFRel p (2 * δ + 2) k u v) :
     BFRel p (2 * Order.succ δ + 1) n a b := by
   rw [show 2 * Order.succ δ + 1 = Order.succ (2 * δ + 2) by
@@ -736,7 +736,7 @@ theorem bf_odd_succ_of_oddData_of_longTarget_of_evenSufficiency
     (hlongTarget : ω * Order.succ δ + ω ≤
       (ulmLength p (G := G) hG : Ordinal.{0}))
     (hEven : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
-      AlgBFEvenCond p hH hG δ u v →
+      AlgBFEvenStrongCond p hH hG δ u v →
         BFRel p (2 * δ + 2) k u v) :
     BFRel p (2 * Order.succ δ + 1) n a b := by
   rw [show 2 * Order.succ δ + 1 = Order.succ (2 * δ + 2) by
