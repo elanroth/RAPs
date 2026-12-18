@@ -1,6 +1,6 @@
 name = "RAPs"
 version = "0.1.0"
-defaultTargets = ["RAPs", "RAPsTest"]
+defaultTargets = ["RAPs", "RAPsTest", "InfinitaryLogic", "AbelianPGroups"]
 allowNonModules = true
 
 [leanOptions]
@@ -24,3 +24,15 @@ name = "RAPs"
 
 [[lean_lib]]
 name = "RAPsTest"
+
+# Work in progress: countable abelian p-groups that are not assumed reduced.
+# Self-contained (Mathlib only); see NonReduced/README.md.
+[[lean_lib]]
+name = "InfinitaryLogic"
+srcDir = "NonReduced"
+globs = ["InfinitaryLogic.+"]
+
+[[lean_lib]]
+name = "AbelianPGroups"
+srcDir = "NonReduced"
+globs = ["AbelianPGroups.+"]
