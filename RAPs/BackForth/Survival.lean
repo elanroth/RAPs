@@ -1,40 +1,61 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import Mathlib.Data.Nat.Prime.Int
 import RAPs.BackForth.JumpMap
 
 /-!
-# The extension stage and the survival lemma
+# Matching order-`p` elements one at a time in the odd case
 
-This file states the finite-core obligation that odd sufficiency rests on, so
-that it is a single named `Prop` and everything else can be proved around it.
+In the middle case of the odd sufficiency argument, an isomorphism `g : F → E` between finite
+subgroups `F ≤ B` and `E ≤ A` must be extended so that its domain contains a prescribed finite
+set of elements of order `p`, without lowering heights and keeping the room–kernel inequality on
+the window `[ωα, ωα + ω)`. This file studies the most direct approach: adjoin one element of
+order `p` (one "line" of the socle) at a time, keeping the four invariants (I1)–(I4) of `Stage`:
 
-The former construction attempted to build a chain of isomorphisms
-`g_i : B_i → A_i` one source socle line at a time, maintaining the four invariants
-in `Stage`.  `OneLineSurvival` names the required one-line assertion.  D-20 records
-that this assertion is **false** for the current stage predicate; the definition is
-retained so the failed route remains explicit and downstream implications can still
-be stated conditionally.
+* (I1) `g` is an isomorphism from a subgroup of `B` onto a subgroup of `A`;
+* (I2) `g` does not lower heights, `h(g z) ≥ h(z)`, so the jump maps `ḡ_β` are defined;
+* (I3) `dim R_β(B, src) ≤ dim R_β(A, tgt)` on the window;
+* (I4) `ḡ_β` is injective at every level `β` of the window where the target room is zero.
 
-## Why the invariants are shaped this way
+If one could always capture one more socle element while keeping (I1)–(I4)
+(`OneLineSurvival`), the whole socle would be captured after finitely many steps
+(`socleCaptured_of_survival`). But one-line survival fails in general: a one-element step can
+be forced to break (I4) (see `OneLineSurvival`). The library therefore matches all the order-`p`
+elements at once with Rado's theorem, as the paper does (`RAPs.BackForth.HeightCell`,
+`RAPs.BackForth.KernelRoom`), and the stage invariant used there is the room–kernel inequality
+itself (`Survival.KernelRoomStage`).
 
-`(I2)` is a genuine **height floor** `h(g z) ≥ h(z)`, not the two-sided height
-condition of the `≤_{2α}` clause.  The floor is what makes `jumpMap` well defined
-at every level, which is what lets `(I4)` be stated at all.  At `α = 0` the
-two-sided condition degenerates to something vacuous, so the floor is the only
-usable form.
-
-`(I3)` retains unused target socle room for later unanchored demands, and `(I4)`
-retains the high-root classes for later anchored ones.  Neither alone suffices:
-the ledger records a legal move that is nevertheless unsafe because it hands an
-existing anchor a high target root and kills an old jump class.  That is why
-`(I4)` is quantified over the whole window and not only over levels newly
-exhausted by the move.
+What does hold for one-element steps is proved here: a fresh response of the right height
+always exists (`exists_response`); adjoining a proper element of order `p` and sending it to an
+element of order `p` of at least the same height does not lower heights (`line_height_legal`);
+and adjoining a proper element of order `p` does not change the jump spaces
+(`jumpSpace_unchanged_of_proper`).
 
 ## Main definitions
 
-- `Stage`           : the invariants (I1)-(I4) at one stage
-- `Stage.Extends`   : one stage extends another
-- `OneLineSurvival` : **the refuted one-line statement**
-- `SocleCaptured`   : Phase I's goal, the whole source socle inside the domain
+* `Survival.Stage`: a partial isomorphism with the invariants (I1)–(I4).
+* `Survival.Stage.Extends`: one stage extends another.
+* `Survival.OneLineSurvival`: every stage can be extended to capture any given element of the
+  socle. This fails in general.
+* `Survival.SocleCaptured`: the domain of a stage contains the whole socle `B[p]`.
+* `Survival.ImproperChallengeCollapses`: a statement about adjoining an improper element of
+  order `p`, recorded together with counterexamples to its stronger forms.
+
+## Main statements
+
+* `Survival.socleCaptured_of_survival`: for finite `B`, one-line survival would capture the
+  whole socle.
+* `Survival.exists_response`: by (I3), a fresh target element of order `p` and of the required
+  height exists.
+* `Survival.line_height_legal`: the extension by a proper element of order `p` does not lower
+  heights.
+* `Survival.jumpSpace_unchanged_of_proper`: adjoining a proper element of order `p` leaves every
+  jump space unchanged.
+* `Survival.improperness_witness_not_socle`: an element of `E` witnessing that a socle element
+  is improper does not lie in the socle.
 -/
 
 open Ordinal
@@ -46,81 +67,76 @@ variable {A B : Type u} [AddCommGroup A] [AddCommGroup B]
 
 namespace Survival
 
-/-- The window `[ω·α, ω·α+ω)` the odd clauses are measured on. -/
+/-- `β` lies in the window `[ωα, ωα + ω)` on which the odd condition at `α` compares rooms. -/
 def InWindow (α β : Ordinal.{0}) : Prop :=
   ω * α ≤ β ∧ β < ω * α + ω
 
-/-- A stage of the extension construction: a partial isomorphism from `B` to `A`
-carrying the four invariants (I1)-(I4). -/
+/-- A stage of the one-element-at-a-time extension: an isomorphism `g` from a subgroup of `B`
+onto a subgroup of `A` that does not lower heights, with `dim R_β(B, src) ≤ dim R_β(A, tgt)` on
+the window `[ωα, ωα + ω)` and the jump map `ḡ_β` injective wherever the target room is zero. -/
 structure Stage (α : Ordinal.{0}) where
-  /-- (I1) the current source subgroup. -/
+  /-- (I1) the domain of `g`. -/
   src : AddSubgroup B
-  /-- (I1) the current target subgroup. -/
+  /-- (I1) the image of `g`. -/
   tgt : AddSubgroup A
-  /-- (I1) the current partial isomorphism. -/
+  /-- (I1) the isomorphism `g`. -/
   iso : src ≃+ tgt
-  /-- (I2) the height floor `h(g z) ≥ h(z)`. -/
+  /-- (I2) `g` does not lower heights: `h(g z) ≥ h(z)`. -/
   floor : IsHeightFloorOn p (iso.toAddMonoidHom)
-  /-- (I3) remaining-room domination across the window. -/
+  /-- (I3) room domination `dim R_β(B, src) ≤ dim R_β(A, tgt)` on the window. -/
   room_dom : ∀ β : Ordinal.{0}, InWindow α β →
     roomInvariant p src β ≤ roomInvariant p tgt β
-  /-- (I4) guarded jump-map injectivity.  This must hold at levels exhausted
-  *before* the current move as well as at newly exhausted ones. -/
+  /-- (I4) at every level `β` of the window where the target room `R_β(A, tgt)` is zero, the
+  jump map `ḡ_β` is injective. -/
   jump_inj : ∀ β : Ordinal.{0}, InWindow α β →
     roomInvariant p tgt β = 0 →
     Function.Injective (jumpMap p (iso.toAddMonoidHom)
       (floor (Order.succ β)) (floor β))
 
-/-- One stage extends another when its source contains the earlier source and its
-isomorphism agrees with the earlier one there. -/
+/-- `T` extends `S`: the domain of `T` contains that of `S`, and the two isomorphisms agree on
+the domain of `S`. -/
 def Stage.Extends {α : Ordinal.{0}} (S T : Stage p (A := A) (B := B) α) : Prop :=
   ∃ hsrc : S.src ≤ T.src,
     ∀ x : S.src, (T.iso ⟨(x : B), hsrc x.2⟩ : A) = (S.iso x : A)
 
+/-- Every stage extends itself. -/
 lemma Stage.Extends.rfl' {α : Ordinal.{0}} (S : Stage p (A := A) (B := B) α) :
     Stage.Extends p S S :=
   ⟨le_rfl, fun _ => by simp⟩
 
-/-! ### The refuted one-line statement -/
+/-! ### One-line survival -/
 
-/-- **The former survival lemma (false).**
+/-- **One-line survival**: for every stage and every element `x` of the socle `B[p]` outside
+its domain, some extension of the stage has `x` in its domain.
 
-From any stage whose source socle is not yet inside the domain, there is an
-extension of that stage capturing at least one more socle element.
-
-The 64-element activation counterexample in D-20 is a stage with source socle
-remaining and no preserving one-line extension for its top source line.  Both legal
-responses are proper, but each uses the last target room line and thereby activates
-an old unguarded kernel. -/
+This fails in general. There are groups `A`, `B` of order `64` and a stage between them with an
+element of the socle left to capture, such that each of its two possible proper responses uses
+up the last line of target room at some level of the window; at that level (I4) would then
+require the jump map of the given stage, which is not injective, to be injective. -/
 def OneLineSurvival (α : Ordinal.{0}) : Prop :=
   ∀ (S : Stage p (A := A) (B := B) α) (x : B),
     x ∈ pSocle p (G := B) → x ∉ S.src →
       ∃ T : Stage p (A := A) (B := B) α, Stage.Extends p S T ∧ x ∈ T.src
 
-/-- Phase I's goal: the whole source socle lies inside the domain. -/
+/-- The domain of the stage contains the whole socle `B[p]`. -/
 def SocleCaptured {α : Ordinal.{0}} (S : Stage p (A := A) (B := B) α) : Prop :=
   pSocle p (G := B) ≤ S.src
 
-/-- A stage already containing every socle element has captured the socle. -/
+/-- A stage whose domain contains every socle element has captured the socle. -/
 lemma socleCaptured_of_forall {α : Ordinal.{0}} (S : Stage p (A := A) (B := B) α)
     (h : ∀ x : B, x ∈ pSocle p (G := B) → x ∈ S.src) :
     SocleCaptured p S := h
 
+/-! ### One-line survival would capture the socle
 
+For finite `B`, applying one-line survival once for each socle element outside the domain
+captures the whole socle. -/
 
-/-! ### Survival implies Phase I
-
-The point of isolating `OneLineSurvival` is that everything downstream of it is
-ordinary finite bookkeeping.  Here is that bookkeeping: in the finite core, one
-application of survival per uncaptured socle element drives Phase I to
-completion. -/
-
+/-- Extension of stages is transitive. -/
 lemma Stage.Extends.trans {α : Ordinal.{0}} {S T U : Stage p (A := A) (B := B) α}
     (hST : Stage.Extends p S T) (hTU : Stage.Extends p T U) :
-    Stage.Extends p S U := by
-  obtain ⟨h1, e1⟩ := hST
-  obtain ⟨h2, e2⟩ := hTU
-  exact ⟨h1.trans h2, fun x => (e2 ⟨x, h1 x.2⟩).trans (e1 x)⟩
+    Stage.Extends p S U :=
+  ⟨hST.1.trans hTU.1, fun x => (hTU.2 ⟨x, hST.1 x.2⟩).trans (hST.2 x)⟩
 
 section FiniteSource
 
@@ -139,14 +155,10 @@ private lemma uncaptured_empty_iff {α : Ordinal.{0}}
   simp [uncaptured, SocleCaptured, Finset.eq_empty_iff_forall_notMem, IsConcreteLE.le_iff]
 
 open scoped Classical in
-/-- **Survival drives Phase I to completion.**
-
-Given the survival lemma, every stage extends to one whose domain contains the
-entire source socle.  The induction is on the number of uncaptured socle
-elements, which strictly drops at each step because the captured element `x` was
-outside the old domain and is inside the new one.
-
-So the *whole* of Phase I reduces to `OneLineSurvival`; nothing else is owed. -/
+/-- For finite `B`, one-line survival implies that every stage extends to a stage whose domain
+contains the whole socle `B[p]`. The proof is by induction on the number of socle elements
+outside the domain, which drops at each step. (One-line survival itself is false; see
+`OneLineSurvival`.) -/
 theorem socleCaptured_of_survival {α : Ordinal.{0}}
     (hsurv : OneLineSurvival p (A := A) (B := B) α) :
     ∀ (S : Stage p (A := A) (B := B) α),
@@ -172,32 +184,22 @@ theorem socleCaptured_of_survival {α : Ordinal.{0}}
 
 end FiniteSource
 
-/-! ### The existence half of a survival step
+/-! ### A response always exists
 
-A legal *response* always exists.  This is the part of the survival lemma that
-(I3) already pays for, and isolating it narrows the open statement to the
-preservation obligations.
+If an element of `P_β(B)` lies outside the domain, then `R_β(B, src) ≠ 0`; by (I3),
+`R_β(A, tgt) ≠ 0`, which means that some element of `P_β(A)` lies outside the image. So a fresh
+response of height at least `β` always exists; what can fail is that the extended stage keeps
+(I3) and (I4). -/
 
-If a source socle element of height at least `β` sits outside the domain, then
-the source room at `β` is nonzero; (I3) transports that to the target room, and a
-nonzero target room is exactly a target socle element of height at least `β`
-outside the image.  So `(O1)` — a fresh, high-enough response — is never the
-obstruction. -/
-
-/-- Nonzero room is exactly a socle element of the right height outside the
-subgroup. -/
+/-- The room `R_β(G, E) = P_β / (E ∩ P_β)` is nonzero exactly when `P_β ⊄ E`. -/
 lemma roomInvariant_ne_zero_iff {G : Type u} [AddCommGroup G]
     (E : AddSubgroup G) (β : Ordinal.{0}) :
     roomInvariant p E β ≠ 0 ↔ ¬ (pSocleAt p β (G := G) ≤ E) := by
   rw [← room_nontrivial_iff, ← not_subsingleton_iff_nontrivial, ← rank_zero_iff (R := ZMod p)]
   rfl
 
-/-- **The response always exists.**  Given a stage and a source socle element of
-height at least `β` outside the domain, there is a target socle element of height
-at least `β` outside the image.
-
-This is `(O1)`, and it costs nothing beyond `(I3)`.  What the survival lemma
-still owes is that some such response also preserves `(I3)` and `(I4)`. -/
+/-- If an element of `P_β(B)`, for `β` in the window, lies outside the domain of a stage, then
+some element of `P_β(A)` lies outside its image. This follows from (I3) alone. -/
 theorem exists_response {α : Ordinal.{0}} (S : Stage p (A := A) (B := B) α)
     (β : Ordinal.{0}) (hw : InWindow α β)
     (x : B) (hx : x ∈ pSocleAt p β (G := B)) (hxn : x ∉ S.src) :
@@ -206,17 +208,12 @@ theorem exists_response {α : Ordinal.{0}} (S : Stage p (A := A) (B := B) α)
   exact IsConcreteLE.not_le_iff_exists.1 <| (roomInvariant_ne_zero_iff p S.tgt β).1
     fun hz => h1 (nonpos_iff_eq_zero.1 (hz ▸ S.room_dom β hw))
 
+/-! ### Adjoining a proper element of order `p` does not lower heights
 
-/-! ### (O2): the whole line is height-legal
-
-Given a **proper** socle challenge `x` and any response `w` that is fresh and high
-enough, the extended map respects the height floor on the *entire* new line
-`b + r·x`, not merely on the old domain and the new generator separately.
-
-This is the second of the three one-line obligations, and properness is exactly
-what pays for it: `x` having maximal height in its coset caps `h(b + r·x)` at
-`h(x)`, so the only levels that need checking are those the response already
-reaches. -/
+Let `x ∈ P_β(B)` be proper with respect to the domain (no element of `x + src` has height
+above `β`), and let `w ∈ P_β(A)`. Then `b + r x ↦ g b + r w` does not lower heights on all of
+`src + ⟨x⟩`: properness gives `h(b + r x) ≤ β` whenever `p ∤ r`, and up to `β` the response is
+high enough. -/
 
 omit hp in
 private lemma zsmul_eq_zero_of_dvd {G : Type u} [AddCommGroup G] {x : G} (hx : p • x = 0)
@@ -229,15 +226,9 @@ private lemma exists_zsmul_zsmul_eq {G : Type u} [AddCommGroup G] {x : G} (hx : 
   obtain ⟨c, a, h⟩ := (Nat.prime_iff_prime_int.mp hp.out).irreducible.coprime_iff_not_dvd.2 hr
   exact ⟨a, by simpa [add_zsmul, mul_zsmul, hx] using congrArg (· • x) h⟩
 
-/-- **(O2), height legality of the whole new line.**
-
-If `x` is a socle element of height at least `β`, proper with respect to the
-current domain, and `w` is a socle element of height at least `β`, then the
-extension sending `b + r·x` to `g b + r·w` respects the height floor everywhere.
-
-The two cases are: at levels `γ ≤ β` the response is high enough on its own and
-`(I2)` covers `b`; at levels `γ > β` properness makes the hypothesis unsatisfiable
-whenever `r` contributes, so there is nothing to check. -/
+/-- Let `x ∈ P_β(B)` be such that no element of `x + src` lies in `B_{β+1}`, and let
+`w ∈ P_β(A)`. If `b + r x ∈ B_γ` for `b` in the domain and `r ∈ ℤ`, then `g b + r w ∈ A_γ`.
+For `γ ≤ β` this uses (I2) and `h(w) ≥ β`; for `γ > β` and `p ∤ r` the hypothesis cannot hold. -/
 theorem line_height_legal {α : Ordinal.{0}} (S : Stage p (A := A) (B := B) α)
     {β : Ordinal.{0}} {x : B}
     (hxsoc : p • x = 0)
@@ -266,17 +257,17 @@ theorem line_height_legal {α : Ordinal.{0}} (S : Stage p (A := A) (B := B) α)
   rw [zsmul_add, ha, add_comm] at this
   exact (hxprop _ (S.src.zsmul_mem b.2 a) this).elim
 
-/-! ### (O3): a proper response stabilizes the jump map
+/-! ### Adjoining a proper element of order `p` does not change the jump spaces
 
-Adjoining a proper socle element changes neither the numerator nor the denominator
-of the jump space at any level, so the underlying jump map is unchanged.  This does
-**not** imply that `(I4)` transfers: the response may change target room from one to
-zero and activate the guard on an old noninjective map.  The D-20 counterexample has
-two proper legal responses and both fail by exactly this activation mechanism. -/
+Adjoining a proper element of order `p` changes neither the numerator `pE ∩ G_{γ+1}` nor the
+denominator `p(E ∩ G_γ)` of the jump space `S_γ(G, E)`, at any level `γ`; so the jump maps are
+unchanged. This does not mean that (I4) is preserved: the response may lower the target room
+at some level from one to zero, after which (I4) asks the unchanged jump map at that level to
+be injective. This is how the counterexample to `OneLineSurvival` fails. -/
 
 omit hp in
-/-- Adjoining a socle element does not change the jump-space numerator: it
-contributes nothing to `pE`, because `p • w = 0`. -/
+/-- Adjoining an element `w` of order dividing `p` does not change the jump-space numerator
+`pE ∩ G_{γ+1}`, since `p (E + ⟨w⟩) = pE`. -/
 theorem jumpNum_sup_zmultiples {G : Type u} [AddCommGroup G]
     (E : AddSubgroup G) {w : G} (hwsoc : p • w = 0) (γ : Ordinal.{0}) :
     jumpNum p (E ⊔ AddSubgroup.zmultiples w) γ = jumpNum p E γ := by
@@ -291,13 +282,10 @@ theorem jumpNum_sup_zmultiples {G : Type u} [AddCommGroup G]
   · rintro ⟨e, he, rfl⟩
     exact ⟨e, AddSubgroup.mem_sup_left he, rfl⟩
 
-/-- Adjoining a **proper** socle element does not change the jump-space
-denominator either.
-
-At levels `γ ≤ β` the new generator is already high enough, so the intersection
-grows only by `⟨w⟩`, which `p` kills.  At levels `γ > β` properness makes the
-intersection not grow at all: rescaling by the inverse of `r` turns `e + r·w`
-into `w + e'` with `e'` in `E`, which properness keeps out of `G_{β+1}`. -/
+/-- Let `w ∈ P_β` be proper with respect to `E` in the sense that `w + E` misses `G_{β+1}`.
+Adjoining `w` does not change the jump-space denominator `p(E ∩ G_γ)`. For `γ ≤ β` the
+intersection grows only by multiples of `w`, which `p` kills; for `γ > β` an element `e + r w`
+with `p ∤ r` is never in `G_γ`, since rescaling turns it into an element of `w + E`. -/
 theorem jumpDen_sup_zmultiples {G : Type u} [AddCommGroup G]
     (E : AddSubgroup G) {w : G} {β : Ordinal.{0}}
     (hwsoc : p • w = 0) (hwβ : w ∈ ulmSubgroup p β (G := G))
@@ -322,10 +310,8 @@ theorem jumpDen_sup_zmultiples {G : Type u} [AddCommGroup G]
   · rintro y ⟨u, ⟨hu, huγ⟩, rfl⟩
     exact ⟨u, ⟨AddSubgroup.mem_sup_left hu, huγ⟩, rfl⟩
 
-/-- **(O3) for proper responses.** Adjoining a proper socle element leaves the
-jump space unchanged at every level, numerator and denominator alike. This is a
-denominator-stability result only; guarded safety additionally requires the old map
-to be injective at every level newly exhausted by the response. -/
+/-- Adjoining an element `w ∈ P_β` with `w + E` disjoint from `G_{β+1}` leaves both the
+numerator and the denominator of the jump space `S_γ(G, E)` unchanged, at every level `γ`. -/
 theorem jumpSpace_unchanged_of_proper {G : Type u} [AddCommGroup G]
     (E : AddSubgroup G) {w : G} {β : Ordinal.{0}}
     (hwsoc : p • w = 0) (hwβ : w ∈ ulmSubgroup p β (G := G))
@@ -336,92 +322,43 @@ theorem jumpSpace_unchanged_of_proper {G : Type u} [AddCommGroup G]
   ⟨jumpNum_sup_zmultiples p E hwsoc γ,
    jumpDen_sup_zmultiples p E hwsoc hwβ hwprop γ⟩
 
-/-! ### (C): the improper-challenge mechanism, corrected
+/-! ### Adjoining an improper element of order `p`
 
-`jumpSpace_unchanged_of_proper` handles a **proper** response by leaving the
-target jump space alone.  The other escape route was supposed to be an **improper
-challenge**, collapsing the *source* jump space instead, after which
-`jumpMap_injective_of_source_subsingleton` gives (I4) for free.
+When the challenge `x` is not proper with respect to the domain `E`, one would like the source
+jump space to become trivial after adjoining `x`, so that the jump maps become injective
+(`jumpMap_injective_of_source_subsingleton`) and (I4) holds. -/
 
-**That collapse does not happen.**  The previous form of this statement — same
-hypotheses, conclusion `Subsingleton (jumpSpace p (E ⊔ zmultiples x) γ)` for
-every `γ` — is false.  Exhaustive over every `p = 2` type of total exponent `≤ 8`
-with `E = ⟨P_{β+1}, at most two further generators⟩`, the refutations are 6 and
-all of one type:
+/-- The proposition that, for every subgroup `E ≤ G`, adjoining an improper element `x` of
+order `p` kills the jump space `S_γ(G, E ⊔ ⟨x⟩)` at every level `γ` with `P_γ ⊆ E`. Here
+`x ∈ P_β \ E` is improper when some `x + e` with `e ∈ E` lies in `G_{β+1}`, and two further
+hypotheses are imposed: `P_γ ⊆ E` for every `γ > β`, and `dim S_{β+1}(G, E) ≤ 1`. This
+proposition is stated for reference; it is neither proved nor used in the library.
 
-    G = Z/2 ⊕ Z/2 ⊕ Z/8 ⊕ Z/8,  β = 0,  x = (1,0,0,0),
-    E = ⟨(1,0,2,0), (0,1,0,2), (0,0,4,0), (0,0,0,4)⟩   (order 16)
+Both extra hypotheses are needed. For `p = 2`, let `G = ℤ/2 ⊕ ℤ/2 ⊕ ℤ/8 ⊕ ℤ/8`, `β = 0`,
+`x = (1,0,0,0)` and `E = ⟨(1,0,2,0), (0,1,0,2), (0,0,4,0), (0,0,0,4)⟩`: all hypotheses but the
+last hold, `dim S_1(G, E) = 2` and `dim S_1(G, E ⊔ ⟨x⟩) = 1`. For `p = 2`, let
+`G = ℤ/2 ⊕ ℤ/4 ⊕ ℤ/16`, `E = {0, (0,0,8), (1,0,4), (1,0,12)}`, `x = (1,2,0)` and `β = 0`: all
+hypotheses but `P_1 ⊆ E` hold, and `dim S_2(G, E ⊔ ⟨x⟩) = 1`.
 
-Every hypothesis holds and `dim S_{G,E}(1) = 2`, `dim S_{G,E'}(1) = 1`, not `0`.
-
-What is true is a **dimension formula**, proved in `knowledge/engine/jump_transfer.py`
-and recorded in `knowledge/STATE.md`.  Writing `P` for the socle, `Q = P ∩ (E+G_γ)`
-and `D = P ∩ E`:
-
-* (L1) if `P_γ ⊆ E` then `S_{G,E}(γ) ≅ Q / D`, by `[p·e] ↦ [e − v]` for any root
-  `v ∈ G_γ` of `p·e`;
-* (T1) if `γ ≤ h(x)` then numerator and denominator are literally unchanged;
-* (T2) if `P_γ ⊆ E` and `x ∈ E + G_γ` then `dim S_{G,E'}(γ) = dim S_{G,E}(γ) − 1`;
-* (T3) if `P_γ ⊆ E` and `x ∉ E + G_γ` then the dimension is unchanged.
-
-So an improper challenge removes **exactly one** dimension, never more.  Hence the
-collapse holds iff `dim S_{G,E}(β+1) ≤ 1`, which is the hypothesis added below.
-
-Two further corrections carried by that hypothesis set:
-
-* The old `∀ γ` was too strong for the application.  At `γ ≤ β` nothing changes at
-  all, by (T1); and the levels that matter are those where the *target* is
-  exhausted, where room domination (I3) forces `P^B_γ ⊆ B_i` and so `γ > β`.  The
-  quantifier is therefore restricted to `γ` with `P_γ ⊆ E`.
-* The top-live-level hypothesis stays **essential**: without it the statement fails
-  even in the one-dimensional regime — among 908 triples `(G, E, x)` with `E`
-  two-generated and `x` an improper socle element, 4 are counterexamples, the first
-  being `G = Z/2 ⊕ Z/4 ⊕ Z/16`, `E = {(0,0,0), (0,0,8), (1,0,4), (1,0,12)}`,
-  `x = (1,2,0)`, failing at `γ = 2`.  With it, 252 triples and no failure.
-
-Why the corpus evidence never saw this.  Breaking (C) needs BOTH a marked tuple of
-length `≥ 2` and a source group of total exponent `≥ 8`, and no searched scope has
-both.  Length is needed because `dim S_{G,E}(γ) ≤ rank (pE)`: the numerator is a
-subgroup of `pE` and the quotient is killed by `p`, and adjoining socle lines does not
-change `pE`, so `rank (pE_i)` stays bounded by the tuple length throughout Phase I.  At
-`ngens = 1` that bound reads `dim ≤ 1` and the rank hypothesis below is automatic, so
-(C) is a **theorem for one-generator marked tuples**.  The binding constraint, though,
-is group size: the scopes are `maxtot=6 maxk=3 ngens=1`, `maxtot=5 maxk=2 ngens=1` and
-`maxtot=4 maxk=2 ngens=2` — the two-generator scope exists but stops at total exponent
-4, and an independent sweep of every `p = 2` type of total exponent `≤ 6` found no
-counterexample.
-
-**D-20 correction.** Survival is false under the current `Stage` predicate.  The
-matching argument above controls one class lost by the source; it does not remove an
-old unguarded kernel when the response newly exhausts the target level.  In the
-64-element activation counterexample, the old map at level one is noninjective and
-unguarded, and every legal response activates its guard.  The proposition below is a
-true rank-bounded source statement, but it does not imply one-line survival. -/
+This proposition would not give `OneLineSurvival` either: in the counterexample to the latter,
+the obstruction is the jump map of the given stage at a level where the response lowers the
+target room to zero. -/
 def ImproperChallengeCollapses (G : Type u) [AddCommGroup G] : Prop :=
   ∀ (E : AddSubgroup G) (x : G) (β : Ordinal.{0}),
     p • x = 0 →
     x ∈ ulmSubgroup p β (G := G) →
     x ∉ E →
     (∃ e ∈ E, x + e ∈ ulmSubgroup p (Order.succ β) (G := G)) →   -- `x` is improper
-    (∀ γ : Ordinal.{0}, β < γ → pSocleAt p γ (G := G) ≤ E) →      -- `β` is the top live level
-    Module.rank (ZMod p) (jumpSpace p E (Order.succ β)) ≤ 1 →     -- **required**: see above
-    ∀ γ : Ordinal.{0}, pSocleAt p γ (G := G) ≤ E →                -- the levels that matter
+    (∀ γ : Ordinal.{0}, β < γ → pSocleAt p γ (G := G) ≤ E) →      -- `P_γ ⊆ E` for `γ > β`
+    Module.rank (ZMod p) (jumpSpace p E (Order.succ β)) ≤ 1 →     -- `dim S_{β+1} ≤ 1`
+    ∀ γ : Ordinal.{0}, pSocleAt p γ (G := G) ≤ E →
       Subsingleton (jumpSpace p (E ⊔ AddSubgroup.zmultiples x) γ)
 
 omit hp in
-/-- **An improperness witness is never a socle element.**
-
-If `x` is a socle element at the top live level and `b ∈ E` lifts it — `x + b`
-has height above `β` — then `p • b ≠ 0`.
-
-Otherwise `x + b` would itself be a socle element of height above `β`, hence in
-`P_{β+1} ⊆ E` by the top-live-level hypothesis, forcing `x = (x + b) - b ∈ E`
-and contradicting the choice of `x`.
-
-This is why the improper case cannot be waved away: the element that spoils
-properness necessarily has `p·b ≠ 0`, so it contributes to `pE` and moves the
-jump-space denominator.  It is also what makes `x + b` a genuine *root* of `p·b`
-lying above `β`. -/
+/-- Let `x ∈ G[p] \ E` and suppose `P_γ ⊆ E` for every `γ > β`. If `b ∈ E` and
+`x + b ∈ G_{β+1}`, then `p b ≠ 0`: otherwise `x + b ∈ P_{β+1} ⊆ E`, so `x ∈ E`. Thus an element
+of `E` witnessing that `x` is improper contributes to `pE`, and `x + b` is a root of `p b` of
+height above `β`. -/
 theorem improperness_witness_not_socle {G : Type u} [AddCommGroup G]
     (E : AddSubgroup G) {x : G} {β : Ordinal.{0}}
     (hxsoc : p • x = 0)
@@ -431,8 +368,8 @@ theorem improperness_witness_not_socle {G : Type u} [AddCommGroup G]
     (hlift : x + b ∈ ulmSubgroup p (Order.succ β) (G := G)) :
     p • b ≠ 0 := by
   intro hbsoc
-  have : x + b ∈ E :=
-    htop _ (Order.lt_succ β) ⟨show p • (x + b) = 0 by rw [smul_add, hxsoc, hbsoc, add_zero], hlift⟩
+  have : x + b ∈ E := htop _ (Order.lt_succ β)
+    ⟨show p • (x + b) = 0 by rw [smul_add, hxsoc, hbsoc, add_zero], hlift⟩
   exact hxnot (by simpa using E.sub_mem this hb)
 
 end Survival
