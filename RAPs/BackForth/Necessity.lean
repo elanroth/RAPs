@@ -290,6 +290,7 @@ theorem kernelRoomBudgetAt_of_finite_targetSocle_nat
     exists_room_linearIndependent_response_of_selectorKernel_nat p h C hsucc hk v hv
   simpa using hw.fintype_card_le_finrank
 
+omit [Fact p.Prime] in
 /-- Rank-one back-and-forth forces the marked tuple map to preserve every
 finite level of the ambient Ulm filtration.
 
@@ -383,6 +384,7 @@ private theorem tupleIsoMap_append_apply {n m : ℕ} {a : Fin n → G} {b : Fin 
       G) = c j := by
   simpa using congrArg Subtype.val (D.map_gen (Fin.natAdd n j))
 
+omit [Fact p.Prime] in
 private theorem mem_ulmSubgroup_add_nat_of_appendRoot {base : Ordinal.{0}} {n k : ℕ}
     {a : Fin n → G} {b : Fin n → H} {c : Fin 1 → G} {d : Fin 1 → H} (C : TupleIsoMap a b)
     (D : TupleIsoMap (Fin.append a c) (Fin.append b d)) (hc : c 0 ∈ ulmSubgroup p base)
@@ -394,6 +396,7 @@ private theorem mem_ulmSubgroup_add_nat_of_appendRoot {base : Ordinal.{0}} {n k 
   congr 2
   exact Subtype.ext hpy
 
+omit [Fact p.Prime] in
 /-- An odd-rank relation carries one tuple map which preserves every source
 filtration level below the end of its active omega window.
 
@@ -462,6 +465,7 @@ theorem exists_tupleIsoMap_oddFloorBelowCap_of_BFRel
       exact heightFloorAt_of_tupleIsoMap p (hE eta heta') _
         (ulmSubgroup_antitone p heta.le hybase)
 
+omit [Fact p.Prime] in
 /-- An even boundary relation, read in the opposite orientation, carries a
 tuple map preserving every filtration level strictly below its omega base.
 
@@ -577,6 +581,7 @@ theorem kernelRoomBudgetAt_of_finite_targetSocle_block
       C hsucc hk v hv
   simpa using hw.fintype_card_le_finrank
 
+omit [Fact p.Prime] in
 /-- At every natural level, rank-one back-and-forth transfers nonvanishing of
 the source Ulm subgroup to nonvanishing of the target Ulm subgroup.
 
@@ -599,6 +604,7 @@ theorem ulmSubgroup_nat_ne_bot_of_BFRel_one
     ← map_nsmul, ZeroMemClass.coe_eq_zero, EmbeddingLike.map_eq_zero_iff] at hz
   exact hx0 (congrArg Subtype.val hz)
 
+omit [Fact p.Prime] in
 /-- Below the Ulm length the filtration has not yet vanished. -/
 theorem ulmSubgroup_ne_bot_of_lt_ulmLength
     (hH : IsReducedPGroup p H) {β : Ordinal.{0}}
@@ -606,6 +612,7 @@ theorem ulmSubgroup_ne_bot_of_lt_ulmLength
     ulmSubgroup p β (G := H) ≠ ⊥ :=
   fun hbot ↦ hβ.not_ge (csInf_le' hbot)
 
+omit [Fact p.Prime] in
 /-- General odd rank transfers nonvanishing of every source Ulm subgroup
 strictly below the end of its active omega window.
 
@@ -653,6 +660,7 @@ theorem ulmSubgroup_ne_bot_of_BFRel_odd
     EmbeddingLike.map_eq_zero_iff] at hmem
   exact hx0 (congrArg Subtype.val hmem)
 
+omit [Fact p.Prime] in
 /-- The odd length alternative at an arbitrary omega block follows from
 nonvanishing transfer through the active cap, together with the reversed
 lower odd relations below the base. -/
@@ -685,6 +693,7 @@ theorem odd_lengths_of_BFRel
       hGH.trans_lt hHbase⟩
   · exact Or.inr ⟨le_of_not_gt hHbase, hcap⟩
 
+omit [Fact p.Prime] in
 /-- Rank-one back-and-forth forces the odd base length inequality in arbitrary
 reduced ambient groups. -/
 theorem length_min_omega_le_of_BFRel_one
@@ -1227,6 +1236,7 @@ cannot expose this obstruction because a finite target has no fresh-coordinate
 reserve.
 -/
 
+omit [Fact p.Prime] in
 /-- Rank two supplies the reversed rank-one relation on the unchanged marked
 tuple by answering the empty challenge. -/
 theorem swapped_BFRel_one_of_BFRel_two
@@ -1235,6 +1245,7 @@ theorem swapped_BFRel_one_of_BFRel_two
     BFRel (G := H) (H := G) p 1 n b a :=
   swapped_BFRel_of_BFRel_succ p (by rwa [show Order.succ (1 : Ordinal.{0}) = 2 by norm_num])
 
+omit [Fact p.Prime] in
 /-- An even successor relation supplies the reversed odd predecessor on the
 unchanged marked tuple by answering the empty outer challenge. -/
 theorem swapped_BFRel_odd_of_BFRel_even
@@ -1489,6 +1500,7 @@ theorem ulmInvariant_eq_belowBase_of_BFRel_limit
     (ulmInvariant_block_le_of_BFRel p
       (BFRel_antitone p hrank b a (BFRel_symm_of_isSuccLimit p halpha a b h)))
 
+omit [Fact p.Prime] in
 /-- At a nonzero limit rank, one tuple isomorphism preserves the whole
 filtration below `omega·alpha`.  The two directional floors come from the
 same even boundary relation read in both orientations; uniqueness of the
@@ -1550,6 +1562,7 @@ theorem tupleSubgroup_equivFin_symm_eq_top [Fintype H] :
     tupleSubgroup ((Fintype.equivFin H).symm : Fin (Fintype.card H) → H) = ⊤ :=
   top_unique fun x _ ↦ AddSubgroup.subset_closure ⟨Fintype.equivFin H x, by simp⟩
 
+omit [Fact p.Prime] in
 /-- A rank-one relation into a finite source contains a whole-source
 height-nondecreasing embedding into the target.
 
@@ -1600,6 +1613,7 @@ theorem exists_finiteSource_embedding_of_BFRel_one
     fun γ x hx ↦ map_ulmSubgroup_le p fAmbient γ ⟨(x : H), hx, rfl⟩,
     fun x ↦ (TupleIsoMap.ofInjectiveOnGenerators_apply fMarked hfMarked hgen x).symm⟩
 
+omit [Fact p.Prime] in
 /-- The whole-source embedding is available from every positive relation rank,
 by monotonicity down to rank one. -/
 theorem exists_finiteSource_embedding_of_BFRel
@@ -1614,6 +1628,7 @@ theorem exists_finiteSource_embedding_of_BFRel
           (f ⟨(x : H), trivial⟩ : G) = (C.equiv x : G) :=
   exists_finiteSource_embedding_of_BFRel_one p (BFRel_antitone p hα a b h)
 
+omit [Fact p.Prime] in
 /-- An injective whole-source height floor bounds the source Ulm length by the
 target Ulm length. -/
 theorem ulmLength_le_of_wholeSource_embedding
@@ -1628,6 +1643,7 @@ theorem ulmLength_le_of_wholeSource_embedding
   simpa [ulmLength.at_ulmLength (p := p) (hred := hG)] using
     hfloor (ulmLength p (G := G) hG) ⟨x, trivial⟩ hx
 
+omit [Fact p.Prime] in
 /-- A finite reduced primary group has Ulm length below `ω`. -/
 theorem ulmLength_lt_omega_of_finite
     [Finite H] (hH : IsReducedPGroup p H) :

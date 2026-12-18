@@ -445,29 +445,6 @@ section MainTheorem
 variable {G : Type u} [AddCommGroup G]
 variable {H : Type u} [AddCommGroup H]
 variable {n : ℕ}
-variable [Countable G] [Countable H]
-
-/-! ### Lemma 1.3: Height-preserving invariant equivalence -/
-
-/-- Lemma 1.3: below a height threshold, a height-preserving isomorphism
-between finite marked subgroups converts equality of the absolute Ulm
-invariants into equality of the marked-graded invariants, and conversely.
-
-The finiteness, bijectivity, and explicit threshold are hypotheses of the
-source lemma; dropping any of them is not a harmless strengthening. -/
-theorem markedGradedInvariant_eq_iff_of_heightPres
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    (F : AddSubgroup G) (E : AddSubgroup H)
-    (hF : Set.Finite (F : Set G)) (hE : Set.Finite (E : Set H))
-    (φ : F ≃+ E) (θ : Ordinal)
-    (hφ : ∀ x : F,
-      (ulmHeight p (φ x : H) = ulmHeight p (x : G) ∧
-        ulmHeight p (x : G) < θ) ∨
-      (θ ≤ ulmHeight p (x : G) ∧ θ ≤ ulmHeight p (φ x : H)))
-    (γ : Ordinal) (hγ : γ < θ) :
-    ulmInvariant p γ (G := G) = ulmInvariant p γ (G := H) ↔
-      markedGradedInvariant p F γ = markedGradedInvariant p E γ :=
-  markedGradedInvariant_eq_iff_of_finiteHeightEquiv p F E hF φ θ hφ γ hγ
 
 /-! ### The proved level-zero characterization -/
 

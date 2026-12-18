@@ -101,6 +101,7 @@ lemma pImage_le (H : AddSubgroup G) : pImage p H ≤ H := by
   rintro x ⟨y, hy, rfl⟩
   simpa using H.nsmul_mem hy p
 
+omit hp in
 lemma jumpDen_le_jumpNum (E : AddSubgroup G) (β : Ordinal.{0}) :
     jumpDen p E β ≤ jumpNum p E β := by
   rintro x ⟨y, hy, rfl⟩
@@ -115,6 +116,7 @@ noncomputable def jumpDenIn (E : AddSubgroup G) (β : Ordinal.{0}) :
 abbrev jumpSpace (E : AddSubgroup G) (β : Ordinal.{0}) : Type u :=
   (jumpNum p E β) ⧸ jumpDenIn p E β
 
+omit hp in
 /-- The three-line check that makes the jump space a `ZMod p`-vector space:
 its numerator need not consist of elements of order `p`, but `c ∈ pE ∩ G_{β+1}`
 forces `c ∈ E ∩ G_β`, and hence `pc ∈ p(E ∩ G_β)`. -/
@@ -152,6 +154,7 @@ noncomputable def jumpNumRestriction (E : AddSubgroup G)
   map_zero' := Subtype.ext rfl
   map_add' _ _ := Subtype.ext rfl
 
+omit hp in
 /-- Later jump denominators map into earlier jump denominators. -/
 lemma jumpDen_maps_restriction (E : AddSubgroup G)
     {β γ : Ordinal.{0}} (hβγ : β ≤ γ) :
@@ -175,6 +178,7 @@ noncomputable def jumpRestriction (E : AddSubgroup G)
 
 /-! ### The relative root lemma (Lemma 1.4) -/
 
+omit hp in
 /-- **Lemma 1.4 (relative root lemma).** For `E ≤ A`, `y ∈ A` and an ordinal `β`,
 there is a `p`-th root `w` of `y` of height at least `β` lying outside `E` if and
 only if `y ∈ G_{β+1}` and either `P_β ⊄ E` or `y ∉ p(E ∩ G_β)`. -/
@@ -258,6 +262,7 @@ lemma pImage_sup (A B : AddSubgroup G) :
   rw [smul_add]
   exact add_mem (AddSubgroup.mem_sup_left ⟨a, ha, rfl⟩) (AddSubgroup.mem_sup_right ⟨b, hb, rfl⟩)
 
+omit hp in
 /-- Translation (iii) of the paper's proof, by the Dedekind modular law together
 with `pG_{β+1} = G_{β+2}`:
 `p((E + G_{β+1}) ∩ G_β) = p(E ∩ G_β) + G_{β+2}`. -/
@@ -299,6 +304,7 @@ theorem exists_proper_root_of_hillInvariant_pos
 
 /-! ### When the jump space collapses -/
 
+omit hp in
 /-- If `E` already lies inside `G_β`, its jump space at `β` is trivial.
 
 The denominator `p(E ∩ G_β)` then equals `pE`, which already contains the
@@ -312,6 +318,7 @@ theorem jumpSpace_subsingleton_of_le (E : AddSubgroup G) (β : Ordinal.{0})
   obtain ⟨z, hz, hzc⟩ := c.2.1
   exact ⟨z, ⟨hz, hE hz⟩, hzc⟩
 
+omit hp in
 /-- If `E` contains the whole tail `G_β`, then its jump space at `β` is
 trivial.
 

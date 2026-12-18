@@ -42,9 +42,9 @@ example {p : ℕ} {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     Set.Finite (s.A : Set G) ∧ Set.Finite (s.B : Set H) :=
   ⟨s.hAfinite, s.hBfinite⟩
 
-example {p : ℕ} [Fact p.Prime] {G H : Type u} [AddCommGroup G] [AddCommGroup H]
+example {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (a : Fin n → G) (b : Fin n → H) :
-    BFBase p n a b ↔
+    BFBase n a b ↔
       ∃ φ : AddSubgroup.closure (Set.range a) ≃+
           AddSubgroup.closure (Set.range b),
         ∀ i : Fin n,
@@ -59,7 +59,7 @@ example {p : ℕ} [Fact p.Prime] {G H : Type u} [AddCommGroup G] [AddCommGroup H
 
 example {p : ℕ} [Fact p.Prime] {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (a : Fin n → G) (b : Fin n → H) :
-    BFRel p 0 n a b ↔ BFBase p n a b :=
+    BFRel p 0 n a b ↔ BFBase n a b :=
   BFRel_zero p n a b
 
 example {p : ℕ} [Fact p.Prime] {G H : Type u} [AddCommGroup G] [AddCommGroup H]

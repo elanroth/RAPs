@@ -112,6 +112,7 @@ noncomputable def jumpNumMap {F : AddSubgroup G} {E : AddSubgroup H} (φ : F →
   map_add' x y := Subtype.ext (congrArg Subtype.val
     (map_add φ ⟨x, jumpNum_le_self p F β x.2⟩ ⟨y, jumpNum_le_self p F β y.2⟩) :)
 
+omit hp in
 @[simp] lemma jumpNumMap_coe {F : AddSubgroup G} {E : AddSubgroup H} (φ : F →+ E)
     {β : Ordinal.{0}} (hφ : IsHeightFloorAt p φ (Order.succ β)) (c : jumpNum p F β) :
     ((jumpNumMap p φ hφ c : jumpNum p E β) : H)
@@ -119,6 +120,7 @@ noncomputable def jumpNumMap {F : AddSubgroup G} {E : AddSubgroup H} (φ : F →
 
 /-! ### The jump map on jump spaces -/
 
+omit hp in
 /-- The denominator condition: `φ` carries `p(F ∩ G^B_β)` into `p(E ∩ G^A_β)`.
 
 This is the second half of well-definedness, and it is where the height floor is
@@ -208,6 +210,7 @@ theorem jumpKernelInvariant_eq_zero_iff {F : AddSubgroup G} {E : AddSubgroup H}
     LinearMap.ker_eq_bot]
   rfl
 
+omit hp in
 /-- **Well-definedness**, in the usable form: the jump map really does send the
 class of `c` to the class of `φ c`. -/
 @[simp] lemma jumpMap_mk {F : AddSubgroup G} {E : AddSubgroup H} (φ : F →+ E)
@@ -218,6 +221,7 @@ class of `c` to the class of `φ c`. -/
 
 /-! ### Injectivity is a real condition -/
 
+omit hp in
 /-- Injectivity of the jump map is exactly the statement that `φ` **reflects**
 the jump denominator: a numerator class can only die if it was already zero.
 
@@ -236,6 +240,7 @@ theorem jumpMap_injective_iff {F : AddSubgroup G} {E : AddSubgroup H} (φ : F �
   simp only [jumpMap_mk, QuotientAddGroup.eq_zero_iff]
   rfl
 
+omit hp in
 /-- A subgroup equivalence which reflects the filtration at `β` induces an
 injective jump map at `β`.
 
@@ -273,6 +278,7 @@ theorem jumpKernelInvariant_eq_zero_of_equiv_of_heightPresBelow
 
 /-! ### The jump map is genuinely not an equivalence -/
 
+omit hp in
 /-- **The construction does not produce an equivalence.**  If the target jump
 space collapses while the source does not, the jump map cannot be injective —
 whatever `φ` is, and however well it respects heights.
@@ -290,6 +296,7 @@ theorem jumpMap_not_injective_of_target_subsingleton
     ¬ Function.Injective (jumpMap p φ hsucc hβ) :=
   fun hinj => hsource ⟨fun _ _ => hinj (Subsingleton.elim _ _)⟩
 
+omit hp in
 /-- The zero map into the trivial subgroup always satisfies the height floor:
 `0` lies in every `G_γ`.  Together with
 `jumpMap_not_injective_of_target_subsingleton` this shows the height floor alone
@@ -298,6 +305,7 @@ lemma isHeightFloorOn_zero {F : AddSubgroup G} {E : AddSubgroup H} :
     IsHeightFloorOn p (0 : F →+ E) :=
   fun _ _ _ => by simp
 
+omit hp in
 /-- A map out of a trivial jump space is injective for free.
 
 This is the second of the two mechanisms by which `(I4)` survives an extension

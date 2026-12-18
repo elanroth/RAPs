@@ -257,6 +257,7 @@ theorem floorThrough_of_exact_extension
   exact FiniteEmbedding.proper_adjoin_rep_mem_imp_at p φ
     (hfloor β hβ) hxρ hxSucc hwρ hxProper hpx hpw ⟨a, ha⟩ k (hrepr ▸ hz)
 
+omit [Fact p.Prime] in
 /-- If both the new source representative and its chosen image lie in the
 cutoff subgroup, then a literal extension inherits every old floor through
 that cutoff. -/

@@ -78,8 +78,8 @@ noncomputable def AlgBFLimitCondData.toEven
     · intro β _hbase hβ
       exact L.ulm_below β (hcut.symm ▸ hβ)
     · intro β _hbase hβ
-      refine (markedGradedInvariant_eq_iff_of_heightPres p hG hH _ _
-        (tupleSubgroup_finite p hG.primary a) (tupleSubgroup_finite p hH.primary b)
+      refine (markedGradedInvariant_eq_iff_of_finiteHeightEquiv p _ _
+        (tupleSubgroup_finite p hG.primary a)
         L.iso.equiv.symm (ω * Order.succ δ) (fun x ↦ ?_) β (hcut.symm ▸ hβ)).mp
           (L.ulm_below β (hcut.symm ▸ hβ)).symm
       have hy := L.iso.equiv.apply_symm_apply x

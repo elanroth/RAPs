@@ -31,6 +31,7 @@ noncomputable def overhangMarkOnlyDen (E : AddSubgroup G) (β : Ordinal.{0}) :
     AddSubgroup G :=
   pImage p (E ⊓ ulmSubgroup p (Order.succ β))
 
+omit [Fact p.Prime] in
 lemma overhangMarkOnlyDen_le_num (E : AddSubgroup G) (β : Ordinal.{0}) :
     overhangMarkOnlyDen p E β ≤ overhangMarkOnlyNum p E β := by
   rintro x ⟨y, hy, rfl⟩
@@ -46,6 +47,7 @@ noncomputable def overhangMarkOnlyDenIn (E : AddSubgroup G) (β : Ordinal.{0}) :
 abbrev overhangMarkOnlyQuotient (E : AddSubgroup G) (β : Ordinal.{0}) : Type u :=
   (overhangMarkOnlyNum p E β) ⧸ overhangMarkOnlyDenIn p E β
 
+omit [Fact p.Prime] in
 /-- Multiplication by `p` lands in the mark-only denominator. -/
 lemma smul_mem_overhangMarkOnlyDen (E : AddSubgroup G) (β : Ordinal.{0})
     {x : G} (hx : x ∈ overhangMarkOnlyNum p E β) :

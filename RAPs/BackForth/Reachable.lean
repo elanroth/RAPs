@@ -116,10 +116,12 @@ noncomputable def reachableAnchor (E : AddSubgroup G) (β : Ordinal.{0})
     (x : reachableNum p E 0 β) : G :=
   Classical.choose (exists_reachableAnchor p E β x)
 
+omit hp in
 lemma reachableAnchor_mem (E : AddSubgroup G) (β : Ordinal.{0})
     (x : reachableNum p E 0 β) : reachableAnchor p E β x ∈ E :=
   (Classical.choose_spec (exists_reachableAnchor p E β x)).1
 
+omit hp in
 lemma reachableResidual_mem (E : AddSubgroup G) (β : Ordinal.{0})
     (x : reachableNum p E 0 β) :
     (x : G) - reachableAnchor p E β x ∈ ulmSubgroup p β :=
@@ -197,6 +199,7 @@ noncomputable def reachablePreMap (E : AddSubgroup G) (β : Ordinal.{0}) :
     · simp [d, smul_sub]
       abel
 
+omit hp in
 /-- **Independence of decomposition.**  Every anchor `e ∈ E` with
 `x-e ∈ G_β` gives the same jump class as the chosen anchor. -/
 theorem reachablePreMap_eq_mk_anchorMultipleOf (E : AddSubgroup G)

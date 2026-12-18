@@ -122,6 +122,8 @@ lemma Stage.Extends.trans {α : Ordinal.{0}} {S T U : Stage p (A := A) (B := B) 
   obtain ⟨h2, e2⟩ := hTU
   exact ⟨h1.trans h2, fun x => (e2 ⟨x, h1 x.2⟩).trans (e1 x)⟩
 
+section FiniteSource
+
 variable [Fintype B] [DecidableEq B]
 
 open scoped Classical in
@@ -168,6 +170,7 @@ theorem socleCaptured_of_survival {α : Ordinal.{0}}
     obtain ⟨U, hTU, hU⟩ := ih _ (h ▸ this) T rfl
     exact ⟨U, Stage.Extends.trans p hST hTU, hU⟩
 
+end FiniteSource
 
 /-! ### The existence half of a survival step
 
@@ -236,7 +239,6 @@ The two cases are: at levels `γ ≤ β` the response is high enough on its own 
 `(I2)` covers `b`; at levels `γ > β` properness makes the hypothesis unsatisfiable
 whenever `r` contributes, so there is nothing to check. -/
 theorem line_height_legal {α : Ordinal.{0}} (S : Stage p (A := A) (B := B) α)
-    (hprimB : IsPrimaryPGroup p B)
     {β : Ordinal.{0}} {x : B}
     (hxsoc : p • x = 0)
     (hxβ : x ∈ ulmSubgroup p β (G := B))
@@ -272,6 +274,7 @@ of the jump space at any level, so the underlying jump map is unchanged.  This d
 zero and activate the guard on an old noninjective map.  The D-20 counterexample has
 two proper legal responses and both fail by exactly this activation mechanism. -/
 
+omit hp in
 /-- Adjoining a socle element does not change the jump-space numerator: it
 contributes nothing to `pE`, because `p • w = 0`. -/
 theorem jumpNum_sup_zmultiples {G : Type u} [AddCommGroup G]
@@ -296,7 +299,6 @@ grows only by `⟨w⟩`, which `p` kills.  At levels `γ > β` properness makes 
 intersection not grow at all: rescaling by the inverse of `r` turns `e + r·w`
 into `w + e'` with `e'` in `E`, which properness keeps out of `G_{β+1}`. -/
 theorem jumpDen_sup_zmultiples {G : Type u} [AddCommGroup G]
-    (hprim : IsPrimaryPGroup p G)
     (E : AddSubgroup G) {w : G} {β : Ordinal.{0}}
     (hwsoc : p • w = 0) (hwβ : w ∈ ulmSubgroup p β (G := G))
     (hwprop : ∀ e ∈ E, w + e ∉ ulmSubgroup p (Order.succ β) (G := G))
@@ -325,7 +327,6 @@ jump space unchanged at every level, numerator and denominator alike. This is a
 denominator-stability result only; guarded safety additionally requires the old map
 to be injective at every level newly exhausted by the response. -/
 theorem jumpSpace_unchanged_of_proper {G : Type u} [AddCommGroup G]
-    (hprim : IsPrimaryPGroup p G)
     (E : AddSubgroup G) {w : G} {β : Ordinal.{0}}
     (hwsoc : p • w = 0) (hwβ : w ∈ ulmSubgroup p β (G := G))
     (hwprop : ∀ e ∈ E, w + e ∉ ulmSubgroup p (Order.succ β) (G := G))
@@ -333,7 +334,7 @@ theorem jumpSpace_unchanged_of_proper {G : Type u} [AddCommGroup G]
     jumpNum p (E ⊔ AddSubgroup.zmultiples w) γ = jumpNum p E γ ∧
       jumpDen p (E ⊔ AddSubgroup.zmultiples w) γ = jumpDen p E γ :=
   ⟨jumpNum_sup_zmultiples p E hwsoc γ,
-   jumpDen_sup_zmultiples p hprim E hwsoc hwβ hwprop γ⟩
+   jumpDen_sup_zmultiples p E hwsoc hwβ hwprop γ⟩
 
 /-! ### (C): the improper-challenge mechanism, corrected
 
@@ -407,6 +408,7 @@ def ImproperChallengeCollapses (G : Type u) [AddCommGroup G] : Prop :=
     ∀ γ : Ordinal.{0}, pSocleAt p γ (G := G) ≤ E →                -- the levels that matter
       Subsingleton (jumpSpace p (E ⊔ AddSubgroup.zmultiples x) γ)
 
+omit hp in
 /-- **An improperness witness is never a socle element.**
 
 If `x` is a socle element at the top live level and `b ∈ E` lifts it — `x + b`

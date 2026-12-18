@@ -16,10 +16,8 @@ open Ordinal
 
 universe u
 
-variable (p : ℕ) [Fact p.Prime]
+variable (p : ℕ)
 variable {G : Type u} [AddCommGroup G]
-
-set_option linter.unusedSectionVars false
 
 /-- Elements killed by `p^n`. -/
 def pPowerTorsion (n : ℕ) : AddSubgroup G where
@@ -182,7 +180,7 @@ theorem exists_coherent_root_chain
   have := finite_pRoot p hP c
   have (n : ℕ) : Nonempty (pRoot p (c : G) n) := let ⟨x, hx⟩ := hroots n; ⟨⟨x, hx⟩⟩
   obtain ⟨r, hr⟩ := exists_seq_forall_proj_of_forall_finite
-    (pRootProjection p (c : G)) (pRootProjection_refl p _) (@pRootProjection_trans p _ G _ _)
+    (pRootProjection p (c : G)) (pRootProjection_refl p _) (@pRootProjection_trans p G _ _)
     fun _ _ => Set.toFinite _
   refine ⟨fun n => (r n).1, by simpa using (r 0).2, fun n => ?_⟩
   simpa [pRootProjection] using congrArg Subtype.val (hr (Nat.le_succ n))

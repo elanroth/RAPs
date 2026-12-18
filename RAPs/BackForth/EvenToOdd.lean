@@ -199,6 +199,7 @@ theorem roomInvariant_eq_of_infiniteSocles
     roomInvariant_eq_aleph0_of_infinite p (tupleSubgroup a)
       (tupleSubgroup_finite p hG.primary a) β hGinf]
 
+omit [Fact p.Prime] in
 /-- Reaching the right edge of an even window forces every filtered socle in
 that finite tail to be infinite. -/
 theorem infinite_pSocleAt_of_longWindow

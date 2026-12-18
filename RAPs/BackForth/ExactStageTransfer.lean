@@ -34,6 +34,7 @@ variable {G H : Type u} [AddCommGroup G] [AddCommGroup H]
 
 namespace ExactStageTransfer
 
+omit [Fact p.Prime] in
 /-- Filtration equivalence below a cutoff is symmetric for an additive
 equivalence. -/
 theorem heightPresBelowOn_symm

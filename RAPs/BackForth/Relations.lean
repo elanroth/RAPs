@@ -43,22 +43,22 @@ variable {H : Type u} [AddCommGroup H]
 /-- The base back-and-forth relation: the tuples have the same atomic diagram,
 equivalently the map `aᵢ ↦ bᵢ` extends to an isomorphism of their generated
 subgroups. Ambient heights are not atomic data and enter only at later stages. -/
-def BFBase (_q : ℕ) (k : ℕ) (a : Fin k → G) (b : Fin k → H) : Prop :=
+def BFBase (k : ℕ) (a : Fin k → G) (b : Fin k → H) : Prop :=
   ∃ φ : AddSubgroup.closure (Set.range a) ≃+ AddSubgroup.closure (Set.range b),
     ∀ i : Fin k,
       φ ⟨a i, AddSubgroup.subset_closure (Set.mem_range_self i)⟩ =
         ⟨b i, AddSubgroup.subset_closure (Set.mem_range_self i)⟩
 
 /-- The atomic-diagram relation is symmetric. -/
-theorem BFBase.symm {q k : ℕ} {a : Fin k → G} {b : Fin k → H} :
-    BFBase q k a b → BFBase q k b a :=
+theorem BFBase.symm {k : ℕ} {a : Fin k → G} {b : Fin k → H} :
+    BFBase k a b → BFBase k b a :=
   fun ⟨φ, hφ⟩ ↦ ⟨φ.symm, fun i ↦ φ.symm_apply_eq.2 (hφ i).symm⟩
 
 /-- Atomic diagrams restrict to any selected list of tuple coordinates. -/
 theorem BFBase.reindex
-    {q n m : ℕ} {a : Fin n → G} {b : Fin n → H}
+    {n m : ℕ} {a : Fin n → G} {b : Fin n → H}
     (e : Fin m → Fin n) :
-    BFBase q n a b → BFBase q m (a ∘ e) (b ∘ e) :=
+    BFBase n a b → BFBase m (a ∘ e) (b ∘ e) :=
   fun ⟨φ, hφ⟩ ↦ ((TupleIsoMap.ofBase φ hφ).reindex e).toBase.exists_of_subtype
 
 /-! ### The directional back-and-forth system -/
@@ -69,12 +69,12 @@ private abbrev BFRelation (G H : Type u) :=
 
 /-- The two orientations are defined together so that a successor can reverse them.
 The first component is `G → H`; the second is `H → G`. -/
-private noncomputable def bfRelPair (q : ℕ) :
+private noncomputable def bfRelPair (_q : ℕ) :
     (α : Ordinal.{0}) → BFRelation G H × BFRelation H G :=
   fun α =>
     Ordinal.limitRecOn α
-      ⟨(fun k a b => BFBase q k a b),
-        (fun k b a => BFBase q k b a)⟩
+      ⟨(fun k a b => BFBase k a b),
+        (fun k b a => BFBase k b a)⟩
       (fun _ prev =>
         ⟨(fun k a b =>
             ∀ (m : ℕ) (c : Fin m → H), ∃ d : Fin m → G,
@@ -98,12 +98,12 @@ noncomputable def BFRelReverse (q : ℕ) (α : Ordinal.{0}) : BFRelation H G :=
   (bfRelPair (G := G) (H := H) q α).2
 
 @[simp] theorem BFRel_zero (q : ℕ) (k : ℕ) (a : Fin k → G) (b : Fin k → H) :
-    BFRel q 0 k a b ↔ BFBase q k a b := by
+    BFRel q 0 k a b ↔ BFBase k a b := by
   simp [BFRel, bfRelPair]
 
 @[simp] theorem BFRelReverse_zero
     (q : ℕ) (k : ℕ) (b : Fin k → H) (a : Fin k → G) :
-    BFRelReverse q 0 k b a ↔ BFBase q k b a := by
+    BFRelReverse q 0 k b a ↔ BFBase k b a := by
   simp [BFRelReverse, bfRelPair]
 
 @[simp] theorem BFRel_succ

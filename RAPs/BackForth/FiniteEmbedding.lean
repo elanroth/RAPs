@@ -96,6 +96,7 @@ theorem exists_pPow_eq_bot (hB : IsPrimaryPGroup p B) :
     (Finset.single_le_sum (f := e) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ y))
   simp [hk, pow_add, mul_smul, he]
 
+omit hp in
 /-- Consequently the transfinite Ulm filtration of a finite primary source is
 already zero at a natural-number stage. -/
 theorem exists_ulmSubgroup_nat_eq_bot (hB : IsPrimaryPGroup p B) :
@@ -659,6 +660,7 @@ theorem socle_extend_build_map_injective_of_not_mem_range
   · exact absurd (dvd_of_zsmul_mem_of_not_mem (p := p) hw ⟨⟨p • x, hpxS⟩, hpw.symm⟩ n
       ⟨-a, by simp [hmap]⟩) hn
 
+omit hp in
 /-- Full source-socle containment makes the one-generator height-floor map
 injective.  If an extended element dies, its `p`-multiple dies in the old
 domain; injectivity there puts the element itself in the full socle, hence back

@@ -146,6 +146,7 @@ theorem exists_injective_heightFloor_challengeSocleExtension
 
 /-! ### Free climb constrained to the finite challenge -/
 
+omit hp in
 /-- Local-socle containment suffices for injectivity when both the old domain
 and the adjoined generator remain inside `D`. -/
 theorem socle_extend_build_map_injective_within
@@ -434,11 +435,13 @@ structure LocalCutoffPresStage.Extends
 
 namespace LocalCutoffPresStage.Extends
 
+omit hp in
 theorem refl {D : AddSubgroup B} {θ : Ordinal.{0}}
     (s : LocalCutoffPresStage p (A := A) D θ) :
     LocalCutoffPresStage.Extends p s s :=
   ⟨le_rfl, fun _ ↦ rfl⟩
 
+omit hp in
 theorem trans {D : AddSubgroup B} {θ : Ordinal.{0}}
     {s t u : LocalCutoffPresStage p (A := A) D θ}
     (hst : LocalCutoffPresStage.Extends p s t)
@@ -582,11 +585,13 @@ structure LocalCutoffClimbStage.Extends
 
 namespace LocalCutoffClimbStage.Extends
 
+omit hp in
 theorem refl {D : AddSubgroup B} {θ : Ordinal.{0}}
     (s : LocalCutoffClimbStage p (A := A) D θ) :
     LocalCutoffClimbStage.Extends p s s :=
   ⟨le_rfl, fun _ ↦ rfl⟩
 
+omit hp in
 theorem trans {D : AddSubgroup B} {θ : Ordinal.{0}}
     {s t u : LocalCutoffClimbStage p (A := A) D θ}
     (hst : LocalCutoffClimbStage.Extends p s t)

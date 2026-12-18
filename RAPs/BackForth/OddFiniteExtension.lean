@@ -566,8 +566,8 @@ private theorem evenStrongData_of_heights [Countable G] [Countable H]
   refine ⟨{ iso := C'.symm, lengths := ?_,
             ulm_below := fun β hβ ↦ (hulm β (hβ.trans_le le_self_add)).symm
             window := .of_eq p (fun β _ hβ ↦ (hulm β hβ).symm) fun β _ hβ ↦
-              (markedGradedInvariant_eq_iff_of_heightPres p hH hG _ _
-                (tupleSubgroup_finite p hH.primary _) (tupleSubgroup_finite p hG.primary _)
+              (markedGradedInvariant_eq_iff_of_finiteHeightEquiv p _ _
+                (tupleSubgroup_finite p hH.primary _)
                 C'.equiv _ (fun x ↦ (hheight x).imp_left fun h ↦ ⟨h.1.symm, h.2⟩) β
                 (by rwa [Ordinal.mul_succ])).mp (hulm β hβ),
             heights := Ordinal.mul_succ ω δ ▸ heightsSymm p C' hheight }⟩

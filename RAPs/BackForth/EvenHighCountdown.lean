@@ -267,6 +267,7 @@ noncomputable def Stage.initial
       (C.presBelowCap _ hNcap x).mp (ulmSubgroup_antitone p hNcap.le hxcap)
   · exact fun _ ↦ rfl
 
+omit [Fact p.Prime] in
 /-- A finite subgroup sees the `base + omega` tail at some finite stage of
 the descending filtration. -/
 theorem exists_finite_tail_cutoff
