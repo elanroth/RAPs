@@ -1,6 +1,5 @@
-import RAPs.BackForth.MarkedCorrection
-import RAPs.BackForth.JumpSpace
 import RAPs.BackForth.JumpMap
+import RAPs.BackForth.MarkedCorrection
 import Ulm.Extension
 
 /-!

@@ -1,6 +1,6 @@
-import RAPs.BackForth.Survival
-import RAPs.BackForth.Reachable
 import RAPs.BackForth.HeightRado
+import RAPs.BackForth.Reachable
+import RAPs.BackForth.Survival
 
 /-!
 # The room--kernel stage

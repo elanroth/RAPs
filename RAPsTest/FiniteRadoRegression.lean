@@ -1,5 +1,5 @@
-import RAPs.BackForth.HeightRado
 import RAPs.BackForth.FilteredBasis
+import RAPs.BackForth.HeightRado
 
 /-!
 # Finite Rado regression tests

@@ -1,5 +1,4 @@
-import Ulm.PGroups.UlmInvariants
-import Ulm.Pure
+import Mathlib.Tactic.NormNum.Ordinal
 import RAPs.Scott.Tuples
 
 /-!
