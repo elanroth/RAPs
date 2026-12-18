@@ -1,3 +1,5 @@
+import Mathlib.Algebra.Algebra.ZMod
+import Mathlib.RingTheory.RegularLocalRing.Defs
 import RAPs.BackForth.JumpSpace
 
 /-!

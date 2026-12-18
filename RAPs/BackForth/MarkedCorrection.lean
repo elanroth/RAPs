@@ -1,3 +1,5 @@
+import Mathlib.RingTheory.RegularLocalRing.Defs
+import Mathlib.RingTheory.SimpleRing.Principal
 import Ulm.PGroups.UlmInvariants
 
 /-!

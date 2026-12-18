@@ -1,7 +1,4 @@
 import RAPs.BackForth.JumpSpace
-import RAPs.BackForth.MarkedCorrection
-import Mathlib.GroupTheory.QuotientGroup.Finite
-import Mathlib.RingTheory.Finiteness.Cardinality
 
 /-!
 # The one-step filtration of room

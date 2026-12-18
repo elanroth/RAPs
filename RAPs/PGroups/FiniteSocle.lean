@@ -1,8 +1,5 @@
-import Ulm.PGroups.Heights
-import Ulm.PGroups.Socle
-import Ulm.PGroups.UlmInvariants
-import Mathlib.GroupTheory.QuotientGroup.Finite
 import Mathlib.Order.KonigLemma
+import Ulm.PGroups.UlmInvariants
 
 /-!
 # Finite socles in reduced primary groups

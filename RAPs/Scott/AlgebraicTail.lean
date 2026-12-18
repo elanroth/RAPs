@@ -1,4 +1,3 @@
-import Ulm.PGroups.Socle
 import Ulm.PGroups.UlmInvariants
 
 /-!

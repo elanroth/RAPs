@@ -1,4 +1,6 @@
-import Ulm.PGroups.UlmInvariants
+import Mathlib.Algebra.Group.Subgroup.Order
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.SimpleRing.Principal
 import Ulm.Pure
 
 /-!

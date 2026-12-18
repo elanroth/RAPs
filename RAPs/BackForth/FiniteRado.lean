@@ -1,5 +1,7 @@
-import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.Algebra.Torsor.Defs
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Order.CompletePartialOrder
+import Mathlib.RingTheory.HopkinsLevitzki
 
 /-!
 # Finite linear Rado theorem

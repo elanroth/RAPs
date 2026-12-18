@@ -1,5 +1,5 @@
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.Order.CompletePartialOrder
+import Mathlib.RingTheory.HopkinsLevitzki
 
 /-!
 # Bases compatible with a finite filtration
