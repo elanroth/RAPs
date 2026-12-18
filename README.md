@@ -102,8 +102,9 @@ dimensions, so the kernel term cannot be dropped.
 
 - **Scott complexity.** The library proves the characterization of `≤_γ`. It does not
   define infinitary formulas or Scott sentences and proves no Scott complexity bounds.
-- **Non-reduced groups.** Work on arbitrary countable abelian `p`-groups is in progress in
-  a pull request on this repository.
+- **Non-reduced groups.** Work in progress on countable abelian `p`-groups with a divisible
+  part, including Scott complexity, is in [`NonReduced/`](NonReduced/README.md). It is a
+  separate pair of libraries and is not used by `RAPs`.
 
 ## Layout
 
@@ -113,6 +114,7 @@ dimensions, so the kernel term cannot be dropped.
 | [`RAPs/BackForth/`](RAPs/BackForth) | tuples and the relations, the room and jump space, Rado's theorem and the finite extension arguments, sufficiency and necessity of the three conditions |
 | [`RAPs/PGroups/`](RAPs/PGroups) | a reduced `p`-group with finite socle is finite |
 | [`RAPsTest/`](RAPsTest) | the axiom check and regression tests |
+| [`NonReduced/`](NonReduced) | work in progress on groups that are not reduced; see its [README](NonReduced/README.md) |
 
 ## How this was made
 
