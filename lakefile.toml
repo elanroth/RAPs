@@ -1,6 +1,11 @@
 name = "RAPs"
 version = "0.1.0"
 defaultTargets = ["RAPs", "RAPsTest"]
+allowNonModules = true
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
 
 # Ulm's theorem and the p-group basics (heights, Ulm subgroups, socles, purity,
 # Kaplansky's extension lemma) come from the Ulm library.
