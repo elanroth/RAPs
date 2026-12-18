@@ -1,120 +1,126 @@
-# Scott complexity of reduced abelian p-groups, in Lean 4
+# RAPs: back-and-forth relations on reduced abelian `p`-groups, in Lean 4
 
-A Lean 4 / Mathlib formalization of the back-and-forth characterization that drives the Scott
-complexity classification of countable reduced abelian p-groups, together with the first Lean 4
-proof of **Ulm's theorem**. Written by Elan Roth during a 2025–26 Fulbright year at the University
-of Waterloo, continuing work on the Alvir–Csima–MacLean (ACM) program.
+A Lean 4 / Mathlib formalization of an algebraic characterization of the back-and-forth
+relations `(A, ā) ≤_γ (B, b̄)` between tuples in countable **r**educed **a**belian
+**`p`**-groups, for every countable ordinal `γ`. It accompanies the paper *Extending
+Isomorphisms of Reduced Abelian p-Groups* and builds on a separate formalization of Ulm's
+theorem, [UlmsTheorem](https://github.com/elanroth/UlmsTheorem).
 
-| | |
-|---|---|
-| Lean | `leanprover/lean4:v4.30.0-rc1` (see `acm/lean-toolchain`) |
-| Mathlib | pinned in `acm/lake-manifest.json` |
-| Size | 86 `.lean` files, about 28,000 lines, about 810 theorems and lemmas under `acm/Lib` |
-| Proof status | no `sorry` under `acm/Lib` or `acm/Test`; public theorems depend only on `propext`, `Classical.choice`, `Quot.sound` |
-| License | Apache-2.0 |
+These relations are the input to computing Scott complexity: the paper uses the
+characterization to find the Scott complexity of every countable reduced abelian `p`-group,
+continuing work of Alvir, Csima and MacLean. The Scott complexity computation itself is
+not formalized here; see [What is not here](#what-is-not-here).
 
-## The axiom gate
+## The result
 
-A `sorry`-free source tree is not the same claim as a `sorry`-free proof: a hole anywhere in the
-transitive proof term shows up as `sorryAx` in the kernel's axiom list, whatever the source says.
-So the claim above is enforced by [`acm/Test/AxiomGate.lean`](acm/Test/AxiomGate.lean), which is
-part of the default build. For every public theorem it runs `#print axioms` under `#guard_msgs`
-against the expected list, so the build fails if a hole, a new axiom, or a dependency on the
-`sorry`-carrying `infinitary-logic` package ever enters one of these proofs:
+Let `A` and `B` be structures and `ā`, `b̄` tuples of the same length. Then
+`(A, ā) ≤_0 (B, b̄)` if the tuples satisfy the same quantifier-free formulas, and for
+`γ > 0`, `(A, ā) ≤_γ (B, b̄)` if for every `γ' < γ` and every tuple `d̄` in `B` there is a
+tuple `c̄` in `A` with `(B, b̄ d̄) ≤_γ' (A, ā c̄)`. In Lean this is `BFRel γ n a b`
+([`RAPs/BackForth/Relations.lean`](RAPs/BackForth/Relations.lean)), defined by recursion on
+`γ` with its successor and limit equations proved as `bfRel_succ` and `bfRel_limit`.
+
+For an abelian `p`-group `G`, write `G_β = p^β G`, `P_β = G[p] ∩ G_β`, `h(x)` for the height
+of `x`, `λ_G` for the length of `G`, and `f_G(β) = dim P_β / P_{β+1}` for the Ulm invariants.
+For a subgroup `E ≤ G` and an ordinal `β`:
+
+- the **room** is `R_β(G, E) = P_β / (E ∩ P_β)`;
+- the **Hill invariant** is `dim P_β / (P_β ∩ (E + G_{β+1}))`;
+- the **jump space** is `S_β(G, E) = (pE ∩ G_{β+1}) / p(E ∩ G_β)`, and an isomorphism
+  `g : F → E` between subgroups of `B` and `A` that does not lower heights below `β + 1`
+  induces the **jump map** `ḡ_β : S_β(B, F) → S_β(A, E)`.
+
+> **Theorem.** Let `A`, `B` be countable reduced abelian `p`-groups, `ā`, `b̄` tuples of the
+> same length, `g` the map `b_i ↦ a_i`, and `α` an ordinal.
+>
+> 1. `(A, ā) ≤_{2α+1} (B, b̄)` if and only if
+>    (a) `g` extends to an isomorphism `⟨b̄⟩ → ⟨ā⟩`;
+>    (b) `λ_A = λ_B < ωα`, or `ωα ≤ λ_B` and `λ_A ≥ min(λ_B, ωα + ω)`;
+>    (c) `f_B(β) = f_A(β)` for every `β < ωα`;
+>    (d) `dim R_β(B, ⟨b̄⟩) + dim ker ḡ_β ≤ dim R_β(A, ⟨ā⟩)` for every `β ∈ [ωα, ωα + ω)`;
+>    (e) for every `b ∈ ⟨b̄⟩` and `a = g(b)`: `h(b) = h(a) < ωα`, or `h(b) ≥ ωα` and
+>    `h(a) ≥ min(h(b), ωα + ω)`.
+> 2. `(A, ā) ≤_{2α+2} (B, b̄)` if and only if (a) and (c) hold as above, together with
+>    (b) `λ_A = λ_B < ωα + ω`, or `ωα + ω ≤ λ_A, λ_B`;
+>    (d) for every `β ∈ [ωα, ωα + ω)`, the Hill invariant of `⟨b̄⟩` in `B` is at most that of
+>    `⟨ā⟩` in `A`, and `dim R_β(A, ⟨ā⟩) ≤ dim R_β(B, ⟨b̄⟩)`;
+>    (e) for every `b ∈ ⟨b̄⟩` and `a = g(b)`: `h(b) = h(a) < ωα + ω`, or `h(b), h(a) ≥ ωα + ω`.
+> 3. For `α` a limit ordinal or zero, `(A, ā) ≤_α (B, b̄)` if and only if (a) and (c) hold,
+>    `λ_A = λ_B < ωα` or `ωα ≤ λ_A, λ_B`, and for every `b ∈ ⟨b̄⟩` and `a = g(b)`:
+>    `h(b) = h(a) < ωα`, or `h(b), h(a) ≥ ωα`.
+
+Every ordinal is zero, a limit, `2α + 1` or `2α + 2`, so the three parts cover every `γ`.
+In Lean ([`RAPs/BackForth/Characterization.lean`](RAPs/BackForth/Characterization.lean)),
+for `G H : Type u` countable with `hG : IsReducedPGroup p G`, `hH : IsReducedPGroup p H`,
+and tuples `a : Fin n → G`, `b : Fin n → H`:
 
 ```lean
-/-- info: 'bf_odd_iff_algebraic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms bf_odd_iff_algebraic
-```
-
-The gated theorems are `bf_odd_iff_algebraic`, `bf_even_iff_algebraic`, `bf_limit_iff_algebraic`,
-`acmCharacterizationAtRank`, `acmNecessityAtRank`, `acmSufficiencyAtRank`, `ulm_theorem` and
-`ulm_invariants_of_iso`. The GitHub Actions workflow in `.github/workflows/build.yml` runs the
-same build and prints the axiom lists in the job log.
-
-## Main results
-
-All statements are for countable reduced abelian p-groups `G`, `H` (`IsReducedPGroup p G`),
-ordinals `α : Ordinal.{0}`, and tuples `a : Fin n → G`, `b : Fin n → H`. `BFRel p α n a b` is the
-ACM back-and-forth relation `(G, a) ≤_α (H, b)`.
-
-```lean
--- acm/Lib/BackForth/Characterization.lean
-theorem bf_odd_iff_algebraic   : BFRel p (2 * α + 1) n a b ↔ AlgBFOddCond p hG hH α a b
-theorem bf_even_iff_algebraic  : BFRel p (2 * α + 2) n a b ↔ AlgBFEvenExactCond p hG hH α a b
+theorem bf_odd_iff_algebraic   : BFRel (2 * α + 1) n a b ↔ AlgBFOddCond p hG hH α a b
+theorem bf_even_iff_algebraic  : BFRel (2 * α + 2) n a b ↔ AlgBFEvenCond p hG hH α a b
 theorem bf_limit_iff_algebraic (hα : Order.IsSuccLimit α ∨ α = 0) :
-                                 BFRel p α n a b ↔ AlgBFLimitCond p hG hH α a b
-
--- acm/Lib/Ulm/Theorem.lean
-theorem ulm_theorem : Nonempty (G ≃+ H) ↔ ∀ α, ulmInvariant p α (G := G) = ulmInvariant p α (G := H)
+                                 BFRel α n a b ↔ AlgBFLimitCond p hG hH α a b
 ```
 
-The odd clause is a **room–kernel budget**: with `χ_β` the composite of the source
-reachable-to-jump quotient and the induced map `ḡ_β`, a full-rank selector exists exactly when
-`dim ker χ_β ≤ dim R_{A,F}(β)` at every height. The even clause is the forward Hill inequality
-plus reverse cumulative room. Both replaced a conjectured map-free comparison of dimensions that
-the project refuted with a finite counterexample at height 0 (`acm/Test/D5Example.lean`,
-`acm/Test/KernelRoomRegression.lean`).
+The conditions are the structures `AlgBFOddCondData`, `AlgBFEvenCondData` and
+`AlgBFLimitCondData` in [`RAPs/BackForth/Algebraic.lean`](RAPs/BackForth/Algebraic.lean),
+one field per clause. In part 2(d) the paper states the room clause as an equality; the
+Lean condition asks only for the inequality shown above.
 
-The proof solves all height equations first, as one consistent linear system, and then applies
-Rado's independent-transversal theorem to the remaining nested affine access sets
-(`acm/Lib/BackForth/FiniteRado.lean`, `HeightRado.lean`).
+## What to read
 
-## Building
+| To check | Read |
+|---|---|
+| the relation `≤_γ` | `BFBase`, `BFRel`, `bfRel_zero`, `bfRel_succ`, `bfRel_limit` in [`Relations.lean`](RAPs/BackForth/Relations.lean) |
+| room, jump space, jump map | [`JumpSpace.lean`](RAPs/BackForth/JumpSpace.lean), [`JumpMap.lean`](RAPs/BackForth/JumpMap.lean) |
+| the three conditions | [`Algebraic.lean`](RAPs/BackForth/Algebraic.lean), and [`EvenWindow.lean`](RAPs/BackForth/EvenWindow.lean) for clause 2(d) |
+| the three theorems | [`Characterization.lean`](RAPs/BackForth/Characterization.lean) |
+| `p^β G`, `P_β`, heights, Ulm and Hill invariants, length | the [UlmsTheorem](https://github.com/elanroth/UlmsTheorem) library |
 
-```bash
-cd acm
-lake exe cache get   # Mathlib oleans; saves a multi-hour compile
-lake build           # builds Lib, the Test regression library, and the axiom gate
+## Verifying
+
+1. Install Lean with [elan](https://github.com/leanprover/elan). The version is pinned in
+   `lean-toolchain`.
+2. `lake exe cache get` downloads prebuilt Mathlib.
+3. `lake build` builds the library and the tests.
+
+The build fails if any proof is incomplete. [`RAPsTest/AxiomGate.lean`](RAPsTest/AxiomGate.lean)
+records the axioms each main theorem depends on, and the build checks them against the
+expected list, Lean's three standard axioms:
+
+```
+'bf_odd_iff_algebraic' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-`acm` depends on `infinitary-logic` by **path** (`../infinitary-logic`), so clone the whole
-repository. The two packages deliberately keep separate `lean-toolchain` files; `lake` handles the
-mismatch because `infinitary-logic` is consumed as a dependency, not built as a root.
+An unfinished proof would add `sorryAx` to that list and the build would stop. The other
+files in [`RAPsTest/`](RAPsTest) are regression tests: small examples that pin the
+definitions. One of them,
+[`JumpKernelCounterexample.lean`](RAPsTest/JumpKernelCounterexample.lean), gives finite
+groups in which clause 1(d) fails although the rooms and the jump spaces have equal
+dimensions, so the kernel term cannot be dropped.
+
+## What is not here
+
+- **Scott complexity.** The library proves the characterization of `≤_γ`. It does not
+  define infinitary formulas or Scott sentences and proves no Scott complexity bounds.
+- **Non-reduced groups.** Work on arbitrary countable abelian `p`-groups is in progress in
+  a pull request on this repository.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `acm/Lib/PGroups/` | p-power subgroups, ordinal-indexed Ulm filtration, heights, socles `P_α = G[p] ∩ p^α G`, Ulm / Hill / marked-graded / overhang invariants |
-| `acm/Lib/Ulm/` | purity and height-preserving partial maps, Kaplansky's extension interface, the countable back-and-forth assembly, `ulm_theorem` |
-| `acm/Lib/BackForth/` | the ACM relations `BFRel`, room and jump space (`JumpSpace.lean`), induced maps, finite challenges and Rado arguments, odd/even/limit sufficiency and necessity, `Characterization.lean` |
-| `acm/Lib/Scott/` | Scott-side back-and-forth conditions, algebraic tails, Scott sentence templates |
-| `acm/Lib/Logic/BackAndForthCore.lean` | the generic back-and-forth core shared with `infinitary-logic` |
-| `acm/Test/` | 18 regression modules. Every module is imported from `acm/Test.lean`, so none can silently drop out of the build |
-| `infinitary-logic/` | an independent library on `L_{ω₁,ω}`, Scott families and Scott rank; `acm` uses its definitions. Its `Unfinished/` modules contain `sorry`s, which is why the axiom gate exists |
+| [`RAPs.lean`](RAPs.lean) | the three theorems, a map of the modules in reading order, and the notation |
+| [`RAPs/BackForth/`](RAPs/BackForth) | tuples and the relations, the room and jump space, Rado's theorem and the finite extension arguments, sufficiency and necessity of the three conditions |
+| [`RAPs/PGroups/`](RAPs/PGroups) | a reduced `p`-group with finite socle is finite |
+| [`RAPsTest/`](RAPsTest) | the axiom check and regression tests |
 
-Comments inside some modules cite research notes (`knowledge/…`, `AUTHORITATIVE.md`, decision
-numbers like D-20) that live in the private research repository alongside the paper, not here.
+## How this was made
 
-## How it was built
+The proofs were written with the help of AI coding assistants and then cleaned up for
+release. Lean's kernel checks every proof; the statements to read are the definitions and
+the three theorems listed under [What to read](#what-to-read).
 
-Most of the Lean text was drafted by AI coding agents working under written instructions and a
-review structure designed for a volume of proof no one person could read:
+## Citing and license
 
-- an append-only **decision log** with authority over theorem wording and notation, so a disputed
-  definition was settled once and a wrong decision was superseded by a dated entry rather than
-  silently edited;
-- the **axiom gate** above and the `Test/` regression suite, which pin earlier counterexamples
-  and lemma shapes;
-- an **adversarial verification pass** before any claim was adopted. That pass is how the
-  original target of the project, a conjectured local odd characterization, was found to be false
-  at the finite level and replaced by the room–kernel criterion.
-
-Lean identifiers were deliberately frozen while the paper's names evolved (`jumpSpace` is the
-paper's `S_{A,E}(β)`), so the code stays stable while the exposition catches up.
-
-## Status and caveats
-
-- The back-and-forth characterization is closed in both directions at every ordinal block.
-- Calvert-style index-set verification of the Scott complexity bounds is **not** formalized;
-  `acm/Lib/Scott/Complexity.lean` carries sentence-template data only and asserts no bounds.
-- `infinitary-logic` has 16 `sorry`s in `NormalForm.lean` and `Unfinished/`; nothing in `acm`'s
-  gated theorems depends on them.
-- Ulm's theorem here is a candidate for upstreaming to Mathlib; it has not been submitted yet.
-
-## Citing
-
-See `CITATION.cff`. The underlying research paper, *Extending Isomorphisms of Reduced Abelian
-p-Groups*, is in preparation.
+See [`CITATION.cff`](CITATION.cff). Released under the Apache 2.0 license; see
+[`LICENSE`](LICENSE).

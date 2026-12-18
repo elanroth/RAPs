@@ -1,0 +1,26 @@
+name = "RAPs"
+version = "0.1.0"
+defaultTargets = ["RAPs", "RAPsTest"]
+allowNonModules = true
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# Ulm's theorem and the p-group basics (heights, Ulm subgroups, socles, purity,
+# Kaplansky's extension lemma) come from the Ulm library.
+[[require]]
+name = "Ulm"
+git = "https://github.com/elanroth/UlmsTheorem"
+rev = "6022a34b344f65831c3ee1a29b7817913b7e29d7"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "RAPs"
+
+[[lean_lib]]
+name = "RAPsTest"
