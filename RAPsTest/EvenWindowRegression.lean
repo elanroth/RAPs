@@ -123,7 +123,7 @@ example {p : ℕ} [Fact p.Prime]
     {a : Fin n → G} {b : Fin n → H}
     (h : BFRel 2 n a b) :
     AlgBFEvenCond p hG hH 0 a b :=
-  AlgBFNecessity.even_zero_of_bfRel_two p hG hH h
+  AlgBFNecessity.even_necessity_of_bfRel p hG hH (alpha := 0) (by simpa using h)
 
 /-- Across an isomorphism of finite marked subgroups preserving heights below `θ`, equal
 Ulm invariants at `γ < θ` are equivalent to equal marked-graded invariants; no

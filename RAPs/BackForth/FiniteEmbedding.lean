@@ -1051,8 +1051,8 @@ height-nondecreasing homomorphism `B → A`.
 
 The proof is the socle step followed by the free climb. Finiteness of `A` makes the target
 room finite-dimensional, as the Rado selection used here requires; see
-`LocalFiniteEmbedding.exists_finiteChallenge_embedding_of_kernelRoomBudget` for a version with
-arbitrary `A`. -/
+`LocalFiniteEmbedding.exists_finiteChallenge_embedding_of_reachableKernelRoomBudget` for a
+version with arbitrary `A`. -/
 theorem exists_finite_embedding_of_kernelRoomBudget
     [Finite A] [Finite B]
     (hB : IsReducedPGroup p B)

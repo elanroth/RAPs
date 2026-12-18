@@ -644,26 +644,6 @@ theorem hasInjectiveChallengeHeightCellSelection_of_reach_budget
         p φ (r i) (hfloor (Order.succ (r i))) (hfloor (r i))).mp
           (hbudget i))
 
-/-- The Rado selection of `hasInjectiveChallengeHeightCellSelection_of_reach_budget`, from the
-room–kernel inequality at every height `β`. -/
-theorem hasInjectiveChallengeHeightCellSelection_of_budget
-    (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
-    {ι : Type v} [Fintype ι]
-    [FiniteDimensional (ZMod p) (challengeRoom p F D)]
-    (b : Basis ι (ZMod p) (challengeRoom p F D))
-    (r : ι → Ordinal.{0})
-    (hcompat : HeightRado.CompatibleWithReach b r
-      (challengeReach p F D))
-    (hbudget : ∀ β : Ordinal.{0},
-      KernelRoom.KernelRoomBudgetAt p φ β
-        (hfloor (Order.succ β)) (hfloor β)) :
-    FiniteRado.HasInjectiveRealization b
-      (HeightRado.affineAccess
-        (challengeHeightCellBaseMap p φ hfloor b r hcompat)
-        (roomSubspace p E) b r) :=
-  hasInjectiveChallengeHeightCellSelection_of_reach_budget p φ hfloor b r hcompat
-    fun i ↦ hbudget (r i)
-
 end LocalHeightCell
 
 end FiniteChallenge

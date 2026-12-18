@@ -61,7 +61,8 @@ example {p : ℕ} [Fact p.Prime]
     {m : ℕ} (c : Fin m → H) :
     Nonempty (EvenFiniteTupleOddMapData p hG hH
       (EvenHighCountdown.Context.ofStrong p hG hH C) c) :=
-  exists_evenFiniteTupleOddMapData_of_strongEvenData p hG hH C c
+  exists_evenFiniteTupleOddMapData_of_context p hG hH _
+    (C.toEvenCondData p hG hH).window.room_reverse c
 
 /-- Hence, for countable groups, strong even data answers every finite challenge with
 odd data in the reverse orientation. -/

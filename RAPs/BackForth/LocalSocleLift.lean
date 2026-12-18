@@ -20,9 +20,9 @@ basis into its access set `Φ₀(b i) + Z_{r i}` (with `Φ₀` the base map of
 `FiniteChallenge.challengeHeightCellBaseMap`), the file constructs a linear map
 `Φ : D ∩ P(B) → P(A)` that agrees with `φ` on `F ∩ D ∩ P(B)`, induces `L`, satisfies every marked
 height equation (`x - e ∈ B_β` with `e ∈ F` implies `Φ x - φ e ∈ A_β`), and is injective when
-`φ` and `L` are. The construction is the one of `RAPs.BackForth.SocleLift`: representatives of the basis
-vectors with anchors in `F` on the source side, height-valid representatives of their images on
-the target side, and a correction of an arbitrary extension of `φ`.
+`φ` and `L` are. The construction is the one of `RAPs.BackForth.SocleLift`: representatives of
+the basis vectors with anchors in `F` on the source side, height-valid representatives of their
+images on the target side, and a correction of an arbitrary extension of `φ`.
 
 ## Main definitions
 
@@ -542,35 +542,5 @@ theorem exists_injective_heightCompatible_challengeSocle_lift_of_reach_budget
   exact ⟨L, Φ, hL, haccess,
     challengeSocleLift_injective p φ hφ L hL Φ hmark hquot,
     hmark, hquot, hheight⟩
-
-/-- The form of `exists_injective_heightCompatible_challengeSocle_lift_of_reach_budget` that
-assumes the room–kernel inequality at every height. -/
-theorem exists_injective_heightCompatible_challengeSocle_lift_of_budget
-    (φ : F →+ E) (hφ : Function.Injective φ)
-    (hfloor : IsHeightFloorOn p φ)
-    [Fintype ι]
-    [FiniteDimensional (ZMod p) (FiniteChallenge.challengeRoom p F D)]
-    (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
-    (r : ι → Ordinal.{0})
-    (hcompat : HeightRado.CompatibleWithReach b r
-      (FiniteChallenge.challengeReach p F D))
-    (hbudget : ∀ β : Ordinal.{0},
-      KernelRoom.KernelRoomBudgetAt p φ β
-        (hfloor (Order.succ β)) (hfloor β)) :
-    ∃ (L : FiniteChallenge.challengeRoom p F D →ₗ[ZMod p] room p E 0)
-      (Φ : FiniteChallenge.challengeSocle p D →ₗ[ZMod p]
-        pSocleAt p 0 (G := A)),
-      Function.Injective L ∧
-      (∀ i, L (b i) ∈ HeightRado.affineAccess
-        (FiniteChallenge.challengeHeightCellBaseMap
-          p φ hfloor b r hcompat) (roomSubspace p E) b r i) ∧
-      Function.Injective Φ ∧
-      Φ.comp (challengeDenominator p (F := F) (D := D)).subtype =
-        challengeMarkedSocleMap p φ ∧
-      (roomSubmodule p E 0).mkQ.comp Φ =
-        L.comp (FiniteChallenge.challengeQuotientMap p F D) ∧
-      IsChallengeMarkedHeightFloor p φ Φ :=
-  exists_injective_heightCompatible_challengeSocle_lift_of_reach_budget p φ hφ hfloor b r hcompat
-    fun i ↦ hbudget (r i)
 
 end LocalSocleLift

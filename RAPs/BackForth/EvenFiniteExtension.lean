@@ -354,19 +354,6 @@ theorem exists_evenFiniteTupleOddMapData_of_context
   (exists_evenFiniteTupleOddCoreData p hG hH C c).elim fun R ↦
     ⟨⟨R, R.kernel_room_of_countable p hG hH hroom⟩⟩
 
-/-- For countable groups, the strong even data answers every challenge `c̄` with all the
-tuple-dependent parts of the odd condition. -/
-theorem exists_evenFiniteTupleOddMapData_of_strongEvenData
-    [Countable G] [Countable H]
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenStrongCondData p hG hH α a b)
-    {m : ℕ} (c : Fin m → H) :
-    Nonempty (EvenFiniteTupleOddMapData p hG hH
-      (EvenHighCountdown.Context.ofStrong p hG hH C) c) :=
-  exists_evenFiniteTupleOddMapData_of_context p hG hH _
-    (C.toEvenCondData p hG hH).window.room_reverse c
-
 /-- The odd condition data at `α` for `(H, b̄c̄)` and `(G, ād̄)`: the tuple-dependent parts come
 from the answer, and the length and Ulm clauses from the even data (the even length clause
 implies the odd one with the groups exchanged). -/

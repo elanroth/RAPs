@@ -72,21 +72,6 @@ theorem isHeightPresBelowOn_cap
   · have hγcap := WithTop.coe_le_coe.mpr hγ.le
     exact iff_of_true (hγcap.trans hhigh.1) (hγcap.trans hhigh.2)
 
-/-- For `β < ωα + ω`, the jump map `ḡ_β` of the strong even data has zero kernel. -/
-theorem jumpKernelInvariant_eq_zero_belowCap
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenStrongCondData p hG hH α a b)
-    (β : Ordinal.{0}) (hβ : β < ω * α + ω) :
-    jumpKernelInvariant p C.iso.equiv.toAddMonoidHom
-        (fun x hx ↦ (C.isHeightPresBelowOn_cap p hG hH
-          (Order.succ β)
-          ((Ordinal.isSuccLimit_add (ω * α) Ordinal.isSuccLimit_omega0).succ_lt hβ) x).mp hx)
-        (fun x hx ↦ (C.isHeightPresBelowOn_cap p hG hH β hβ x).mp hx) = 0 :=
-  jumpKernelInvariant_eq_zero_of_equiv_of_heightPresBelow p C.iso.equiv
-    ((Ordinal.isSuccLimit_add (ω * α) Ordinal.isSuccLimit_omega0).succ_lt hβ)
-    (C.isHeightPresBelowOn_cap p hG hH)
-
 /-- On the window `[ωα, ωα + ω)`, the crossed inequalities of the strong even data are
 equalities: `f_β(G) = f_β(H)` and `dim M_β(G, ⟨ā⟩) = dim M_β(H, ⟨b̄⟩)`. The two invariants differ
 by a correction term that `g` transfers and that is finite because `⟨ā⟩` is finite. -/
@@ -289,30 +274,6 @@ noncomputable def toEvenCondData
         (infinite_pSocleAt_of_longWindow p hH hlong.2 hbase hcap)).symm
   exact C.toEvenCondData_of_windowEq p hG hH hhill hroom
 
-/-- The room comparison of `roomDomination`, with the infinitude of `P_β(G)` and `P_β(H)` for
-`β < ωα + ω` when the lengths are at least `ωα + ω` taken as hypotheses. These hypotheses always
-hold (`infinite_pSocleAt_of_longWindow`), since a reduced `p`-group with finite socle is
-finite. -/
-theorem roomDomination_of_kaplanskyLongSocles
-    [Countable G] [Countable H]
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenStrongCondData p hG hH α a b)
-    (hGkap : ω * α + ω ≤ (ulmLength p (G := G) hG : Ordinal.{0}) →
-      ∀ β : Ordinal.{0}, β < ω * α + ω →
-        Set.Infinite (pSocleAt p β (G := G) : Set G))
-    (hHkap : ω * α + ω ≤ (ulmLength p (G := H) hH : Ordinal.{0}) →
-      ∀ β : Ordinal.{0}, β < ω * α + ω →
-        Set.Infinite (pSocleAt p β (G := H) : Set H)) :
-    ∀ β : Ordinal.{0}, ω * α ≤ β → β < ω * α + ω →
-      roomInvariant p (tupleSubgroup b) β ≤
-        roomInvariant p (tupleSubgroup a) β := by
-  intro β hbase hcap
-  rcases C.lengths with hshort | hlong
-  · exact (C.roomInvariant_eq_of_shortLengths p hG hH hshort β hbase hcap).le
-  · exact (roomInvariant_eq_of_infiniteSocles p hG hH β
-      (hGkap hlong.1 β hcap) (hHkap hlong.2 β hcap)).le
-
 /-- Strong even data at `α` gives odd data at `α` for the same tuples, provided
 `dim R_β(H, ⟨b̄⟩) ≤ dim R_β(G, ⟨ā⟩)` on the window. The jump kernels in the room–kernel inequality
 vanish because `g` preserves heights below `ωα + ω`. -/
@@ -373,23 +334,6 @@ noncomputable def toOddData_of_roomDom
       (jumpKernelInvariant_eq_zero_iff p C.iso.equiv.toAddMonoidHom _ _).2 hinj
     rw [hker, add_zero]
     exact hroom β hbase hcap
-
-/-- Strong even data at `α` gives odd data at `α`, with the infinitude of the filtered socles in
-the long case taken as hypotheses, as in `roomDomination_of_kaplanskyLongSocles`. -/
-noncomputable def toOddData_of_kaplanskyLongSocles
-    [Countable G] [Countable H]
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFEvenStrongCondData p hG hH α a b)
-    (hGkap : ω * α + ω ≤ (ulmLength p (G := G) hG : Ordinal.{0}) →
-      ∀ β : Ordinal.{0}, β < ω * α + ω →
-        Set.Infinite (pSocleAt p β (G := G) : Set G))
-    (hHkap : ω * α + ω ≤ (ulmLength p (G := H) hH : Ordinal.{0}) →
-      ∀ β : Ordinal.{0}, β < ω * α + ω →
-        Set.Infinite (pSocleAt p β (G := H) : Set H)) :
-    AlgBFOddCondData p hG hH α a b :=
-  C.toOddData_of_roomDom p hG hH
-    (C.roomDomination_of_kaplanskyLongSocles p hG hH hGkap hHkap)
 
 /-- For countable groups, strong even data at `α` gives odd data at `α` for the same tuples:
 an algebraic counterpart of `(G, ā) ≤_{2α+2} (H, b̄) ⟹ (G, ā) ≤_{2α+1} (H, b̄)`. -/

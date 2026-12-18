@@ -44,8 +44,6 @@ quotient map and `G` is any linear extension of `φ` from `F ∩ P(B)` to `P(B)`
 
 ## Main statements
 
-* `exists_compatible_quotient_lift`: a linear map on a subspace and a linear map on the
-  quotients have a common lift.
 * `exists_heightValid_representative`: a target class with the forced jump residue has a
   socle representative satisfying the height equation.
 * `exists_heightCompatible_socle_lift`: the lift `Φ` of an affine selector `L`, satisfying all
@@ -65,39 +63,9 @@ noncomputable section
 
 open Module Ordinal
 
-universe u v w
+universe u v
 
 namespace SocleLift
-
-/-! ### Abstract quotient lifting -/
-
-variable {K : Type u} {V : Type v} {W : Type w}
-variable [DivisionRing K]
-variable [AddCommGroup V] [Module K V]
-variable [AddCommGroup W] [Module K W]
-
-/-- Let `U ≤ V` and `T ≤ W` be subspaces. A linear map `g : U → W` with values in `T` and a
-linear map `L : V/U → W/T` have a common lift: a linear `Φ : V → W` that restricts to `g` on
-`U` and induces `L` on the quotients. -/
-theorem exists_compatible_quotient_lift
-    (U : Submodule K V) (T : Submodule K W)
-    (g : U →ₗ[K] W) (hg : ∀ u, g u ∈ T)
-    (L : (V ⧸ U) →ₗ[K] (W ⧸ T)) :
-    ∃ Φ : V →ₗ[K] W,
-      Φ.comp U.subtype = g ∧
-      T.mkQ.comp Φ = L.comp U.mkQ := by
-  obtain ⟨G, hG⟩ := g.exists_extend
-  let d : V →ₗ[K] W ⧸ T := L.comp U.mkQ - T.mkQ.comp G
-  obtain ⟨s, hs⟩ := T.mkQ.exists_rightInverse_of_surjective T.range_mkQ
-  refine ⟨G + s.comp d, LinearMap.ext fun u => ?_, LinearMap.ext fun x => ?_⟩
-  · have hGu : G u = g u := LinearMap.congr_fun hG u
-    have hdu : d u = 0 := by
-      simp [d, hGu, (Submodule.Quotient.mk_eq_zero T).mpr (hg u),
-        (Submodule.Quotient.mk_eq_zero U).mpr u.property]
-    simp [hGu, hdu]
-  · have hsx : T.mkQ (s (d x)) = d x := LinearMap.congr_fun hs (d x)
-    simp only [LinearMap.comp_apply, LinearMap.add_apply, map_add, hsx]
-    simp [d]
 
 /-! ### The marked map on the socle denominator -/
 
@@ -165,17 +133,6 @@ theorem markedSocleMap_mem_roomSubmodule (φ : F →+ E)
     (x : roomSubmodule p F 0) :
     markedSocleMap p φ x ∈ roomSubmodule p E 0 :=
   ⟨(φ ⟨_, x.property.1⟩).property, (markedSocleMap p φ x).property⟩
-
-/-- **Room-to-socle lifting.** Every linear map `L : R_{B,F}(0) → R_{A,E}(0)` lifts to a linear
-map `Φ : P(B) → P(A)` that agrees with `φ` on `F ∩ P(B)` and induces `L` on the rooms. Heights
-are not controlled here; see `exists_heightCompatible_socle_lift`. -/
-theorem exists_socle_lift (φ : F →+ E)
-    (L : room p F 0 →ₗ[ZMod p] room p E 0) :
-    ∃ Φ : pSocleAt p 0 (G := B) →ₗ[ZMod p] pSocleAt p 0 (G := A),
-      Φ.comp (roomSubmodule p F 0).subtype = markedSocleMap p φ ∧
-      (roomSubmodule p E 0).mkQ.comp Φ =
-        L.comp (roomSubmodule p F 0).mkQ :=
-  exists_compatible_quotient_lift _ _ _ (markedSocleMap_mem_roomSubmodule p φ) L
 
 /-! ### Height-valid representatives -/
 
@@ -630,20 +587,6 @@ theorem socleLift_injective
     (congrArg Subtype.val (LinearMap.congr_fun hmark ⟨x, hxU⟩)).symm.trans (by simp [hx])
   exact Subtype.ext (congrArg Subtype.val ((injective_iff_map_eq_zero φ).1 hφ _ h) :)
 
-/-- If `φ` and `L` are injective, `L` has an injective lift `Φ : P(B) → P(A)` agreeing with `φ`
-on `F ∩ P(B)`. Heights are not controlled. -/
-theorem exists_injective_socle_lift
-    (φ : F →+ E) (hφ : Function.Injective φ)
-    (L : room p F 0 →ₗ[ZMod p] room p E 0)
-    (hL : Function.Injective L) :
-    ∃ Φ : pSocleAt p 0 (G := B) →ₗ[ZMod p] pSocleAt p 0 (G := A),
-      Function.Injective Φ ∧
-      Φ.comp (roomSubmodule p F 0).subtype = markedSocleMap p φ ∧
-      (roomSubmodule p E 0).mkQ.comp Φ =
-        L.comp (roomSubmodule p F 0).mkQ := by
-  obtain ⟨Φ, hmark, hquot⟩ := exists_socle_lift p φ L
-  exact ⟨Φ, socleLift_injective p φ hφ L hL Φ hmark hquot, hmark, hquot⟩
-
 /-- If `φ` is injective and `L` is an injective selector from the access sets, the lift of
 `exists_heightCompatible_socle_lift` is injective. -/
 theorem exists_injective_heightCompatible_socle_lift
@@ -665,38 +608,6 @@ theorem exists_injective_heightCompatible_socle_lift
   obtain ⟨Φ, hmark, hquot, h⟩ :=
     exists_heightCompatible_socle_lift p φ hfloor b r hcompat L haccess
   exact ⟨Φ, socleLift_injective p φ hφ L hL Φ hmark hquot, hmark, hquot, h⟩
-
-/-- From the room–kernel budget at every height, there are an injective selector `L` taking
-each `b i` into its access set and an injective lift `Φ : P(B) → P(A)` of `L` agreeing with `φ`
-on `F ∩ P(B)`. The height equations are not asserted; see
-`exists_injective_heightCompatible_socle_lift_of_budget`. -/
-theorem exists_injective_socle_lift_of_budget
-    (φ : F →+ E) (hφ : Function.Injective φ)
-    (hfloor : IsHeightFloorOn p φ)
-    {ι : Type v} [Fintype ι]
-    [FiniteDimensional (ZMod p) (room p F 0)]
-    [FiniteDimensional (ZMod p) (room p E 0)]
-    (b : Basis ι (ZMod p) (room p F 0))
-    (r : ι → Ordinal.{0})
-    (hcompat : HeightRado.CompatibleWithReach b r (reachableSubspace p F))
-    (hbudget : ∀ β : Ordinal.{0},
-      KernelRoom.KernelRoomBudgetAt p φ β
-        (hfloor (Order.succ β)) (hfloor β)) :
-    ∃ (L : room p F 0 →ₗ[ZMod p] room p E 0)
-      (Φ : pSocleAt p 0 (G := B) →ₗ[ZMod p] pSocleAt p 0 (G := A)),
-      Function.Injective L ∧
-      (∀ i, L (b i) ∈ HeightRado.affineAccess
-        (HeightCell.heightCellBaseMap p φ hfloor b r hcompat)
-        (roomSubspace p E) b r i) ∧
-      Function.Injective Φ ∧
-      Φ.comp (roomSubmodule p F 0).subtype = markedSocleMap p φ ∧
-      (roomSubmodule p E 0).mkQ.comp Φ =
-        L.comp (roomSubmodule p F 0).mkQ := by
-  obtain ⟨L, hL, haccess⟩ :=
-    HeightCell.hasInjectiveHeightCellSelection_of_budget
-      p φ hfloor b r hcompat hbudget
-  obtain ⟨Φ, h⟩ := exists_injective_socle_lift p φ hφ L hL
-  exact ⟨L, Φ, hL, haccess, h⟩
 
 /-- **Matching the socle under the room–kernel budget.** Suppose `φ` is injective, does not
 lower heights, and satisfies the room–kernel inequality

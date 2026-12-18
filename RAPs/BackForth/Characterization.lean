@@ -30,12 +30,13 @@ induction on the rank `γ`, uniform in the groups and tuples, which is assembled
 `(H, b̄d̄) ≤_{2α} (G, āc̄)`; the answer is constructed so that the swapped pair satisfies the
 strong even condition at `δ` when `α = δ + 1`, or the condition at limits and zero at `α` when `α`
 is a limit (where `2α = α`), and the induction hypothesis turns that condition into the relation.
-At `α = 0` the answer is constructed directly. The construction splits into the bounded case `λ_G < ω·α + ω` and the long case
-`λ_G ≥ ω·α + ω`; it is carried out in `RAPs.BackForth.OddFiniteExtension` and the files it
-imports. The even case at `α` reduces to the odd case at the same `α` with the groups swapped
-(`RAPs.BackForth.EvenFiniteExtension`), and the limit case to all lower ranks
-(`RAPs.BackForth.LimitRestriction`). Sufficiency is proved for the strong even condition
-`AlgBFEvenStrongCond` as well (`bf_even_of_strong_algebraic`); its converse fails.
+At `α = 0` the answer is constructed directly. The construction splits into the bounded case
+`λ_G < ω·α + ω` and the long case `λ_G ≥ ω·α + ω`; it is carried out in
+`RAPs.BackForth.OddFiniteExtension` and the files it imports. The even case at `α` reduces to
+the odd case at the same `α` with the groups swapped (`RAPs.BackForth.EvenFiniteExtension`), and
+the limit case to all lower ranks (`RAPs.BackForth.LimitRestriction`). Sufficiency is proved
+for the strong even condition `AlgBFEvenStrongCond` as well (`bf_even_of_strong_algebraic`); its
+converse fails.
 
 ## Main definitions
 
@@ -52,7 +53,6 @@ imports. The even case at `α` reduces to the odd case at the same `α` with the
 * `algBFSufficiencyAtRank`: the sufficiency induction.
 * `algBFNecessityAtRank`: necessity at every rank.
 * `bf_even_of_strong_algebraic`: the strong even condition is sufficient.
-* `bf_one_iff_algebraic_odd_zero`: the case `γ = 1`.
 
 ## References
 
@@ -101,12 +101,6 @@ def AlgBFLimitSufficiencyAt (α : Ordinal.{0}) : Prop :=
       (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
       {n : ℕ} (a : Fin n → G) (b : Fin n → H),
       AlgBFLimitCond p hG hH α a b → BFRel α n a b
-
-/-- The three sufficiency statements at the same parameter `α` (ranks `2α + 1`, `2α + 2`, `α`). -/
-structure AlgBFSufficiencyAt (α : Ordinal.{0}) : Prop where
-  odd : AlgBFOddSufficiencyAt.{u} p α
-  even : AlgBFEvenStrongSufficiencyAt.{u} p α
-  limit : AlgBFLimitSufficiencyAt.{u} p α
 
 /-- Odd sufficiency at `α` implies even sufficiency at `α`: the even case answers a challenge at
 rank `2α + 2` by an answer satisfying the odd condition at `α` for the swapped groups. -/
@@ -263,11 +257,16 @@ structure AlgBFSufficiencyAtRank (γ : Ordinal.{0}) : Prop where
     AlgBFEvenStrongSufficiencyAt.{u} p α
   limit : AlgBFLimitSufficiencyAt.{u} p γ
 
-private theorem algBFSufficiencyAtRank_aux
-    (hLong : ∀ α : Ordinal.{0},
-      (∀ δ : Ordinal.{0}, α = Order.succ δ → AlgBFEvenStrongSufficiencyAt.{u} p δ) →
-      (Order.IsSuccLimit α → AlgBFLimitSufficiencyAt.{u} p α) →
-      AlgBFOddLongSufficiencyAt.{u} p α)
+/-- **Sufficiency at every rank.** For every `γ`, each algebraic condition whose relation has
+rank `γ` implies that relation. The induction on `γ` uses:
+
+* odd at `0`: the direct construction at rank one;
+* odd at `δ + 1`: even at `δ`, rank `2δ + 2`;
+* odd at a limit `α`: limits at `α = 2α`;
+* even at `α`: odd at `α`, rank `2α + 1`;
+* limit at `γ`: the claims at every rank `β < γ`.
+-/
+theorem algBFSufficiencyAtRank
     (γ : Ordinal.{0}) : AlgBFSufficiencyAtRank.{u} p γ := by
   induction γ using Ordinal.lt_wf.induction with | _ γ ih
   refine ⟨?_, ?_, ?_⟩
@@ -280,7 +279,8 @@ private theorem algBFSufficiencyAtRank_aux
     have hLimit (_ : Order.IsSuccLimit α) : AlgBFLimitSufficiencyAt.{u} p α :=
       (ih α (hγα ▸ (Order.lt_succ α).trans_le (Ordinal.succ_le_two_mul_add_one α))).limit
     exact @AlgBFOddSufficiencyAt.of_bounded_and_long p _ α
-      (AlgBFOddBoundedSufficiencyAt.of_parameter_cases p hSucc hLimit) (hLong α hSucc hLimit)
+      (AlgBFOddBoundedSufficiencyAt.of_parameter_cases p hSucc hLimit)
+      (AlgBFOddLongSufficiencyAt.of_parameter_cases p hSucc hLimit)
   · intro α hγα
     exact AlgBFEvenStrongSufficiencyAt.of_odd p
       ((ih _ (hγα ▸ (add_lt_add_iff_left _).2 _root_.one_lt_two)).odd α rfl)
@@ -288,45 +288,6 @@ private theorem algBFSufficiencyAtRank_aux
     · exact AlgBFLimitSufficiencyAt.of_lower p hγ (fun δ hδ ↦ (ih _ hδ).odd δ rfl)
         (fun δ hδ ↦ (ih _ hδ).even δ rfl) (fun β hβ ↦ (ih β hβ).limit) (.inl hγ)
     · exact AlgBFLimitSufficiencyAt.zero p (.inr rfl)
-
-/-- **The sufficiency induction, given the long odd case.** If the long odd case holds at every
-parameter, all sufficiency claims hold at every rank `γ`. The induction on `γ` uses:
-
-* odd at `0`: the direct construction at rank one;
-* odd at `δ + 1`: even at `δ`, rank `2δ + 2`;
-* odd at a limit `α`: limits at `α = 2α`;
-* even at `α`: odd at `α`, rank `2α + 1`;
-* limit at `γ`: the claims at every rank `β < γ`.
--/
-theorem algBFSufficiencyAtRank_of_oddLong
-    (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
-    (γ : Ordinal.{0}) : AlgBFSufficiencyAtRank.{u} p γ :=
-  algBFSufficiencyAtRank_aux p (fun α _ _ ↦ hLong α) γ
-
-/-- Odd sufficiency at every `α`, given the long odd case at every parameter. -/
-theorem algBFOddSufficiencyAt_of_oddLong
-    (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
-    (α : Ordinal.{0}) : AlgBFOddSufficiencyAt.{u} p α :=
-  (algBFSufficiencyAtRank_of_oddLong p hLong (2 * α + 1)).odd α rfl
-
-/-- Even sufficiency at every `α`, given the long odd case at every parameter. -/
-theorem algBFEvenStrongSufficiencyAt_of_oddLong
-    (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
-    (α : Ordinal.{0}) : AlgBFEvenStrongSufficiencyAt.{u} p α :=
-  (algBFSufficiencyAtRank_of_oddLong p hLong (2 * α + 2)).even α rfl
-
-/-- Sufficiency at limits and zero, given the long odd case at every parameter. -/
-theorem algBFLimitSufficiencyAt_of_oddLong
-    (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
-    (α : Ordinal.{0}) : AlgBFLimitSufficiencyAt.{u} p α :=
-  (algBFSufficiencyAtRank_of_oddLong p hLong α).limit
-
-/-- **Sufficiency at every rank.** For every `γ`, each algebraic condition whose relation has
-rank `γ` implies that relation. This is `algBFSufficiencyAtRank_of_oddLong` with the long odd
-case proved. -/
-theorem algBFSufficiencyAtRank
-    (γ : Ordinal.{0}) : AlgBFSufficiencyAtRank.{u} p γ :=
-  algBFSufficiencyAtRank_aux p (fun _ ↦ AlgBFOddLongSufficiencyAt.of_parameter_cases p) γ
 
 /-- **Sufficiency of the odd condition.** `AlgBFOddCond α` implies `(G, ā) ≤_{2α+1} (H, b̄)`. -/
 theorem algBFOddSufficiencyAt
@@ -399,33 +360,6 @@ theorem algBFNecessityAtRank (γ : Ordinal.{0}) :
   · rintro (hlimit | rfl) G H _ _ _ _ hG hH n a b
     · exact AlgBFNecessity.limit_necessity_of_bfRel p hG hH hlimit
     · exact (bf_limit_iff_algebraic_zero p hG hH a b).mp
-
-/-- **The case `γ = 1`.** `(G, ā) ≤_1 (H, b̄)` iff the odd condition at `α = 0` holds. -/
-theorem bf_one_iff_algebraic_odd_zero
-    {G H : Type u} [AddCommGroup G] [AddCommGroup H]
-    [Countable G] [Countable H]
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {n : ℕ} (a : Fin n → G) (b : Fin n → H) :
-    BFRel 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
-  ⟨AlgBFNecessity.odd_zero_necessity_of_bfRel_one p hG hH,
-    fun h ↦ by simpa using algBFOddSufficiencyAt p 0 hG hH a b h⟩
-
-section FiniteOddBaseCharacterization
-
-variable {G H : Type u} [AddCommGroup G] [AddCommGroup H]
-variable [Fintype G] [Fintype H]
-variable {n : ℕ}
-
-/-- The case `γ = 1` for finite groups, with necessity proved by the argument for finite groups
-(`AlgBFNecessity.odd_zero_necessity_of_finite_bfRel_one`). -/
-theorem bf_one_iff_algebraic_odd_zero_finite
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    (a : Fin n → G) (b : Fin n → H) :
-    BFRel 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
-  ⟨AlgBFNecessity.odd_zero_necessity_of_finite_bfRel_one p hG hH,
-    fun h ↦ by simpa using algBFOddSufficiencyAt p 0 hG hH a b h⟩
-
-end FiniteOddBaseCharacterization
 
 section MainCharacterization
 

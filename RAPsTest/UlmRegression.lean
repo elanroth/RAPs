@@ -150,20 +150,6 @@ example {p : ℕ} [Fact p.Prime] {G : Type u} [AddCommGroup G]
         (pSocleAt p α).subtype :=
   rfl
 
-/-- `InfiniteAtLevel α k` says that `P_(ω·α+k)` is infinite. -/
-example {p : ℕ} [Fact p.Prime] {G : Type u} [AddCommGroup G]
-    (α : Ordinal.{0}) (k : ℕ) :
-    InfiniteAtLevel p (G := G) α k ↔
-      Set.Infinite (pSocleAt p (Ordinal.omega0 * α + k) (G := G) : Set G) :=
-  Iff.rfl
-
-/-- `FiniteAtLevel α k` says that `P_(ω·α+k)` is finite. -/
-example {p : ℕ} [Fact p.Prime] {G : Type u} [AddCommGroup G]
-    (α : Ordinal.{0}) (k : ℕ) :
-    FiniteAtLevel p (G := G) α k ↔
-      Set.Finite (pSocleAt p (Ordinal.omega0 * α + k) (G := G) : Set G) :=
-  Iff.rfl
-
 /-- Relative Ulm invariant plus the occupied rank equals the Ulm invariant. -/
 example {p : ℕ} [Fact p.Prime] {G : Type u} [AddCommGroup G]
     (S : AddSubgroup G) (α : Ordinal.{0}) :

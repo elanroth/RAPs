@@ -88,29 +88,6 @@ universe u
 
 variable (p : ℕ) [hp : Fact p.Prime]
 
-section Lengths
-
-variable {G : Type u} [AddCommGroup G]
-
-/-- The filtered socle `P_{ω·α+k}` of `G` is infinite. -/
-def InfiniteAtLevel (α : Ordinal) (k : ℕ) : Prop :=
-  Set.Infinite (pSocleAt p (ω * α + k) (G := G) : Set G)
-
-/-- The filtered socle `P_{ω·α+k}` of `G` is finite. -/
-def FiniteAtLevel (α : Ordinal) (k : ℕ) : Prop :=
-  Set.Finite (pSocleAt p (ω * α + k) (G := G) : Set G)
-
-/-- The least `k` such that `P_{ω·α+k+1}` is finite, or `⊤` if every `P_{ω·α+k+1}` is
-infinite. -/
-noncomputable def criticalIndex (α : Ordinal) : ℕ∞ :=
-  by
-    classical
-    exact if h : ∃ k : ℕ, FiniteAtLevel p (G := G) α (k + 1)
-      then Nat.find h
-      else ⊤
-
-end Lengths
-
 section AlgebraicBFConditions
 
 variable {G : Type u} [AddCommGroup G]
@@ -118,21 +95,6 @@ variable {H : Type u} [AddCommGroup H]
 variable {n : ℕ}
 
 /-! ### Height conditions on generated subgroups -/
-
-/-- The isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` with `g(bᵢ) = aᵢ` exists and preserves heights:
-`h(x) = h(g x)` for every `x ∈ ⟨b̄⟩`. -/
-def GeneratedHeightsExact (a : Fin n → G) (b : Fin n → H) : Prop :=
-  ∃ g : TupleIsoMap a b, ∀ x : tupleSubgroup b,
-      ulmHeight p (x : H) = ulmHeight p (g.equiv x : G)
-
-/-- The isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` with `g(bᵢ) = aᵢ` exists and preserves heights below `θ`:
-for every `x ∈ ⟨b̄⟩` (not only the generators), `h(x) = h(g x) < θ` or `h(x), h(g x) ≥ θ`. -/
-def GeneratedHeightsMatchBelow
-    (θ : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Prop :=
-  ∃ g : TupleIsoMap a b, ∀ x : tupleSubgroup b,
-      (ulmHeight p (x : H) = ulmHeight p (g.equiv x : G) ∧
-        ulmHeight p (x : H) < θ) ∨
-      (θ ≤ ulmHeight p (x : H) ∧ θ ≤ ulmHeight p (g.equiv x : G))
 
 /-- The directional height condition: the isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` with `g(bᵢ) = aᵢ` exists,
 and for every `x ∈ ⟨b̄⟩`, `h(x) = h(g x) < base`, or `h(x) ≥ base` and
@@ -146,20 +108,6 @@ def GeneratedHeightsDirectional
       (base ≤ ulmHeight p (x : H) ∧
         min (ulmHeight p (x : H)) (cap : WithTop Ordinal.{0}) ≤
           ulmHeight p (g.equiv x : G))
-
-/-- A three-band height condition: the isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` with `g(bᵢ) = aᵢ` exists, and
-for every `x ∈ ⟨b̄⟩`, either `h(x) = h(g x) < base`, or `base ≤ h(x) ≤ h(g x) ≤ cap`, or
-`h(x) = h(g x) > cap`. -/
-def GeneratedHeightsThreeBand
-    (base cap : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Prop :=
-  ∃ g : TupleIsoMap a b, ∀ x : tupleSubgroup b,
-      (ulmHeight p (x : H) = ulmHeight p (g.equiv x : G) ∧
-        ulmHeight p (x : H) < base) ∨
-      (base ≤ ulmHeight p (x : H) ∧
-        ulmHeight p (x : H) ≤ ulmHeight p (g.equiv x : G) ∧
-        ulmHeight p (g.equiv x : G) ≤ cap) ∨
-      (ulmHeight p (x : H) = ulmHeight p (g.equiv x : G) ∧
-        cap < ulmHeight p (x : H))
 
 /-! ### The even condition and its strong form
 
@@ -397,17 +345,6 @@ lemma heightsMatchBelow_of_heightPresBelowOn
   · exact .inl ⟨ulmHeight_eq_of_lt_of_iff p hH hθ hx (hpres · · x), hx⟩
   · refine .inr ⟨le_of_not_gt hx, le_of_not_gt fun hg => hx ?_⟩
     rwa [← ulmHeight_eq_of_lt_of_iff p hG hθ hg fun γ hγ => (hpres γ hγ x).symm]
-
-/-- `heightsMatchBelow_of_heightPresBelowOn` stated as `GeneratedHeightsMatchBelow`, with the
-same isomorphism `g`. -/
-lemma generatedHeightsMatchBelow_of_heightPresBelowOn
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {θ : Ordinal.{0}} (hθ : Order.IsSuccPrelimit θ)
-    {a : Fin n → G} {b : Fin n → H}
-    (g : TupleIsoMap a b)
-    (hpres : IsHeightPresBelowOn p g.equiv.toAddMonoidHom θ) :
-    GeneratedHeightsMatchBelow p θ a b :=
-  ⟨g, heightsMatchBelow_of_heightPresBelowOn p hG hH hθ g hpres⟩
 
 /-- **The odd condition** at `α`, clauses (a)–(e), which characterizes `(G, ā) ≤_{2α+1} (H, b̄)`
 (`bf_odd_iff_algebraic`). The lengths and heights are compared directionally up to the cap

@@ -41,8 +41,8 @@ example (hB : IsReducedPGroup p B)
     ∃ f : D →+ (⊤ : AddSubgroup A),
       Function.Injective f ∧ IsHeightFloorOn p f ∧
       ∀ x : F, (f ⟨(x : B), hFD x.property⟩ : A) = (φ x : A) :=
-  LocalFiniteEmbedding.exists_finiteChallenge_embedding_of_kernelRoomBudget
-    p hB F D hFD hD E φ hφ hfloor hbudget
+  LocalFiniteEmbedding.exists_finiteChallenge_embedding_of_reachableKernelRoomBudget
+    p hB F D hFD hD E φ hφ hfloor fun β _ ↦ hbudget β
 
 namespace AlgebraicBFConditions
 
@@ -78,25 +78,9 @@ example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
   ⟨AlgBFOddCondData.sourceTail_eq_bot_of_targetLength_lt_cap p hG hH C hGcap,
     AlgBFOddCondData.heightFloorOn_of_targetLength_lt_cap p hG hH C hGcap⟩
 
-/-- If `λ_G < ω·α + ω` and the room–kernel budget holds below `ω·α`, every finite challenge
-from `H` has a response with a tuple isomorphism satisfying the height floor. -/
-example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFOddCondData p hG hH α a b)
-    (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) < ω * α + ω)
-    (hbelow : ∀ (β : Ordinal.{0}) (_hβ : β < ω * α)
-      (hsucc : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom (Order.succ β))
-      (hβfloor : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom β),
-      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor)
-    {m : ℕ} (d : Fin m → H) :
-    ∃ (c : Fin m → G)
-      (C' : TupleIsoMap (Fin.append a c) (Fin.append b d)),
-      IsHeightFloorOn p C'.equiv.toAddMonoidHom :=
-  exists_finiteTuple_heightFloorResponse_of_oddData_of_boundedTarget
-    p hG hH C hGcap hbelow d
-
 /-- If `λ_G < ω·α + ω`, the odd condition alone answers every finite challenge, with the
-height floor and heights preserved below `ω·α`. -/
+height floor and heights preserved below `ω·α`; no room–kernel budget below `ω·α` is
+assumed. -/
 example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b)
@@ -106,7 +90,7 @@ example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
       (C' : TupleIsoMap (Fin.append a c) (Fin.append b d)),
       IsHeightFloorOn p C'.equiv.toAddMonoidHom ∧
       IsHeightPresBelowOn p C'.equiv.toAddMonoidHom (ω * α) :=
-  exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget_from_odd
+  exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget
     p hG hH C hGcap d
 
 /-- The same response in the form of the height clause of the even and limit conditions:

@@ -19,9 +19,9 @@ The construction follows the odd middle case of the paper. First the socle part
 `D ∩ P(B)` is matched at once by the Rado selection of `LocalSocleLift`, giving an injective
 height-nondecreasing map on `F + (D ∩ P(B))`. Then the rest of `D` is adjoined one element at
 a time as in Kaplansky's proof of Ulm's theorem, staying inside `D` (the *free climb*). The
-result is `exists_finiteChallenge_embedding_of_kernelRoomBudget`: the room–kernel inequality
-`dim R_β(B, F) + dim ker ḡ_β ≤ dim R_β(A, E)` at every `β` suffices; no finiteness is needed
-on `A`.
+result is `exists_finiteChallenge_embedding_of_reachableKernelRoomBudget`: the room–kernel
+inequality `dim R_β(B, F) + dim ker ḡ_β ≤ dim R_β(A, E)` at the reaches of the socle classes of
+`D` suffices (in particular, at every `β`); no finiteness is needed on `A`.
 
 The last two sections give climbs that preserve heights exactly below a cutoff `θ`, for the
 part of a challenge below `θ`, once the part of `D` in `B_θ` has been matched: one keeps only
@@ -41,10 +41,9 @@ case after its high part).
 
 * `LocalFiniteEmbedding.exists_injective_heightFloor_challengeSocleExtension`: the socle step.
 * `LocalFiniteEmbedding.finite_free_climb_within`: the free climb inside `D`.
-* `LocalFiniteEmbedding.exists_finiteChallenge_embedding_of_kernelRoomBudget`: sufficiency of
-  the room–kernel inequality for extending `φ` to `D`, and
-  `exists_finiteChallenge_embedding_of_reachableKernelRoomBudget`, which needs the inequality
-  only at the reaches of the socle classes of `D`.
+* `LocalFiniteEmbedding.exists_finiteChallenge_embedding_of_reachableKernelRoomBudget`:
+  sufficiency of the room–kernel inequality, at the reaches of the socle classes of `D`, for
+  extending `φ` to `D`.
 * `LocalFiniteEmbedding.finite_cutoff_pres_climb_within`,
   `LocalFiniteEmbedding.finite_cutoff_climb_within`: the climbs below a cutoff.
 
@@ -422,28 +421,6 @@ theorem exists_finiteChallenge_embedding_of_reachableKernelRoomBudget
       (sup_le hFD inf_le_left) le_sup_right g₁ hg₁inj hg₁floor
   exact ⟨f, hfinj, hffloor,
     fun x ↦ (hfdom ⟨x, AddSubgroup.mem_sup_left x.property⟩).trans (hgF x)⟩
-
-/-- Sufficiency of the room–kernel inequality for a finite subgroup: let `F ≤ D ≤ B` with `D`
-finite and `B` a reduced `p`-group, and let `φ : F → E` be injective and height-nondecreasing,
-heights computed in `B` and `A`. If `dim R_β(B, F) + dim ker ḡ_β ≤ dim R_β(A, E)` for every
-ordinal `β`, then `φ` extends to an injective height-nondecreasing homomorphism `D → A`. The
-group `A` is an arbitrary abelian group; it need not be finite or reduced. -/
-theorem exists_finiteChallenge_embedding_of_kernelRoomBudget
-    (hB : IsReducedPGroup p B)
-    (F D : AddSubgroup B) (hFD : F ≤ D)
-    (hD : Set.Finite (D : Set B))
-    (E : AddSubgroup A)
-    (φ : F →+ E) (hφ : Function.Injective φ)
-    (hfloor : IsHeightFloorOn p φ)
-    (hbudget : ∀ β : Ordinal.{0},
-      KernelRoom.KernelRoomBudgetAt p φ β
-        (hfloor (Order.succ β)) (hfloor β)) :
-    ∃ f : D →+ (⊤ : AddSubgroup A),
-      Function.Injective f ∧ IsHeightFloorOn p f ∧
-      ∀ x : F,
-        (f ⟨(x : B), hFD x.property⟩ : A) = (φ x : A) :=
-  exists_finiteChallenge_embedding_of_reachableKernelRoomBudget p hB F D hFD hD E φ hφ hfloor
-    fun β _ ↦ hbudget β
 
 /-! ### Climb below a cutoff, preserving heights below it -/
 

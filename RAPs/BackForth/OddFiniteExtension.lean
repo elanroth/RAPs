@@ -41,7 +41,7 @@ The construction depends on the length of `G`.
 
 ## Main statements
 
-* `exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget_from_odd`: in the bounded
+* `exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget`: in the bounded
   case, an embedding of any finite `D ⊇ ⟨b̄⟩` extending `g`, preserving heights below `ω·α` and
   not lowering heights.
 * `exists_finiteTuple_predecessorHeightResponse_of_oddData_of_boundedTarget`,
@@ -61,8 +61,6 @@ The construction depends on the length of `G`.
 `H` is the challenger's group (the *source*) and `G` the responder's (the *target*); the given
 isomorphism `C.iso` goes from `⟨b̄⟩ ≤ H` to `⟨ā⟩ ≤ G`. Height conditions on maps are stated by
 membership in the Ulm subgroups `G_β = p^β G` (`IsHeightFloorOn`, `IsHeightPresBelowOn`).
-Several theorems take, as an extra hypothesis `hbelow`, the room–kernel inequality below `ω·α`;
-the theorems whose names end in `_from_odd` show that it is not needed.
 -/
 
 noncomputable section
@@ -216,71 +214,6 @@ private theorem cutoff_of_hi
         hpres, fun _ ↦ AddSubgroup.mem_sup_right⟩
   exact ⟨f, hfinj, hffloor, hfpres, fun x ↦ (hfhi ⟨x, _⟩).trans (hmark x)⟩
 
-/-- **Embedding a finite challenge, bounded case, with a budget below `ω·α`.** Suppose
-`λ_G < ω·α + ω` and the room–kernel inequality also holds below `ω·α` (`hbelow`). Then `g`
-extends to an injective homomorphism from any finite `D ⊇ ⟨b̄⟩` into `G` that does not lower
-heights.
-
-Since `H_{ω·α+ω} = 0`, `g` does not lower heights and the budget at and above the cap is
-automatic; the window is the room–kernel inequality of the odd condition. The finite-challenge
-theorem of `RAPs.BackForth.LocalFiniteEmbedding` then applies.
-`exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget_from_odd` does without
-`hbelow` and also preserves heights below `ω·α`. -/
-theorem exists_finiteChallenge_embedding_of_oddData_of_boundedTarget
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFOddCondData p hG hH α a b)
-    (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) < ω * α + ω)
-    (D : AddSubgroup H) (hFD : tupleSubgroup b ≤ D)
-    (hD : Set.Finite (D : Set H))
-    (hbelow : ∀ (β : Ordinal.{0}) (_hβ : β < ω * α)
-      (hsucc : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom (Order.succ β))
-      (hβfloor : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom β),
-      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor) :
-    ∃ f : D →+ (⊤ : AddSubgroup G),
-      Function.Injective f ∧ IsHeightFloorOn p f ∧
-      ∀ x : tupleSubgroup b,
-        (f ⟨(x : H), hFD x.property⟩ : G) =
-          (C.iso.equiv x : G) := by
-  refine LocalFiniteEmbedding.exists_finiteChallenge_embedding_of_kernelRoomBudget
-    p hH (tupleSubgroup b) D hFD hD (tupleSubgroup a) C.iso.equiv.toAddMonoidHom
-    C.iso.equiv.injective
-    (AlgBFOddCondData.heightFloorOn_of_targetLength_lt_cap p hG hH C hGcap) fun β ↦ ?_
-  by_cases hlow : β < ω * α
-  · exact hbelow β hlow _ _
-  · exact budget_of_base_le p hG hH C hGcap (not_lt.mp hlow) _ _
-
-/-- **The high part of a challenge, with a budget below `ω·α`.** Suppose `λ_G < ω·α + ω` and
-`hbelow`. Then `g` extends to an injective homomorphism on `⟨b̄⟩ + (D ∩ H_{ω·α})` that does not
-lower heights and preserves membership in `H_γ` for every `γ < ω·α`.
-
-The new elements lie in `H_{ω·α}` modulo `⟨b̄⟩`, so adding them does not change any height
-below `ω·α`. `exists_highChallenge_embedding_of_oddData_of_boundedTarget_from_odd` does without
-`hbelow`. -/
-theorem exists_highChallenge_embedding_of_oddData_of_boundedTarget
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFOddCondData p hG hH α a b)
-    (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) < ω * α + ω)
-    (D : AddSubgroup H) (hFD : tupleSubgroup b ≤ D)
-    (hD : Set.Finite (D : Set H))
-    (hbelow : ∀ (β : Ordinal.{0}) (_hβ : β < ω * α)
-      (hsucc : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom (Order.succ β))
-      (hβfloor : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom β),
-      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor) :
-    let Dhi : AddSubgroup H :=
-      tupleSubgroup b ⊔ (D ⊓ ulmSubgroup p (ω * α) (G := H))
-    ∃ f : Dhi →+ (⊤ : AddSubgroup G),
-      Function.Injective f ∧ IsHeightFloorOn p f ∧
-      IsHeightPresBelowOn p f (ω * α) ∧
-      ∀ x : tupleSubgroup b,
-        (f ⟨(x : H), AddSubgroup.mem_sup_left x.property⟩ : G) =
-          (C.iso.equiv x : G) := by
-  obtain ⟨f, hfinj, hffloor, hfmark⟩ :=
-    exists_finiteChallenge_embedding_of_oddData_of_boundedTarget
-      p hG hH C hGcap _ le_sup_left (hD.subset (sup_le hFD inf_le_left)) hbelow
-  exact ⟨f, hfinj, hffloor, presBelow_hi p hG hH C D f hffloor hfmark, hfmark⟩
-
 /-- **The high part of a challenge.** If `λ_G < ω·α + ω`, then `g` extends to an injective
 homomorphism on `⟨b̄⟩ + (D ∩ H_{ω·α})`, for any finite `D ⊇ ⟨b̄⟩`, that does not lower heights
 and preserves membership in `H_γ` for every `γ < ω·α`.
@@ -289,7 +222,7 @@ The Height–Rado step needs the room–kernel inequality only at the reaches of
 of order `p`. These have representatives in `H_{ω·α}`, so every reach is at least `ω·α`: it lies
 in the window, where the odd condition gives the inequality, or at or above the cap, where
 `H_{ω·α+ω} = 0` makes it automatic. -/
-theorem exists_highChallenge_embedding_of_oddData_of_boundedTarget_from_odd
+theorem exists_highChallenge_embedding_of_oddData_of_boundedTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b)
@@ -323,41 +256,14 @@ theorem exists_highChallenge_embedding_of_oddData_of_boundedTarget_from_odd
         simpa using hy.2)
   exact ⟨f, hfinj, hffloor, presBelow_hi p hG hH C D f hffloor hfmark, hfmark⟩
 
-/-- **Embedding a finite challenge, bounded case, with a budget below `ω·α`.** Under `hbelow`,
-the conclusion of `exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget_from_odd`
-holds; that theorem shows that `hbelow` is not needed.
-
-First the high part `⟨b̄⟩ + (D ∩ H_{ω·α})` is embedded. Then the remaining elements of `D` are
-added one at a time by Kaplansky's method: a normalized new element has height below `ω·α`, since
-`D ∩ H_{ω·α}` is already in the domain, and there the Ulm invariants of `G` and `H` agree. -/
-theorem exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFOddCondData p hG hH α a b)
-    (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) < ω * α + ω)
-    (D : AddSubgroup H) (hFD : tupleSubgroup b ≤ D)
-    (hD : Set.Finite (D : Set H))
-    (hbelow : ∀ (β : Ordinal.{0}) (_hβ : β < ω * α)
-      (hsucc : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom (Order.succ β))
-      (hβfloor : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom β),
-      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor) :
-    ∃ f : D →+ (⊤ : AddSubgroup G),
-      Function.Injective f ∧ IsHeightFloorOn p f ∧
-      IsHeightPresBelowOn p f (ω * α) ∧
-      ∀ x : tupleSubgroup b,
-        (f ⟨(x : H), hFD x.property⟩ : G) =
-          (C.iso.equiv x : G) :=
-  cutoff_of_hi p hG hH C D hFD hD
-    (exists_highChallenge_embedding_of_oddData_of_boundedTarget p hG hH C hGcap D hFD hD hbelow)
-
 /-- **Embedding a finite challenge, bounded case.** If `λ_G < ω·α + ω`, then for every finite
 `D ⊇ ⟨b̄⟩` in `H`, the isomorphism `g` extends to an injective homomorphism `D → G` that does not
 lower heights and preserves membership in `H_γ` for every `γ < ω·α`.
 
 The high part `⟨b̄⟩ + (D ∩ H_{ω·α})` is embedded by
-`exists_highChallenge_embedding_of_oddData_of_boundedTarget_from_odd`, and the rest of `D` by
+`exists_highChallenge_embedding_of_oddData_of_boundedTarget`, and the rest of `D` by
 Kaplansky's method below `ω·α`, using the equality of Ulm invariants there. -/
-theorem exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget_from_odd
+theorem exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b)
@@ -371,34 +277,7 @@ theorem exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget_from_
         (f ⟨(x : H), hFD x.property⟩ : G) =
           (C.iso.equiv x : G) :=
   cutoff_of_hi p hG hH C D hFD hD
-    (exists_highChallenge_embedding_of_oddData_of_boundedTarget_from_odd p hG hH C hGcap D hFD hD)
-
-/-- **Embedding a finite challenge, given a height floor and the budget off the window.**
-Suppose `g` does not lower heights at any level and the room–kernel inequality holds at every
-`β` outside the window `[ω·α, ω·α + ω)` (`hoffWindow`); in the window the odd condition supplies
-it. Then `g` extends to an injective homomorphism from any finite `D ⊇ ⟨b̄⟩` into `G` that does
-not lower heights. Both hypotheses are assumed here, not derived from the odd condition. -/
-theorem exists_finiteChallenge_embedding_of_oddData
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFOddCondData p hG hH α a b)
-    (D : AddSubgroup H) (hFD : tupleSubgroup b ≤ D)
-    (hD : Set.Finite (D : Set H))
-    (hfloor : IsHeightFloorOn p C.iso.equiv.toAddMonoidHom)
-    (hoffWindow : ∀ β : Ordinal.{0}, ¬ KernelRoom.InWindow α β →
-      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β
-        (hfloor (Order.succ β)) (hfloor β)) :
-    ∃ f : D →+ (⊤ : AddSubgroup G),
-      Function.Injective f ∧ IsHeightFloorOn p f ∧
-      ∀ x : tupleSubgroup b,
-        (f ⟨(x : H), hFD x.property⟩ : G) =
-          (C.iso.equiv x : G) := by
-  refine LocalFiniteEmbedding.exists_finiteChallenge_embedding_of_kernelRoomBudget
-    p hH (tupleSubgroup b) D hFD hD (tupleSubgroup a)
-    C.iso.equiv.toAddMonoidHom C.iso.equiv.injective hfloor fun β ↦ ?_
-  by_cases hβ : KernelRoom.InWindow α β
-  · exact AlgBFOddCondData.kernelRoomBudgetAt p hG hH C β hβ
-  · exact hoffWindow β hβ
+    (exists_highChallenge_embedding_of_oddData_of_boundedTarget p hG hH C hGcap D hFD hD)
 
 /-! ### From embeddings of subgroups to responses to tuples -/
 
@@ -419,41 +298,14 @@ private theorem tupleResponse {a : Fin n → G} {b : Fin n → H} (φ : TupleIso
       congrArg Subtype.val (φ.map_gen j)
   · simp only [Fin.append_right]
 
-/-- **Answering a tuple, given a height floor and the budget off the window.** Under the
-hypotheses of `exists_finiteChallenge_embedding_of_oddData`, every tuple `d̄` in `H` has a
+/-- **Answering a tuple, bounded case.** If `λ_G < ω·α + ω`, every tuple `d̄` in `H` has a
 response `c̄` in `G` and an isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩` sending `b̄d̄` to `āc̄` that does not lower
-heights. (`⟨b̄d̄⟩` is finite because `H` is a `p`-group.) A height floor alone is weaker than the
-height condition needed at level `2α`. -/
-theorem exists_finiteTuple_heightFloorResponse_of_oddData
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFOddCondData p hG hH α a b)
-    {m : ℕ} (d : Fin m → H)
-    (hfloor : IsHeightFloorOn p C.iso.equiv.toAddMonoidHom)
-    (hoffWindow : ∀ β : Ordinal.{0}, ¬ KernelRoom.InWindow α β →
-      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β
-        (hfloor (Order.succ β)) (hfloor β)) :
-    ∃ (c : Fin m → G)
-      (C' : TupleIsoMap (Fin.append a c) (Fin.append b d)),
-      IsHeightFloorOn p C'.equiv.toAddMonoidHom := by
-  obtain ⟨f, hfinj, hffloor, hfmark⟩ :=
-    exists_finiteChallenge_embedding_of_oddData p hG hH C _ (tupleSubgroup_le_append_left b d)
-      (tupleSubgroup_finite p hH.primary _) hfloor hoffWindow
-  obtain ⟨c, C', hC'⟩ := tupleResponse C.iso d f hfinj hfmark
-  exact ⟨c, C', fun β x hx ↦ by rw [hC']; exact hffloor β x hx⟩
-
-/-- **Answering a tuple, bounded case, with a budget below `ω·α`.** Under `hbelow`, the
-conclusion of `exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget_from_odd` holds;
-that theorem shows that `hbelow` is not needed. -/
+heights and preserves membership in `H_γ` for every `γ < ω·α`. -/
 theorem exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b)
     (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) < ω * α + ω)
-    (hbelow : ∀ (β : Ordinal.{0}) (_hβ : β < ω * α)
-      (hsucc : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom (Order.succ β))
-      (hβfloor : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom β),
-      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor)
     {m : ℕ} (d : Fin m → H) :
     ∃ (c : Fin m → G)
       (C' : TupleIsoMap (Fin.append a c) (Fin.append b d)),
@@ -461,26 +313,6 @@ theorem exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget
       IsHeightPresBelowOn p C'.equiv.toAddMonoidHom (ω * α) := by
   obtain ⟨f, hfinj, hffloor, hfpres, hfmark⟩ :=
     exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget p hG hH C hGcap _
-      (tupleSubgroup_le_append_left b d) (tupleSubgroup_finite p hH.primary _) hbelow
-  obtain ⟨c, C', hC'⟩ := tupleResponse C.iso d f hfinj hfmark
-  exact ⟨c, C', fun β x hx ↦ by rw [hC']; exact hffloor β x hx,
-    fun β hβ x ↦ by rw [hC']; exact hfpres β hβ x⟩
-
-/-- **Answering a tuple, bounded case.** If `λ_G < ω·α + ω`, every tuple `d̄` in `H` has a
-response `c̄` in `G` and an isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩` sending `b̄d̄` to `āc̄` that does not lower
-heights and preserves membership in `H_γ` for every `γ < ω·α`. -/
-theorem exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget_from_odd
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFOddCondData p hG hH α a b)
-    (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) < ω * α + ω)
-    {m : ℕ} (d : Fin m → H) :
-    ∃ (c : Fin m → G)
-      (C' : TupleIsoMap (Fin.append a c) (Fin.append b d)),
-      IsHeightFloorOn p C'.equiv.toAddMonoidHom ∧
-      IsHeightPresBelowOn p C'.equiv.toAddMonoidHom (ω * α) := by
-  obtain ⟨f, hfinj, hffloor, hfpres, hfmark⟩ :=
-    exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget_from_odd p hG hH C hGcap _
       (tupleSubgroup_le_append_left b d) (tupleSubgroup_finite p hH.primary _)
   obtain ⟨c, C', hC'⟩ := tupleResponse C.iso d f hfinj hfmark
   exact ⟨c, C', fun β x hx ↦ by rw [hC']; exact hffloor β x hx,
@@ -558,7 +390,7 @@ theorem exists_finiteTuple_predecessorHeightResponse_of_oddData_of_boundedTarget
         (ω * α ≤ ulmHeight p (x : H) ∧
           ω * α ≤ ulmHeight p (C'.equiv x : G)) := by
   obtain ⟨c, C', hfloor, hpres⟩ :=
-    exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget_from_odd p hG hH C hGcap d
+    exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget p hG hH C hGcap d
   exact ⟨c, C', hfloor, heightsMatchBelow_of_heightPresBelowOn p hG hH
     (Ordinal.isSuccPrelimit_mul_left Ordinal.isSuccLimit_omega0) C' hpres⟩
 
@@ -820,28 +652,5 @@ theorem bf_one_of_oddData_of_longTarget
   obtain ⟨c, C', -⟩ := exists_finiteTuple_predecessorHeightResponse_of_oddData_of_longTarget
     p hG hH C (by simpa using hlongTarget) d
   exact ⟨c, (bfRelReverse_zero ..).2 ⟨C'.equiv, C'.map_gen⟩⟩
-
-/-- **Answering a tuple with a height floor, bounded case, with a budget below `ω·α`.** If
-`λ_G < ω·α + ω` and `hbelow` holds, every tuple `d̄` in `H` has a response `c̄` in `G` and an
-isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩` sending `b̄d̄` to `āc̄` that does not lower heights. The odd condition
-gives the height floor and the budget at and above `ω·α`. -/
-theorem exists_finiteTuple_heightFloorResponse_of_oddData_of_boundedTarget
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
-    (C : AlgBFOddCondData p hG hH α a b)
-    (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) < ω * α + ω)
-    (hbelow : ∀ (β : Ordinal.{0}) (_hβ : β < ω * α)
-      (hsucc : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom (Order.succ β))
-      (hβfloor : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom β),
-      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor)
-    {m : ℕ} (d : Fin m → H) :
-    ∃ (c : Fin m → G)
-      (C' : TupleIsoMap (Fin.append a c) (Fin.append b d)),
-      IsHeightFloorOn p C'.equiv.toAddMonoidHom := by
-  refine exists_finiteTuple_heightFloorResponse_of_oddData p hG hH C d
-    (AlgBFOddCondData.heightFloorOn_of_targetLength_lt_cap p hG hH C hGcap) fun β _ ↦ ?_
-  by_cases hlow : β < ω * α
-  · exact hbelow β hlow _ _
-  · exact budget_of_base_le p hG hH C hGcap (not_lt.mp hlow) _ _
 
 end AlgebraicBFConditions
