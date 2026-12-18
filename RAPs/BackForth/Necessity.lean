@@ -22,7 +22,7 @@ universe u
 
 variable (p : ℕ) [Fact p.Prime]
 
-namespace ACMNecessity
+namespace AlgBFNecessity
 
 variable {G H : Type u} [AddCommGroup G] [AddCommGroup H]
 
@@ -1699,4 +1699,4 @@ theorem odd_zero_necessity_of_finite_BFRel_one
       (iSup₂_le fun γ hx ↦ coe_le_ulmHeight_of_mem p _ γ (hfloor γ x hx))⟩
     kernel_room := fun β _ _ ↦ hbudget β }⟩
 
-end ACMNecessity
+end AlgBFNecessity

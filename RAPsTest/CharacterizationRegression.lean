@@ -100,8 +100,8 @@ example {p : ℕ} [Fact p.Prime]
 long-target theorem at every parameter yields the complete rank package. -/
 example {p : ℕ} [Fact p.Prime]
     (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
-    (γ : Ordinal.{0}) : ACMSufficiencyAtRank.{u} p γ :=
-  acmSufficiencyAtRank_of_oddLong p hLong γ
+    (γ : Ordinal.{0}) : AlgBFSufficiencyAtRank.{u} p γ :=
+  algBFSufficiencyAtRank_of_oddLong p hLong γ
 
 /-- The induction output plugs directly into each of the three algebraic
 sufficiency directions. -/
@@ -111,15 +111,15 @@ example {p : ℕ} [Fact p.Prime]
     AlgBFOddSufficiencyAt.{u} p α ∧
       AlgBFEvenSufficiencyAt.{u} p α ∧
       AlgBFLimitSufficiencyAt.{u} p α :=
-  ⟨acmOddSufficiency_of_oddLong p hLong α,
-    acmEvenSufficiency_of_oddLong p hLong α,
-    acmLimitSufficiency_of_oddLong p hLong α⟩
+  ⟨algBFOddSufficiency_of_oddLong p hLong α,
+    algBFEvenSufficiency_of_oddLong p hLong α,
+    algBFLimitSufficiency_of_oddLong p hLong α⟩
 
 /-- With the long countdown proved locally, the literal-rank induction has no
 external hypotheses. -/
 example {p : ℕ} [Fact p.Prime] (γ : Ordinal.{0}) :
-    ACMSufficiencyAtRank.{u} p γ :=
-  acmSufficiencyAtRank p γ
+    AlgBFSufficiencyAtRank.{u} p γ :=
+  algBFSufficiencyAtRank p γ
 
 /-- The unconditional induction plugs directly into all three algebraic
 sufficiency directions. -/
@@ -127,9 +127,9 @@ example {p : ℕ} [Fact p.Prime] (α : Ordinal.{0}) :
     AlgBFOddSufficiencyAt.{u} p α ∧
       AlgBFEvenSufficiencyAt.{u} p α ∧
       AlgBFLimitSufficiencyAt.{u} p α :=
-  ⟨acmOddSufficiency p α,
-    acmEvenSufficiency p α,
-    acmLimitSufficiency p α⟩
+  ⟨algBFOddSufficiency p α,
+    algBFEvenSufficiency p α,
+    algBFLimitSufficiency p α⟩
 
 /-- A positive relation answers an arbitrary finite challenge already at
 atomic rank, producing a concrete enlarged tuple isomorphism. -/
@@ -151,7 +151,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     ∃ C : TupleIsoMap a b,
       ∀ k : ℕ,
         IsHeightFloorAt p C.equiv.toAddMonoidHom (k : Ordinal.{0}) :=
-  ACMNecessity.exists_tupleIsoMap_natFloor_of_BFRel_one p h
+  AlgBFNecessity.exists_tupleIsoMap_natFloor_of_BFRel_one p h
 
 /-- Consequently the complete directional height clause at odd parameter
 zero holds in arbitrary ambient groups. -/
@@ -160,7 +160,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel p 1 n a b) :
     GeneratedHeightsDirectional p 0 ω a b :=
-  ACMNecessity.generatedHeightsDirectional_zero_of_BFRel_one p h
+  AlgBFNecessity.generatedHeightsDirectional_zero_of_BFRel_one p h
 
 /-- Rank one also forces the capped Ulm-length inequality required by the
 odd algebraic condition at parameter zero in arbitrary reduced groups. -/
@@ -171,7 +171,7 @@ example {p : ℕ} [Fact p.Prime]
     (h : BFRel p 1 n a b) :
     min (ulmLength p (G := H) hH : Ordinal.{0}) ω ≤
       (ulmLength p (G := G) hG : Ordinal.{0}) :=
-  ACMNecessity.length_min_omega_le_of_BFRel_one p hG hH h
+  AlgBFNecessity.length_min_omega_le_of_BFRel_one p hG hH h
 
 /-- At an infinite target-socle level, the room--kernel part of necessity is
 automatic; only finite target-socle levels require a finite witness. -/
@@ -185,7 +185,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     (hβ : IsHeightFloorAt p C.equiv.toAddMonoidHom β)
     (hinfinite : Set.Infinite (pSocleAt p β (G := G) : Set G)) :
     Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β hsucc hβ :=
-  ACMNecessity.kernelRoomBudgetAt_of_infinite_targetSocle
+  AlgBFNecessity.kernelRoomBudgetAt_of_infinite_targetSocle
     p hG hH C β hsucc hβ hinfinite
 
 /-- In finite ambient groups, rank one forces the exact room--kernel budget
@@ -200,7 +200,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
       ∀ β : Ordinal.{0},
         Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β
           (hfloor (Order.succ β)) (hfloor β) :=
-  ACMNecessity.exists_kernelRoomBudget_of_finite_BFRel_one p hH h
+  AlgBFNecessity.exists_kernelRoomBudget_of_finite_BFRel_one p hH h
 
 /-- The odd biconditional is completely closed at parameter zero for finite
 ambient groups. -/
@@ -243,7 +243,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     (hv : LinearIndependent (ZMod p) v) :
     ∃ w : Fin m → ulmQuotient p (k : Ordinal.{0}) (G := G),
       LinearIndependent (ZMod p) w :=
-  ACMNecessity.exists_ulmQuotient_linearIndependent_response_nat p h v hv
+  AlgBFNecessity.exists_ulmQuotient_linearIndependent_response_nat p h v hv
 
 /-- Countability upgrades the finite-family transfer to the genuine absolute
 half of the first even window. -/
@@ -254,7 +254,7 @@ example {p : ℕ} [Fact p.Prime]
     (h : BFRel p 2 n a b) (k : ℕ) :
     ulmInvariant p (k : Ordinal.{0}) (G := H) ≤
       ulmInvariant p (k : Ordinal.{0}) (G := G) :=
-  ACMNecessity.ulmInvariant_nat_le_of_BFRel_two p h k
+  AlgBFNecessity.ulmInvariant_nat_le_of_BFRel_two p h k
 
 /-- The crossed even package remains a proved sufficient strengthening under
 an explicitly strong compatibility name. -/
@@ -269,10 +269,10 @@ example {p : ℕ} [Fact p.Prime]
 /-- The literal-rank assembly exposes the three exact public biconditionals
 through one downstream interface. -/
 example {p : ℕ} [Fact p.Prime] (γ : Ordinal.{0}) :
-    ACMCharacterizationAtRank p γ :=
-  acmCharacterizationAtRank p γ
+    AlgBFCharacterizationAtRank p γ :=
+  algBFCharacterizationAtRank p γ
 
 /-- Necessity has a parallel exact literal-rank interface. -/
 example {p : ℕ} [Fact p.Prime] (γ : Ordinal.{0}) :
-    ACMNecessityAtRank p γ :=
-  acmNecessityAtRank p γ
+    AlgBFNecessityAtRank p γ :=
+  algBFNecessityAtRank p γ

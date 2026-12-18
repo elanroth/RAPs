@@ -29,7 +29,7 @@ against the expected list, so the build fails if a hole, a new axiom, or a depen
 ```
 
 The gated theorems are `bf_odd_iff_algebraic`, `bf_even_iff_algebraic`, `bf_limit_iff_algebraic`,
-`acmCharacterizationAtRank`, `acmNecessityAtRank`, `acmSufficiencyAtRank`, `ulm_theorem` and
+`algBFCharacterizationAtRank`, `algBFNecessityAtRank`, `algBFSufficiencyAtRank`, `ulm_theorem` and
 `ulm_invariants_of_iso`. The GitHub Actions workflow in `.github/workflows/build.yml` runs the
 same build and prints the axiom lists in the job log.
 

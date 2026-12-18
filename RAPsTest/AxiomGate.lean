@@ -32,17 +32,18 @@ The expected list is Lean's three standard axioms. `sorryAx` must never appear.
 #guard_msgs in
 #print axioms bf_limit_iff_algebraic
 
-/-- info: 'acmCharacterizationAtRank' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'algBFCharacterizationAtRank' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms acmCharacterizationAtRank
+#print axioms algBFCharacterizationAtRank
 
-/-- info: 'acmNecessityAtRank' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'algBFNecessityAtRank' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms acmNecessityAtRank
+#print axioms algBFNecessityAtRank
 
-/-- info: 'acmSufficiencyAtRank' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'algBFSufficiencyAtRank' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms acmSufficiencyAtRank
+#print axioms algBFSufficiencyAtRank
 
 /-! ### Ulm's theorem
 

@@ -129,5 +129,5 @@ def scottClassificationTargets (γ : Ordinal) (n : ℕ) :
 /-- The exact algebraic characterization at every literal relation rank is the
 proved input available to a future Scott-formula complexity development. -/
 theorem scottBackAndForth_characterization (ξ : Ordinal.{0}) :
-    ACMCharacterizationAtRank p ξ :=
-  acmCharacterizationAtRank p ξ
+    AlgBFCharacterizationAtRank p ξ :=
+  algBFCharacterizationAtRank p ξ

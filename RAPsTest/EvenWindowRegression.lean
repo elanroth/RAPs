@@ -113,7 +113,7 @@ example {p : ℕ} [Fact p.Prime]
     {a : Fin n → G} {b : Fin n → H}
     (h : BFRel p 2 n a b) :
     AlgBFEvenExactCond p hG hH 0 a b :=
-  ACMNecessity.even_zero_exact_of_BFRel_two p hG hH h
+  AlgBFNecessity.even_zero_exact_of_BFRel_two p hG hH h
 
 /-- The finite-mark transfer is independent of reducedness, countability, and
 the back-and-forth relation. -/

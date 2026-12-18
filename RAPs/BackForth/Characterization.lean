@@ -55,7 +55,7 @@ def AlgBFLimitSufficiencyAt (α : Ordinal.{0}) : Prop :=
       AlgBFLimitCond p hG hH α a b → BFRel p α n a b
 
 /-- The three sufficiency statements available at one induction parameter. -/
-structure ACMSufficiencyAt (α : Ordinal.{0}) : Prop where
+structure AlgBFSufficiencyAt (α : Ordinal.{0}) : Prop where
   odd : AlgBFOddSufficiencyAt.{u} p α
   even : AlgBFEvenSufficiencyAt.{u} p α
   limit : AlgBFLimitSufficiencyAt.{u} p α
@@ -92,7 +92,8 @@ theorem AlgBFLimitSufficiencyAt.of_lower
   rw [BFRel_limit p α hα]
   intro β hβα
   rcases Ordinal.zero_odd_even_limit_cases β with rfl | ⟨δ, rfl⟩ | ⟨δ, rfl⟩ | hlimit
-  · exact AlgBFLimitSufficiencyAt.zero p (.inr rfl) hG hH a b ⟨C.restrict p hG hH (zero_le (a := α))⟩
+  · exact AlgBFLimitSufficiencyAt.zero p (.inr rfl) hG hH a b
+      ⟨C.restrict p hG hH (zero_le (a := α))⟩
   · exact hOdd δ hβα hG hH a b ⟨(C.toEven p hG hH
       ((Ordinal.succ_le_two_mul_add_one δ).trans hβα.le)).toOddData p hG hH⟩
   · exact hEven δ hβα hG hH a b ⟨C.toEven p hG hH ((Ordinal.succ_le_two_mul_add_one δ).trans
@@ -213,19 +214,19 @@ theorem AlgBFOddSufficiencyAt.of_bounded_and_long
 `γ`.  Most fields are vacuous at any fixed `γ`; this packaging lets one
 well-founded induction expose exactly the predecessor claim needed by each
 parity case. -/
-structure ACMSufficiencyAtRank (γ : Ordinal.{0}) : Prop where
+structure AlgBFSufficiencyAtRank (γ : Ordinal.{0}) : Prop where
   odd : ∀ α : Ordinal.{0}, γ = 2 * α + 1 →
     AlgBFOddSufficiencyAt.{u} p α
   even : ∀ α : Ordinal.{0}, γ = 2 * α + 2 →
     AlgBFEvenSufficiencyAt.{u} p α
   limit : AlgBFLimitSufficiencyAt.{u} p γ
 
-private theorem acmSufficiencyAtRank_aux
+private theorem algBFSufficiencyAtRank_aux
     (hLong : ∀ α : Ordinal.{0},
       (∀ δ : Ordinal.{0}, α = Order.succ δ → AlgBFEvenSufficiencyAt.{u} p δ) →
       (Order.IsSuccLimit α → AlgBFLimitSufficiencyAt.{u} p α) →
       AlgBFOddLongSufficiencyAt.{u} p α)
-    (γ : Ordinal.{0}) : ACMSufficiencyAtRank.{u} p γ := by
+    (γ : Ordinal.{0}) : AlgBFSufficiencyAtRank.{u} p γ := by
   induction γ using Ordinal.lt_wf.induction with | _ γ ih
   refine ⟨?_, ?_, ?_⟩
   · intro α hγα
@@ -257,30 +258,30 @@ literal back-and-forth rank.  The induction dependencies are:
 * even at `α`: odd at the predecessor rank `2 * α + 1`;
 * limit at `γ`: the appropriate odd/even/limit claim at every `β < γ`.
 -/
-theorem acmSufficiencyAtRank_of_oddLong
+theorem algBFSufficiencyAtRank_of_oddLong
     (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
-    (γ : Ordinal.{0}) : ACMSufficiencyAtRank.{u} p γ :=
-  acmSufficiencyAtRank_aux p (fun α _ _ ↦ hLong α) γ
+    (γ : Ordinal.{0}) : AlgBFSufficiencyAtRank.{u} p γ :=
+  algBFSufficiencyAtRank_aux p (fun α _ _ ↦ hLong α) γ
 
 /-- Global odd sufficiency, conditional only on the isolated long-target
 response theorem. -/
-theorem acmOddSufficiency_of_oddLong
+theorem algBFOddSufficiency_of_oddLong
     (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
     (α : Ordinal.{0}) : AlgBFOddSufficiencyAt.{u} p α :=
-  (acmSufficiencyAtRank_of_oddLong p hLong (2 * α + 1)).odd α rfl
+  (algBFSufficiencyAtRank_of_oddLong p hLong (2 * α + 1)).odd α rfl
 
 /-- Global even sufficiency under the same isolated long-target hypothesis. -/
-theorem acmEvenSufficiency_of_oddLong
+theorem algBFEvenSufficiency_of_oddLong
     (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
     (α : Ordinal.{0}) : AlgBFEvenSufficiencyAt.{u} p α :=
-  (acmSufficiencyAtRank_of_oddLong p hLong (2 * α + 2)).even α rfl
+  (algBFSufficiencyAtRank_of_oddLong p hLong (2 * α + 2)).even α rfl
 
 /-- Global limit/zero sufficiency under the same isolated long-target
 hypothesis. -/
-theorem acmLimitSufficiency_of_oddLong
+theorem algBFLimitSufficiency_of_oddLong
     (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
     (α : Ordinal.{0}) : AlgBFLimitSufficiencyAt.{u} p α :=
-  (acmSufficiencyAtRank_of_oddLong p hLong α).limit
+  (algBFSufficiencyAtRank_of_oddLong p hLong α).limit
 
 /-- **The unconditional transfinite sufficiency induction.**
 
@@ -288,24 +289,24 @@ Both target-length branches are now local theorems.  Consequently the same
 well-founded induction on the literal relation rank proves the full odd,
 even, and limit sufficiency package without an external response hypothesis.
 The only recursive calls are at the predecessor ranks listed above. -/
-theorem acmSufficiencyAtRank
-    (γ : Ordinal.{0}) : ACMSufficiencyAtRank.{u} p γ :=
-  acmSufficiencyAtRank_aux p (fun _ ↦ AlgBFOddLongSufficiencyAt.of_parameter_cases p) γ
+theorem algBFSufficiencyAtRank
+    (γ : Ordinal.{0}) : AlgBFSufficiencyAtRank.{u} p γ :=
+  algBFSufficiencyAtRank_aux p (fun _ ↦ AlgBFOddLongSufficiencyAt.of_parameter_cases p) γ
 
 /-- The full odd algebraic condition implies the odd back-and-forth relation. -/
-theorem acmOddSufficiency
+theorem algBFOddSufficiency
     (α : Ordinal.{0}) : AlgBFOddSufficiencyAt.{u} p α :=
-  (acmSufficiencyAtRank p (2 * α + 1)).odd α rfl
+  (algBFSufficiencyAtRank p (2 * α + 1)).odd α rfl
 
 /-- The full even algebraic condition implies the even relation. -/
-theorem acmEvenSufficiency
+theorem algBFEvenSufficiency
     (α : Ordinal.{0}) : AlgBFEvenSufficiencyAt.{u} p α :=
-  (acmSufficiencyAtRank p (2 * α + 2)).even α rfl
+  (algBFSufficiencyAtRank p (2 * α + 2)).even α rfl
 
 /-- The full limit/zero algebraic condition implies the relation. -/
-theorem acmLimitSufficiency
+theorem algBFLimitSufficiency
     (α : Ordinal.{0}) : AlgBFLimitSufficiencyAt.{u} p α :=
-  (acmSufficiencyAtRank p α).limit
+  (algBFSufficiencyAtRank p α).limit
 
 /-! ### The transfinite necessity spine
 
@@ -344,7 +345,7 @@ def AlgBFLimitNecessityAt (α : Ordinal.{0}) : Prop :=
 
 /-- The three exact necessity claims at literal back-and-forth rank `γ`.
 At a fixed rank the parity fields not matching `γ` are vacuous. -/
-structure ACMNecessityAtRank (γ : Ordinal.{0}) : Prop where
+structure AlgBFNecessityAtRank (γ : Ordinal.{0}) : Prop where
   odd : ∀ α : Ordinal.{0}, γ = 2 * α + 1 →
     AlgBFOddNecessityAt.{u} p α
   even : ∀ α : Ordinal.{0}, γ = 2 * α + 2 →
@@ -352,15 +353,15 @@ structure ACMNecessityAtRank (γ : Ordinal.{0}) : Prop where
   limit : AlgBFLimitNecessityAt.{u} p γ
 
 /-- Every literal rank has the complete exact necessity package. -/
-theorem acmNecessityAtRank (γ : Ordinal.{0}) :
-    ACMNecessityAtRank.{u} p γ := by
+theorem algBFNecessityAtRank (γ : Ordinal.{0}) :
+    AlgBFNecessityAtRank.{u} p γ := by
   refine ⟨?_, ?_, ?_⟩
   · rintro α rfl G H _ _ _ _ hG hH n a b
-    exact ACMNecessity.odd_necessity_of_BFRel p hG hH
+    exact AlgBFNecessity.odd_necessity_of_BFRel p hG hH
   · rintro α rfl G H _ _ _ _ hG hH n a b
-    exact ACMNecessity.even_exact_of_BFRel_even p hG hH
+    exact AlgBFNecessity.even_exact_of_BFRel_even p hG hH
   · rintro (hlimit | rfl) G H _ _ _ _ hG hH n a b
-    · exact ACMNecessity.limit_necessity_of_BFRel p hG hH hlimit
+    · exact AlgBFNecessity.limit_necessity_of_BFRel p hG hH hlimit
     · exact (bf_limit_iff_algebraic_zero p hG hH a b).mp
 
 /-- The complete odd base biconditional for countable reduced ambient groups. -/
@@ -370,8 +371,8 @@ theorem bf_one_iff_algebraic_odd_zero
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} (a : Fin n → G) (b : Fin n → H) :
     BFRel p 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
-  ⟨ACMNecessity.odd_zero_necessity_of_BFRel_one p hG hH,
-    fun h ↦ by simpa using acmOddSufficiency p 0 hG hH a b h⟩
+  ⟨AlgBFNecessity.odd_zero_necessity_of_BFRel_one p hG hH,
+    fun h ↦ by simpa using algBFOddSufficiency p 0 hG hH a b h⟩
 
 section FiniteOddBaseCharacterization
 
@@ -388,8 +389,8 @@ theorem bf_one_iff_algebraic_odd_zero_finite
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (a : Fin n → G) (b : Fin n → H) :
     BFRel p 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
-  ⟨ACMNecessity.odd_zero_necessity_of_finite_BFRel_one p hG hH,
-    fun h ↦ by simpa using acmOddSufficiency p 0 hG hH a b h⟩
+  ⟨AlgBFNecessity.odd_zero_necessity_of_finite_BFRel_one p hG hH,
+    fun h ↦ by simpa using algBFOddSufficiency p 0 hG hH a b h⟩
 
 end FiniteOddBaseCharacterization
 
@@ -406,7 +407,7 @@ theorem bf_odd_iff_algebraic
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
     BFRel p (2 * α + 1) n a b ↔
       AlgBFOddCond p hG hH α a b :=
-  ⟨ACMNecessity.odd_necessity_of_BFRel p hG hH, acmOddSufficiency p α hG hH a b⟩
+  ⟨AlgBFNecessity.odd_necessity_of_BFRel p hG hH, algBFOddSufficiency p α hG hH a b⟩
 
 /-- The exact even Hill--room package characterizes the even successor
 relation for arbitrary countable reduced ambient groups. -/
@@ -415,8 +416,8 @@ theorem bf_even_iff_algebraic
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
     BFRel p (2 * α + 2) n a b ↔
       AlgBFEvenExactCond p hG hH α a b :=
-  ⟨ACMNecessity.even_exact_of_BFRel_even p hG hH, fun ⟨C⟩ ↦
-    bf_even_of_exactEvenData_of_oddSufficiency p hG hH C (acmOddSufficiency p α hH hG)⟩
+  ⟨AlgBFNecessity.even_exact_of_BFRel_even p hG hH, fun ⟨C⟩ ↦
+    bf_even_of_exactEvenData_of_oddSufficiency p hG hH C (algBFOddSufficiency p α hH hG)⟩
 
 /-- Compatibility name retained for code written during packets E1--E4.
 New code should use `bf_even_iff_algebraic`. -/
@@ -437,7 +438,7 @@ theorem bf_even_of_strong_algebraic
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
     AlgBFEvenStrongCond p hG hH α a b →
       BFRel p (2 * α + 2) n a b :=
-  acmEvenSufficiency p α hG hH a b
+  algBFEvenSufficiency p α hG hH a b
 
 /-- Theorem 1.2, limit/zero case: `(A, ā) ≤_α (B, b̄)` iff the algebraic
 limit/zero conditions hold. -/
@@ -447,12 +448,12 @@ theorem bf_limit_iff_algebraic
     (a : Fin n → G) (b : Fin n → H) :
     BFRel p α n a b ↔
       AlgBFLimitCond p hG hH α a b :=
-  ⟨(acmNecessityAtRank p α).limit hα hG hH a b, acmLimitSufficiency p α hα hG hH a b⟩
+  ⟨(algBFNecessityAtRank p α).limit hα hG hH a b, algBFLimitSufficiency p α hα hG hH a b⟩
 
 /-- The three exact biconditionals at one literal relation rank.  Fields whose
 parity does not match the rank are vacuous, just as in the sufficiency and
 necessity spine structures. -/
-structure ACMCharacterizationAtRank (γ : Ordinal.{0}) : Prop where
+structure AlgBFCharacterizationAtRank (γ : Ordinal.{0}) : Prop where
   odd : ∀ α : Ordinal.{0}, γ = 2 * α + 1 →
     ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H]
       [Countable G] [Countable H]
@@ -473,8 +474,8 @@ structure ACMCharacterizationAtRank (γ : Ordinal.{0}) : Prop where
       BFRel p γ n a b ↔ AlgBFLimitCond p hG hH γ a b
 
 /-- Every literal rank carries the complete exact characterization package. -/
-theorem acmCharacterizationAtRank (γ : Ordinal.{0}) :
-    ACMCharacterizationAtRank.{u} p γ := by
+theorem algBFCharacterizationAtRank (γ : Ordinal.{0}) :
+    AlgBFCharacterizationAtRank.{u} p γ := by
   refine ⟨?_, ?_, fun hγ _ _ _ _ _ _ hG hH _ a b ↦ bf_limit_iff_algebraic p hG hH γ hγ a b⟩
   · rintro α rfl G H _ _ _ _ hG hH n a b
     exact bf_odd_iff_algebraic p hG hH α a b
