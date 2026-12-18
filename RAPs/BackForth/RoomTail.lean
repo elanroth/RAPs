@@ -1,18 +1,42 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.JumpSpace
 
 /-!
-# The one-step filtration of room
+# Room from one height to the next
 
-For a marked subgroup `E ≤ G`, room at height `β` has a canonical next-height
-subspace.  Its quotient is the marked-graded layer at `β`:
+Let `E ≤ G` be a subgroup, `P_β = G[p] ∩ p^β G`, and let `R_β(G, E) = P_β / (E ∩ P_β)` be the
+room of `E` at `β`. Since `P_{β+1} ≤ P_β`, the room at `β + 1` embeds in the room at `β`, and the
+quotient is the marked-graded space `P_β / (P_{β+1} + (E ∩ P_β))`:
 
-`0 → R_{G,E}(β+1) → R_{G,E}(β) → V_{G,E}(β) → 0`.
+`0 → R_{β+1}(G, E) → R_β(G, E) → P_β / (P_{β+1} + (E ∩ P_β)) → 0`.
 
-This file constructs the two maps, identifies image with kernel, and records
-the resulting cardinal rank equation.  Iteration across a finite tail and the
-countable long-tail argument are kept separate from this local exact sequence.
+So `dim R_β(G, E)` is the marked-graded invariant at `β` plus `dim R_{β+1}(G, E)`. Iterating over
+finitely many heights, two marked groups with the same marked-graded invariants at
+`β, β + 1, …, β + n - 1` and the same room at `β + n` have the same room at `β`. Two boundary
+cases complete the picture: in a countable group with `P_β` infinite and `E` finite the room is
+`ℵ₀`, and the room is `0` once `p^β G = 0`.
+
+In the proof of the main theorem these facts compute the rooms of the tuple subgroups inside the
+window `[ω·α, ω·α + ω)`: by the finite telescoping when the groups have the same length below
+the end of the window, and by the countable case otherwise.
+
+## Main definitions
+
+* `roomRestriction p E hβγ`: the embedding `R_γ(G, E) → R_β(G, E)` for `β ≤ γ`.
+* `roomToMarkedGraded p E β`: the projection `R_β(G, E) → P_β / (P_{β+1} + (E ∩ P_β))`.
+
+## Main statements
+
+* `range_roomRestriction_succ_eq_ker_roomToMarkedGraded`: exactness of the sequence above.
+* `markedGradedInvariant_add_roomInvariant_succ`: the dimension count.
+* `roomInvariant_eq_of_markedGraded_eq_to_add_nat`: the finite telescoping.
+* `roomInvariant_eq_aleph0_of_infinite`: room `ℵ₀` in the countable case.
+* `roomInvariant_eq_zero_of_ulmSubgroup_eq_bot`: room `0` once `p^β G = 0`.
 -/
-
 open Ordinal Cardinal
 
 universe u
@@ -20,7 +44,7 @@ universe u
 variable (p : ℕ) [Fact p.Prime]
 variable {G : Type u} [AddCommGroup G]
 
-/-- Inclusion of a later filtered socle into an earlier one. -/
+/-- The inclusion `P_γ → P_β` for `β ≤ γ`, as a `ℤ/p`-linear map. -/
 noncomputable def pSocleRestriction {β γ : Ordinal.{0}} (hβγ : β ≤ γ) :
     pSocleAt p γ (G := G) →ₗ[ZMod p] pSocleAt p β (G := G) :=
   ({
@@ -29,14 +53,14 @@ noncomputable def pSocleRestriction {β γ : Ordinal.{0}} (hβγ : β ≤ γ) :
     map_add' := fun _ _ => Subtype.ext rfl
   } : pSocleAt p γ (G := G) →+ pSocleAt p β (G := G)).toZModLinearMap p
 
-/-- The room denominator is respected by filtered-socle restriction. -/
+/-- The inclusion `P_γ → P_β` sends `E ∩ P_γ` into `E ∩ P_β`. -/
 lemma roomSubmodule_maps_restriction (E : AddSubgroup G)
     {β γ : Ordinal.{0}} (hβγ : β ≤ γ) :
     roomSubmodule p E γ ≤
       (roomSubmodule p E β).comap (pSocleRestriction p hβγ) :=
   fun x hx ↦ ⟨hx.1, pSocleAt_antitone p hβγ x.property⟩
 
-/-- A later room maps canonically into every earlier room. -/
+/-- For `β ≤ γ`, the map `R_γ(G, E) → R_β(G, E)` induced by the inclusion `P_γ → P_β`. -/
 noncomputable def roomRestriction (E : AddSubgroup G)
     {β γ : Ordinal.{0}} (hβγ : β ≤ γ) :
     room p E γ →ₗ[ZMod p] room p E β :=
@@ -51,9 +75,8 @@ noncomputable def roomRestriction (E : AddSubgroup G)
       (roomSubmodule p E β).mkQ (pSocleRestriction p hβγ x) :=
   Submodule.mapQ_apply _ _ _ x
 
-/-- Restriction does not collapse a later room class: its representative is
-already in the later socle, so membership in the earlier mark denominator is
-the same membership in the later denominator. -/
+/-- The map `R_γ(G, E) → R_β(G, E)` is injective: an element of `P_γ` that lies in
+`E ∩ P_β` lies in `E ∩ P_γ`. -/
 theorem roomRestriction_injective (E : AddSubgroup G)
     {β γ : Ordinal.{0}} (hβγ : β ≤ γ) :
     Function.Injective (roomRestriction p E hβγ) := by
@@ -64,14 +87,13 @@ theorem roomRestriction_injective (E : AddSubgroup G)
   exact (Submodule.Quotient.eq _).mpr
     ⟨((Submodule.Quotient.eq _).mp hq).1, (pSocleAt p γ).sub_mem x.property y.property⟩
 
-/-- The room denominator is contained in the marked-graded denominator. -/
+/-- `E ∩ P_β ≤ P_{β+1} + (E ∩ P_β)`. -/
 lemma roomSubmodule_le_markedGradedSubmodule (E : AddSubgroup G)
     (β : Ordinal.{0}) :
     roomSubmodule p E β ≤ markedGradedSubmodule p E β :=
   fun x hx ↦ AddSubgroup.mem_sup_right ⟨hx.1, x.property⟩
 
-/-- Forgetting every class surviving to `β+1` projects room onto the
-marked-graded layer at `β`. -/
+/-- The projection `R_β(G, E) → P_β / (P_{β+1} + (E ∩ P_β))` onto the marked-graded space. -/
 noncomputable def roomToMarkedGraded (E : AddSubgroup G) (β : Ordinal.{0}) :
     room p E β →ₗ[ZMod p] markedGradedQuotient p E β :=
   (roomSubmodule p E β).mapQ (markedGradedSubmodule p E β)
@@ -83,13 +105,14 @@ noncomputable def roomToMarkedGraded (E : AddSubgroup G) (β : Ordinal.{0}) :
       (markedGradedSubmodule p E β).mkQ x :=
   Submodule.mapQ_apply _ _ _ x
 
+/-- The projection of the room onto the marked-graded space is surjective. -/
 theorem roomToMarkedGraded_surjective (E : AddSubgroup G) (β : Ordinal.{0}) :
     Function.Surjective (roomToMarkedGraded p E β) := fun q ↦
   let ⟨x, hx⟩ := (markedGradedSubmodule p E β).mkQ_surjective q
   ⟨(roomSubmodule p E β).mkQ x, (roomToMarkedGraded_mk p E β x).trans hx⟩
 
-/-- The next-height room is exactly the kernel of the projection to the local
-marked-graded layer. -/
+/-- The image of `R_{β+1}(G, E)` in `R_β(G, E)` is the kernel of the projection onto
+`P_β / (P_{β+1} + (E ∩ P_β))`. -/
 theorem range_roomRestriction_succ_eq_ker_roomToMarkedGraded
     (E : AddSubgroup G) (β : Ordinal.{0}) :
     LinearMap.range (roomRestriction p E (Order.le_succ β)) =
@@ -112,8 +135,8 @@ theorem range_roomRestriction_succ_eq_ker_roomToMarkedGraded
     rw [← show y + z = x from hyz]
     simpa using hz
 
-/-- **One-step room decomposition.**  Room is the next-height room plus the
-marked-graded layer at the current height. -/
+/-- The room at `β` is the marked-graded invariant at `β` plus the room at `β + 1`:
+`dim R_β(G, E) = dim (P_β / (P_{β+1} + (E ∩ P_β))) + dim R_{β+1}(G, E)`. -/
 theorem markedGradedInvariant_add_roomInvariant_succ
     (E : AddSubgroup G) (β : Ordinal.{0}) :
     markedGradedInvariant p E β + roomInvariant p E (Order.succ β) =
@@ -126,10 +149,9 @@ theorem markedGradedInvariant_add_roomInvariant_succ
 
 /-! ### Finite telescoping -/
 
-/-- If two marked groups have the same marked-graded layers for `n` successive
-heights and the same room at the endpoint, then their rooms agree at the
-starting height.  This is the finite-tail form of the cumulative identity; it
-does not use countability or reducedness. -/
+/-- If `E ≤ G` and `F ≤ H` have the same marked-graded invariants at `β + k` for every
+`k < n` and the same room at `β + n`, then they have the same room at `β`. No countability or
+reducedness is assumed. -/
 theorem roomInvariant_eq_of_markedGraded_eq_to_add_nat
     {H : Type u} [AddCommGroup H]
     (E : AddSubgroup G) (F : AddSubgroup H)
@@ -147,17 +169,14 @@ theorem roomInvariant_eq_of_markedGraded_eq_to_add_nat
         ih (Order.succ β)
           (fun k hk ↦ by
             have h := hgraded (k + 1) (by omega)
-            rw [Nat.cast_add_one, Nat.cast_add_one_comm, ← add_assoc] at h
-            exact h)
-          (by
-            rw [Nat.cast_add_one, Nat.cast_add_one_comm, ← add_assoc] at hend
-            exact hend)]
+            rwa [Nat.cast_add_one, Nat.cast_add_one_comm, ← add_assoc] at h)
+          (by rwa [Nat.cast_add_one, Nat.cast_add_one_comm, ← add_assoc] at hend)]
       simpa using congrArg (· + _) (hgraded 0 n.succ_pos)
 
 /-! ### Infinite room in the countable case -/
 
-/-- An infinite filtered socle minus a finite mark has countably infinite
-dimension in a countable group. -/
+/-- In a countable group, if `P_β` is infinite and `E` is finite, then
+`dim R_β(G, E) = ℵ₀`. -/
 theorem roomInvariant_eq_aleph0_of_infinite
     [Countable G] (E : AddSubgroup G) (hE : Set.Finite (E : Set G))
     (β : Ordinal.{0})
@@ -178,7 +197,7 @@ theorem roomInvariant_eq_aleph0_of_infinite
   have := Module.rank_lt_aleph0_iff.mp hrank
   exact hroomInfinite.not_finite (Module.finite_of_finite (ZMod p))
 
-/-- Once the ambient Ulm filtration has vanished, every marked room vanishes. -/
+/-- If `p^β G = 0`, then `R_β(G, E) = 0` for every subgroup `E`. -/
 theorem roomInvariant_eq_zero_of_ulmSubgroup_eq_bot
     (E : AddSubgroup G) (β : Ordinal.{0})
     (hbot : ulmSubgroup p β (G := G) = ⊥) :

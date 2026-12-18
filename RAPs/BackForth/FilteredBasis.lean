@@ -1,15 +1,32 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import Mathlib.Order.CompletePartialOrder
 import Mathlib.RingTheory.HopkinsLevitzki
 
 /-!
-# Bases compatible with a finite filtration
+# Bases adapted to a finite filtration
 
-The height--Rado argument needs a basis which simultaneously spans every
-member of a finite nested filtration by a subset.  This file constructs that
-basis set by repeatedly extending a linearly independent spanning set inside
-the next subspace.
+Let `X_0 ≤ X_1 ≤ ⋯ ≤ X_n` be an increasing chain of subspaces of a vector space `V`. This file
+constructs one linearly independent set `b` with `span b = X_n` that contains, for every
+`k ≤ n`, a subset spanning `X_k`: start with a basis of `X_0` and extend it inside each
+successive `X_{k+1}`. When `X_n = V` and `V` is finite-dimensional this gives a finite basis of
+`V` adapted to the filtration.
+
+In the odd case of the main theorem, `RAPs.BackForth.FiniteEmbedding` applies this to a finite
+height filtration: each vector of the adapted basis gets a level, and the level determines the
+set of admissible images of that vector in the Rado selection (`RAPs.BackForth.FiniteRado`).
+
+## Main statements
+
+* `FilteredBasis.exists_compatible_set`: a linearly independent set spanning `X_n` with a
+  spanning subset for every `X_k`, `k ≤ n`.
+* `FilteredBasis.exists_basis_set`: the same, when `X_n = V`.
+* `FilteredBasis.exists_compatible_basis`: a finite basis of a finite-dimensional `V` whose
+  sub-families span the `X_k`.
 -/
-
 noncomputable section
 
 open Function Module Set Submodule
@@ -21,9 +38,9 @@ namespace FilteredBasis
 variable {K : Type u} {V : Type v}
 variable [DivisionRing K] [AddCommGroup V] [Module K V]
 
-/-- Up to any finite stage of an increasing filtration, there is one linearly
-independent set spanning the last subspace and containing a spanning subset
-for every earlier subspace. -/
+/-- For an increasing sequence of subspaces `X_0 ≤ X_1 ≤ ⋯` and any `n`, there is a linearly
+independent set `b ⊆ X_n` spanning `X_n` that contains, for every `k ≤ n`, a subset spanning
+`X_k`. -/
 theorem exists_compatible_set (X : ℕ → Submodule K V) (hX : Monotone X)
     (n : ℕ) :
     ∃ b : Set V,
@@ -48,8 +65,8 @@ theorem exists_compatible_set (X : ℕ → Submodule K V) (hX : Monotone X)
       · obtain ⟨c, hcb, hcspan⟩ := hbcompat k (Nat.le_of_lt_succ hkn)
         exact ⟨c, hcb.trans hbb', hcspan⟩
 
-/-- If the final filtration member is the whole space, the compatible set is
-a basis set of the ambient space. -/
+/-- If `X_n = V`, the set of `exists_compatible_set` is a linearly independent spanning set of
+`V`, that is, the underlying set of a basis, with a subset spanning each `X_k`, `k ≤ n`. -/
 theorem exists_basis_set (X : ℕ → Submodule K V) (hX : Monotone X)
     (n : ℕ) (hTop : X n = ⊤) :
     ∃ b : Set V,
@@ -59,9 +76,9 @@ theorem exists_basis_set (X : ℕ → Submodule K V) (hX : Monotone X)
   let ⟨b, _, hbind, hbspan, hbcompat⟩ := exists_compatible_set X hX n
   ⟨b, hbind, hbspan.trans hTop, hbcompat⟩
 
-/-- A finite increasing filtration ending at the whole space admits an actual
-basis whose suitable subfamilies span every filtration level.  The index type
-is finite when the ambient space is finite-dimensional. -/
+/-- A finite-dimensional space `V` with an increasing chain `X_0 ≤ ⋯ ≤ X_n = V` has a finite
+basis `b`, indexed by a set `s ⊆ V`, such that every `X_k` with `k ≤ n` is spanned by the
+basis vectors indexed by some `I ⊆ s`. -/
 theorem exists_compatible_basis [FiniteDimensional K V]
     (X : ℕ → Submodule K V) (hX : Monotone X)
     (n : ℕ) (hTop : X n = ⊤) :
