@@ -3,10 +3,8 @@ Copyright (c) 2026 Elan Roth. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Elan Roth
 -/
-import Mathlib.Algebra.Torsor.Defs
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Order.CompletePartialOrder
-import Mathlib.RingTheory.HopkinsLevitzki
 
 /-!
 # Rado's theorem for finite families of subsets of a vector space

@@ -38,7 +38,7 @@ compares Ulm invariants and marked-graded invariants. It implies `≤_{2α+2}`
 necessary. For `H = ⊕_ℕ ℤ/p²` and `G = H ⊕ ℤ/p` with empty tuples, `G ≤_2 H` holds, since
 the extra element of order `p` can always be sent to `p` times an unused coordinate; but the
 marked-graded clause fails at height `0`, where the Ulm invariant is `1` for `G` and `0` for `H`
-(see the remark in `RAPs.BackForth.Necessity`).
+(see the remark "The crossed window is not necessary" in `RAPs.BackForth.Necessity`).
 
 ## Notation
 
