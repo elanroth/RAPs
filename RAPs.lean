@@ -1,0 +1,39 @@
+-- Root of the ACM library.
+-- Scott complexity of countable reduced abelian p-groups.
+
+import RAPs.Basic
+import RAPs.Logic.BackAndForthCore
+import Ulm.PGroups.Basic
+import Ulm.PGroups.Subgroups
+import Ulm.PGroups.Heights
+import RAPs.PGroups.FiniteSocle
+import Ulm.PGroups.Socle
+import Ulm.PGroups.UlmSubgroups
+import Ulm.PGroups.UlmInvariants
+import Ulm.PGroups.Morphisms
+import RAPs.PGroups.FiniteLength
+import Ulm.Invariance
+import Ulm.Pure
+import Ulm.Extension
+import Ulm.Classification
+import Ulm.Theorem
+import RAPs.BackForth.JumpSpace
+import RAPs.BackForth.RoomTail
+import RAPs.BackForth.JumpMap
+import RAPs.BackForth.Survival
+import RAPs.BackForth.FiniteEmbedding
+import RAPs.BackForth.OddFiniteExtension
+import RAPs.BackForth.EvenToOdd
+import RAPs.BackForth.EvenHighCountdown
+import RAPs.BackForth.EvenFiniteExtension
+import RAPs.BackForth.LimitRestriction
+import RAPs.BackForth.Necessity
+import RAPs.BackForth.Characterization
+import RAPs.Scott.BarkerDefs
+import RAPs.Scott.AlgebraicTail
+import RAPs.Scott.Domination
+import RAPs.Scott.Tuples
+import RAPs.Scott.BackAndForth
+import RAPs.Scott.UpperBounds
+import RAPs.Scott.LowerBounds
+import RAPs.Scott.Classification
