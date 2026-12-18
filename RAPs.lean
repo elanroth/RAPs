@@ -30,7 +30,6 @@ import RAPs.BackForth.SocleLift
 import RAPs.BackForth.Survival
 import RAPs.PGroups.FiniteSocle
 import RAPs.Scott.AlgebraicTail
-import RAPs.Scott.BackAndForth
 import RAPs.Scott.Complexity
 import RAPs.Scott.Domination
 import RAPs.Scott.Tuples

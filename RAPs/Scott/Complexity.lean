@@ -1,4 +1,3 @@
-import RAPs.BackForth.Characterization
 import RAPs.Scott.AlgebraicTail
 
 /-!
@@ -9,10 +8,8 @@ organized around five tail cases for groups of length `ω·γ + n`.
 
 It intentionally does not define an "optimal Scott complexity". The current
 library has no infinitary-formula syntax, satisfaction relation, or minimality
-predicate from which such an object could be constructed. The exact algebraic
-back-and-forth characterization is exposed below as the proved input for that
-future logic layer; the templates remain bookkeeping, not asserted upper or
-lower bounds.
+predicate from which such an object could be constructed. The templates remain
+bookkeeping, not asserted upper or lower bounds.
 -/
 
 open Cardinal Ordinal
@@ -125,9 +122,3 @@ def scottClassificationTargets (γ : Ordinal) (n : ℕ) :
   uniqueInfiniteZeroBelow := scottSentence_uniqueInfinite_zeroBelow γ n
   uniqueInfiniteFiniteBelow := scottSentence_uniqueInfinite_finiteBelow γ n
   twoInfinite := scottSentence_twoInfinite γ n
-
-/-- The exact algebraic characterization at every literal relation rank is the
-proved input available to a future Scott-formula complexity development. -/
-theorem scottBackAndForth_characterization (ξ : Ordinal.{0}) :
-    AlgBFCharacterizationAtRank p ξ :=
-  algBFCharacterizationAtRank p ξ

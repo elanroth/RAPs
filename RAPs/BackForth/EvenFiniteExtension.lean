@@ -311,7 +311,7 @@ theorem exists_evenFiniteTupleOddMapData_of_context
   (exists_evenFiniteTupleOddCoreData p hG hH C c).elim fun R ↦
     ⟨⟨R, R.kernel_room_of_countable p hG hH hroom⟩⟩
 
-/-- Compatibility wrapper for the established crossed even package. -/
+/-- The strong even data supplies the map-sensitive fields of every finite odd response. -/
 theorem exists_evenFiniteTupleOddMapData_of_strongEvenData
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)

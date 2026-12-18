@@ -419,15 +419,6 @@ theorem bf_even_iff_algebraic
   ⟨AlgBFNecessity.even_necessity_of_BFRel p hG hH, fun ⟨C⟩ ↦
     bf_even_of_evenData_of_oddSufficiency p hG hH C (algBFOddSufficiency p α hH hG)⟩
 
-/-- Compatibility name retained for code written during packets E1--E4.
-New code should use `bf_even_iff_algebraic`. -/
-theorem bf_even_exact_iff_algebraic
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
-    BFRel p (2 * α + 2) n a b ↔
-      AlgBFEvenCond p hG hH α a b :=
-  bf_even_iff_algebraic p hG hH α a b
-
 /-- The crossed strengthening `AlgBFEvenStrongCond` is a sufficient condition.
 
 The converse is false for arbitrary countable ambient groups: an infinite
