@@ -305,7 +305,7 @@ theorem finite_free_climb_within
     ∃ f : D →+ (⊤ : AddSubgroup A),
       Function.Injective f ∧ IsHeightFloorOn p f ∧
       ∀ x : H, (f ⟨(x : B), hHD x.property⟩ : A) = (φ x : A) := by
-  letI : Fintype D := hD.fintype
+  let : Fintype D := hD.fintype
   obtain ⟨t, hst, hall⟩ :=
     (⟨H, hHD, hD.subset hHD, φ, hφ, hfloor, hSocle⟩ : LocalFreeClimbStage p (A := A) D).extend_list
       p hB Finset.univ.toList
@@ -338,14 +338,14 @@ theorem exists_finiteChallenge_embedding_of_reachableKernelRoomBudget
       Function.Injective f ∧ IsHeightFloorOn p f ∧
       ∀ x : F,
         (f ⟨(x : B), hFD x.property⟩ : A) = (φ x : A) := by
-  letI : FiniteDimensional (ZMod p)
+  let : FiniteDimensional (ZMod p)
       (FiniteChallenge.challengeRoom p F D) :=
     FiniteChallenge.challengeRoom_finiteDimensional p hD
   obtain ⟨s, b, hs, r, hcompat⟩ :=
     FiniteChallenge.exists_challenge_basis_compatibleWithReach
       p hB hD hFD
-  letI : Finite s := hs
-  letI : Fintype s := Fintype.ofFinite s
+  let : Finite s := hs
+  let : Fintype s := Fintype.ofFinite s
   have hreachBudget : ∀ i : s,
       Survival.KernelRoomBudgetAt p φ (r i)
         (hfloor (Order.succ (r i))) (hfloor (r i)) := fun i ↦
@@ -387,14 +387,14 @@ theorem exists_finiteChallenge_embedding_of_kernelRoomBudget
       Function.Injective f ∧ IsHeightFloorOn p f ∧
       ∀ x : F,
         (f ⟨(x : B), hFD x.property⟩ : A) = (φ x : A) := by
-  letI : FiniteDimensional (ZMod p)
+  let : FiniteDimensional (ZMod p)
       (FiniteChallenge.challengeRoom p F D) :=
     FiniteChallenge.challengeRoom_finiteDimensional p hD
   obtain ⟨s, b, hs, r, hcompat⟩ :=
     FiniteChallenge.exists_challenge_basis_compatibleWithReach
       p hB hD hFD
-  letI : Finite s := hs
-  letI : Fintype s := Fintype.ofFinite s
+  let : Finite s := hs
+  let : Fintype s := Fintype.ofFinite s
   obtain ⟨-, Φ, -, -, hΦ, hmark, -, hheight⟩ :=
     LocalSocleLift.exists_injective_heightCompatible_challengeSocle_lift_of_budget
       p φ hφ hfloor b r hcompat hbudget
@@ -549,7 +549,7 @@ theorem finite_cutoff_pres_climb_within
       Function.Injective f ∧ IsHeightPresBelowOn p f θ ∧
       ∀ x : s.source,
         (f ⟨(x : B), s.source_le x.property⟩ : A) = (s.map x : A) := by
-  letI : Fintype D := hD.fintype
+  let : Fintype D := hD.fintype
   obtain ⟨t, hst, hall⟩ :=
     s.extend_list p hB hθ hinv Finset.univ.toList
   let ι : D →+ t.source :=
@@ -703,7 +703,7 @@ theorem finite_cutoff_climb_within
       IsHeightPresBelowOn p f θ ∧
       ∀ x : s.source,
         (f ⟨(x : B), s.source_le x.property⟩ : A) = (s.map x : A) := by
-  letI : Fintype D := hD.fintype
+  let : Fintype D := hD.fintype
   obtain ⟨t, hst, hall⟩ :=
     s.extend_list p hB hθ hinv Finset.univ.toList
   let ι : D →+ t.source :=

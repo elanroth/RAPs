@@ -88,7 +88,7 @@ records directly that the uniform annihilator is a power of the fixed prime.
 theorem exists_pPow_eq_bot (hB : IsPrimaryPGroup p B) :
     ∃ n : ℕ, pPow p (G := B) n = ⊥ := by
   classical
-  letI := Fintype.ofFinite B
+  let := Fintype.ofFinite B
   choose e he using hB
   refine ⟨∑ x : B, e x, eq_bot_iff.2 ?_⟩
   rintro _ ⟨y, rfl⟩
@@ -800,7 +800,7 @@ theorem finite_free_climb
     ∃ f : (⊤ : AddSubgroup B) →+ (⊤ : AddSubgroup A),
       Function.Injective f ∧ IsHeightFloorOn p f ∧
       ∀ x : H, (f ⟨(x : B), trivial⟩ : A) = (φ x : A) := by
-  letI := Fintype.ofFinite B
+  let := Fintype.ofFinite B
   obtain ⟨t, hst, hall⟩ := FreeClimbStage.extend_list p hB
     ⟨H, Set.toFinite _, φ, hφ, hfloor, hSocle⟩ Finset.univ.toList
   let ι : (⊤ : AddSubgroup B) →+ t.source :=
@@ -876,8 +876,7 @@ noncomputable def wholeSocleMap
     toFun := fun x ↦ ⟨(f ⟨(x : B), trivial⟩ : A), by
       rw [mem_pSocleAt]
       constructor
-      · change p • (f ⟨(x : B), trivial⟩ : A) = 0
-        have hx0 : p • (x : B) = 0 :=
+      · have hx0 : p • (x : B) = 0 :=
           (mem_pSocleAt p 0 (x : B)).1 x.property |>.1
         have hxTop : p • (⟨(x : B), trivial⟩ : (⊤ : AddSubgroup B)) = 0 :=
           Subtype.ext hx0
@@ -996,7 +995,7 @@ theorem exists_finite_embedding_of_kernelRoomBudget
   have := room_finiteDimensional p F
   have := room_finiteDimensional p E
   obtain ⟨s, b, hs, r, hcompat⟩ := exists_reachable_basis_compatibleWithReach p hB.primary F
-  letI : Fintype s := @Fintype.ofFinite s hs
+  let : Fintype s := @Fintype.ofFinite s hs
   obtain ⟨L, Φ, hL, haccess, hΦ, hmark, hquot, hheight⟩ :=
     SocleLift.exists_injective_heightCompatible_socle_lift_of_budget
       p φ hφ hfloor b r hcompat hbudget
@@ -1025,7 +1024,7 @@ theorem kernelRoomBudget_of_finite_embedding
   have := room_finiteDimensional p F
   have := room_finiteDimensional p E
   obtain ⟨s, b, hs, r, hcompat⟩ := exists_reachable_basis_compatibleWithReach p hB.primary F
-  letI : Fintype s := @Fintype.ofFinite s hs
+  let : Fintype s := @Fintype.ofFinite s hs
   have hfin := HeightRado.kernel_budget_of_hasInjectiveRealization
     (HeightCell.heightCellBaseMap p φ hfloor b r hcompat)
     (reachableSubspace p F) (roomSubspace p E) b r hcompat

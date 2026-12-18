@@ -195,7 +195,9 @@ noncomputable def reachablePreMap (E : AddSubgroup G) (β : Ordinal.{0}) :
           (ulmSubgroup p β).sub_mem
             ((ulmSubgroup p β).sub_mem hxy hx) hy
         change d ∈ ulmSubgroup p β
-        convert (ulmSubgroup p β).neg_mem hres using 1 <;> simp [d] <;> abel
+        convert (ulmSubgroup p β).neg_mem hres using 1
+        simp [d]
+        abel
     · simp [d, smul_sub]
       abel
 

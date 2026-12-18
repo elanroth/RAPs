@@ -123,7 +123,7 @@ theorem roomSubmodule_rank_eq {α : Ordinal.{0}}
 theorem roomSubmodule_rank_lt_aleph0 {α : Ordinal.{0}}
     (s : UlmStageAt p (G := G) (H := H) α) :
     Module.rank (ZMod p) (roomSubmodule p s.A α) < ℵ₀ := by
-  letI : Finite s.A := s.hAfinite.to_subtype
+  let : Finite s.A := s.hAfinite.to_subtype
   have : Finite (roomSubmodule p s.A α) :=
     .of_injective (fun x ↦ (⟨x, x.2.1⟩ : s.A)) fun x y h ↦
       Subtype.ext (Subtype.ext (congrArg (fun z : s.A ↦ (z : G)) h))
@@ -144,7 +144,7 @@ theorem relativeOccupied_rank_eq {α : Ordinal.{0}}
 theorem relativeOccupied_rank_lt_aleph0 {α : Ordinal.{0}}
     (s : UlmStageAt p (G := G) (H := H) α) :
     Module.rank (ZMod p) (relativeOccupiedSubmodule p s.A α) < ℵ₀ := by
-  letI := kaplanskyDomain_module_finite p s.A s.hAfinite α
+  let := kaplanskyDomain_module_finite p s.A s.hAfinite α
   rw [← kaplanskyMap_range p s.A α,
     ← (LinearEquiv.ofInjective _ (kaplanskyMap_injective p s.A α)).rank_eq]
   exact Module.rank_lt_aleph0 _ _

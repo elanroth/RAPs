@@ -112,8 +112,8 @@ theorem markedCorrection_rank_lt_aleph0
     (α : Ordinal.{0}) :
     Module.rank (ZMod p) (markedCorrectionSubmodule p S α) < ℵ₀ := by
   rw [markedCorrection_rank_eq_partLayer_rank p S α]
-  letI : Finite S := Set.finite_coe_iff.mp hS
-  letI : Finite (markedPartSubmodule p S α) :=
+  let : Finite S := Set.finite_coe_iff.mp hS
+  let : Finite (markedPartSubmodule p S α) :=
     Finite.of_injective (fun x ↦ (⟨x, x.2.1⟩ : S))
       fun _ _ h ↦ Subtype.ext (Subtype.ext (congrArg (fun z : S ↦ (z : G)) h))
   exact Module.rank_lt_aleph0 (ZMod p) (markedPartLayerQuotient p S α)

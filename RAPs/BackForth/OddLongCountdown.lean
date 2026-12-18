@@ -124,8 +124,7 @@ noncomputable def Stage.initial
   · intro β hβ x
     simpa [f, raw] using
       (heightPresBelowOn_of_heights p C.iso C.heights β hβ x)
-  · intro β hβ
-    intro x hx
+  · intro β hβ x hx
     have hβcap : β ≤ ω * α + ω := hβ.trans (le_of_lt hNcap)
     simpa [f, raw] using
       (heightFloorAt_of_heights p C.iso C.heights β hβcap x hx)
@@ -175,7 +174,7 @@ theorem exists_target_root_outside_range
     AlgBFEvenStrongCondData.infinite_pSocleAt_of_longWindow
       p hG hlong hbase hcap
   have hRfinite : Set.Finite (R : Set G) := by
-    letI : Finite S := hSfinite.to_subtype
+    let : Finite S := hSfinite.to_subtype
     exact Set.finite_range raw
   have hR₁finite : Set.Finite (adjoinElem R w₁ : Set G) :=
     adjoinElem_finite (p := p) hG.primary hRfinite w₁
@@ -479,7 +478,7 @@ theorem finite_countdown_within
         (f ⟨(x : H), hmarkD x.property⟩ : G) =
           (C.iso.equiv x : G) := by
   classical
-  letI : Fintype D := hD.fintype
+  let : Fintype D := hD.fintype
   obtain ⟨k, hkill⟩ := finite_primary_bounded_exponent p (K := D)
     fun x ↦ (hH.primary x).imp fun _ hk ↦ Subtype.ext hk
   let l : List D := Finset.univ.toList

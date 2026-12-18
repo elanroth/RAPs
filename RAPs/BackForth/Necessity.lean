@@ -554,13 +554,13 @@ theorem kernelRoomBudgetAt_of_finite_targetSocle_block
     Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom
       (ω * alpha + k) hsucc hk := by
   rw [Survival.KernelRoomBudgetAt.iff_selectorKernelRank_le]
-  letI : Finite (pSocleAt p (ω * alpha + k) (G := G)) :=
+  let : Finite (pSocleAt p (ω * alpha + k) (G := G)) :=
     Set.finite_coe_iff.mpr hfinite
-  letI : Finite (room p (tupleSubgroup a) (ω * alpha + k)) :=
+  let : Finite (room p (tupleSubgroup a) (ω * alpha + k)) :=
     Finite.of_surjective
       (roomSubmodule p (tupleSubgroup a) (ω * alpha + k)).mkQ
       (roomSubmodule p (tupleSubgroup a) (ω * alpha + k)).mkQ_surjective
-  letI : Module.Finite (ZMod p)
+  let : Module.Finite (ZMod p)
       (room p (tupleSubgroup a) (ω * alpha + k)) :=
     Module.Finite.of_finite
   by_contra hle

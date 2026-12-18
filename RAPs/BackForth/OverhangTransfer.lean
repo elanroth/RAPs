@@ -377,7 +377,7 @@ theorem overhangInvariant_lt_aleph0
   rw [overhangInvariant, ← (overhangMarkOnlyEquivOverhang p E β).rank_eq]
   have : Finite (overhangMarkOnlyNum p E β) :=
     (hE.subset fun _ hx ↦ ((pImage_le p (E ⊓ ulmSubgroup p β)) hx.1).1).to_subtype
-  letI : Finite (overhangMarkOnlyQuotient p E β) :=
+  let : Finite (overhangMarkOnlyQuotient p E β) :=
     Finite.of_surjective (QuotientAddGroup.mk (s := overhangMarkOnlyDenIn p E β))
       QuotientAddGroup.mk_surjective
   exact Module.rank_lt_aleph0 (ZMod p) (overhangMarkOnlyQuotient p E β)

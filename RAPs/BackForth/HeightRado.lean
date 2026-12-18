@@ -265,7 +265,7 @@ theorem hasInjectiveRealization_affineAccess_of_rank_reach_budget
     ((kerInclusion i).finrank_le_finrank_of_injective
       fun _ _ h ↦ Subtype.ext <| Subtype.ext <| congrArg (fun q ↦ q.1.1) h).trans
       ((hW₁rank i).ge.trans (Submodule.finrank_mono fun _ hx ↦ hWZ₀ i hx))
-  letI : FiniteDimensional K V' := by
+  let : FiniteDimensional K V' := by
     dsimp only [V']
     infer_instance
   obtain ⟨L₀, hL₀, hL₀access⟩ :=

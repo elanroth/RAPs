@@ -163,8 +163,8 @@ theorem roomInvariant_eq_aleph0_of_infinite
     (β : Ordinal.{0})
     (hP : Set.Infinite (pSocleAt p β (G := G) : Set G)) :
     roomInvariant p E β = ℵ₀ := by
-  letI : Finite E := Set.finite_coe_iff.mp hE
-  letI : Finite (roomSubmodule p E β) := Finite.of_injective (fun x ↦ (⟨x, x.2.1⟩ : E))
+  let : Finite E := Set.finite_coe_iff.mp hE
+  let : Finite (roomSubmodule p E β) := Finite.of_injective (fun x ↦ (⟨x, x.2.1⟩ : E))
     fun _ _ h ↦ Subtype.ext (Subtype.ext (congrArg (fun z : E ↦ (z : G)) h))
   have : Infinite (pSocleAt p β (G := G)) := hP.to_subtype
   have hroomInfinite : Infinite (room p E β) := by

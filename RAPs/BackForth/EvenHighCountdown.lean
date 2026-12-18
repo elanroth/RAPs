@@ -277,8 +277,8 @@ theorem exists_finite_tail_cutoff
       D ⊓ ulmSubgroup p (base + M) (G := H) ≤
         ulmSubgroup p (base + ω) (G := H) := by
   classical
-  letI : Finite D := hD.to_subtype
-  letI : Fintype D := Fintype.ofFinite D
+  let : Finite D := hD.to_subtype
+  let : Fintype D := Fintype.ofFinite D
   have hlim : Order.IsSuccLimit (base + ω) :=
     Ordinal.isSuccLimit_add base Ordinal.isSuccLimit_omega0
   have hwitness : ∀ x : D,
@@ -331,7 +331,7 @@ theorem exists_high_target_outside_range
     AlgBFEvenStrongCondData.infinite_pSocleAt_of_longWindow p hG hlong le_self_add
       ((add_lt_add_iff_left _).2 (Ordinal.natCast_lt_omega0 N))
   have hRfinite : Set.Finite (R : Set G) := by
-    letI : Finite S := hSfinite.to_subtype
+    let : Finite S := hSfinite.to_subtype
     exact Set.finite_range raw
   obtain ⟨w₂, hw₂P, hw₂out⟩ :=
     (hPinf.sdiff (adjoinElem_finite (p := p) hG.primary hRfinite w₁)).nonempty
@@ -617,7 +617,7 @@ theorem finite_countdown_within
           (C.iso.equiv x : G) := by
   classical
   obtain ⟨M, hstab⟩ := exists_finite_tail_cutoff p D hD (ω * α)
-  letI : Fintype D := hD.fintype
+  let : Fintype D := hD.fintype
   obtain ⟨k, hkill⟩ := finite_primary_bounded_exponent p (K := D)
     fun x ↦ (hH.primary (x : H)).imp fun _ hk ↦ Subtype.ext hk
   let l : List D := Finset.univ.toList
