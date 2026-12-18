@@ -1,11 +1,45 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.FiniteChallenge
 
 /-!
-# Local lifting from a finite challenge room to its ambient socle
+# Lifting a room map to the socle of a finite challenge
 
-This file lifts an injective affine selector on
-`(D ∩ P₀(B))/(F ∩ P₀(B))` to the actual challenge socle `D ∩ P₀(B)`.
-All Ulm heights remain heights in the ambient groups `B` and `A`.
+This is the version of `RAPs.BackForth.SocleLift` used when answering a finite challenge. Let
+`φ : F → E` be a homomorphism between subgroups `F ≤ B` and `E ≤ A` that does not lower heights,
+and let `D ≤ B` be a subgroup (the challenge). Only the elements of order `p` in `D` need new
+images, so the source room `R_{B,F}(0) = P(B)/(F ∩ P(B))` is replaced by the challenge room
+`V`, the image of `D ∩ P(B)` in it; this is the space `V` of Step 1 of the odd middle case of the
+main theorem. Heights are still those of the ambient groups `B` and `A`.
+
+Given a linear map `L : V → R_{A,E}(0)` taking each vector `b i` of a reach-compatible
+basis into its access set `Φ₀(b i) + Z_{r i}` (with `Φ₀` the base map of
+`FiniteChallenge.challengeHeightCellBaseMap`), the file constructs a linear map
+`Φ : D ∩ P(B) → P(A)` that agrees with `φ` on `F ∩ D ∩ P(B)`, induces `L`, satisfies every marked
+height equation (`x - e ∈ B_β` with `e ∈ F` implies `Φ x - φ e ∈ A_β`), and is injective when
+`φ` and `L` are. The construction is the one of `RAPs.BackForth.SocleLift`: representatives of the basis
+vectors with anchors in `F` on the source side, height-valid representatives of their images on
+the target side, and a correction of an arbitrary extension of `φ`.
+
+## Main definitions
+
+* `challengeDenominator p`: `F ∩ D ∩ P(B)`, the kernel of `D ∩ P(B) → V`.
+* `challengeMarkedSocleMap p φ`: the restriction of `φ` to `F ∩ D ∩ P(B)`.
+* `sourceSocleSection`, `targetSocleSection`: the source and target sections built from a
+  reach-compatible basis of `V`.
+* `IsChallengeMarkedHeightFloor p φ Φ`: the marked height equations for `Φ : D ∩ P(B) → P(A)`.
+
+## Main statements
+
+* `exists_heightCompatible_challengeSocle_lift`: the height-compatible lift of an affine
+  selector.
+* `challengeSocleLift_injective`: the lift is injective when `φ` and `L` are.
+* `exists_injective_heightCompatible_challengeSocle_lift_of_reach_budget`: from the room–kernel
+  budget at the reaches of the basis vectors, an injective selector and an injective,
+  height-compatible lift.
 -/
 
 noncomputable section
@@ -22,13 +56,14 @@ namespace LocalSocleLift
 variable {F D : AddSubgroup B} {E : AddSubgroup A}
 variable {ι : Type v}
 
-/-- The part of the finite challenge socle already marked by `F`. -/
+/-- The **challenge denominator** `F ∩ D ∩ P(B)`: the elements of order `p` of the challenge
+that are already in the domain of `φ`. -/
 noncomputable def challengeDenominator :
     Submodule (ZMod p) (FiniteChallenge.challengeSocle p D) :=
   (roomSubmodule p F 0).comap
     (FiniteChallenge.challengeSocle p D).subtype
 
-/-- Include the local marked denominator in the ambient marked socle. -/
+/-- The inclusion of `F ∩ D ∩ P(B)` into `F ∩ P(B)`. -/
 noncomputable def challengeDenominatorToMarked :
     challengeDenominator p (F := F) (D := D) →ₗ[ZMod p]
       roomSubmodule p F 0 where
@@ -37,15 +72,14 @@ noncomputable def challengeDenominatorToMarked :
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- The marked map on `F ∩ D ∩ P₀(B)`. -/
+/-- The restriction of `φ` to `F ∩ D ∩ P(B)`, as a linear map to `P(A)`. -/
 noncomputable def challengeMarkedSocleMap (φ : F →+ E) :
     challengeDenominator p (F := F) (D := D) →ₗ[ZMod p]
       pSocleAt p 0 (G := A) :=
   (SocleLift.markedSocleMap p φ).comp
     (challengeDenominatorToMarked p (F := F) (D := D))
 
-/-- Choose an actual challenge-socle representative of a local room basis
-vector. -/
+/-- A chosen representative `x_i ∈ D ∩ P(B)` of the basis vector `b i` of the challenge room. -/
 noncomputable def sourceBasisSocle
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
     (i : ι) : FiniteChallenge.challengeSocle p D :=
@@ -60,8 +94,7 @@ noncomputable def sourceBasisSocle
   Classical.choose_spec
     (FiniteChallenge.challengeQuotientMap_surjective p F D (b i))
 
-/-- A marked anchor witnessing the assigned ambient reach of a local basis
-representative. -/
+/-- An anchor `e_i ∈ F` of `x_i` at its reach: `x_i - e_i ∈ B_{r i}`. -/
 noncomputable def sourceBasisAnchor
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
     (r : ι → Ordinal.{0})
@@ -74,6 +107,7 @@ noncomputable def sourceBasisAnchor
         exact FiniteChallenge.challengeBasis_mem_reach
           p b r hcompat i))
 
+/-- The source representative and its anchor differ by an element of `B_{r i}`. -/
 theorem sourceBasisSocle_sub_anchor_mem
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
     (r : ι → Ordinal.{0})
@@ -89,8 +123,7 @@ theorem sourceBasisSocle_sub_anchor_mem
         exact FiniteChallenge.challengeBasis_mem_reach
           p b r hcompat i))
 
-/-- The reachable numerator built from the actual challenge representative
-and its marked anchor. -/
+/-- `x_i` as an element of `P(B) ∩ (F + B_{r i})`, the numerator of the reachable space. -/
 noncomputable def sourceBasisNum
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
     (r : ι → Ordinal.{0})
@@ -108,6 +141,7 @@ noncomputable def sourceBasisNum
             (sourceBasisAnchor p b r hcompat i : B),
           sourceBasisSocle_sub_anchor_mem p b r hcompat i, by abel⟩⟩⟩
 
+/-- `x_i` represents the class of `b i` in the reachable space at its reach. -/
 theorem sourceBasisNum_mk_eq_sourceAtReach
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
     (r : ι → Ordinal.{0})
@@ -121,7 +155,8 @@ theorem sourceBasisNum_mk_eq_sourceAtReach
     FiniteChallenge.challengeSourceAtReach_toRoom]
   exact congrArg Subtype.val (sourceBasisSocle_quotient p b i)
 
-/-- The room correction selected by one affine access witness. -/
+/-- `L(b i)` lies in the access set `Φ₀(b i) + Z_{r i}`; this is a chosen element of the room
+`R_{A,E}(r i)` whose image in `R_{A,E}(0)` is `L(b i) - Φ₀(b i)`. -/
 noncomputable def accessRoomWitness
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
@@ -152,8 +187,8 @@ theorem accessRoomWitness_toRoomZero
         p φ hfloor b r hcompat (b i) :=
   Classical.choose_spec (haccess i)
 
-/-- Correct the canonical forced-residue lift by the chosen target room
-direction. -/
+/-- The target class for `b i` in the reachable space at level `r i`: the lift of the forced
+jump residue used by the base map `Φ₀`, corrected by the room element `accessRoomWitness`. -/
 noncomputable def targetBasisReach
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
@@ -169,6 +204,7 @@ noncomputable def targetBasisReach
     roomToReachableLinearMap p E (r i)
       (accessRoomWitness p φ hfloor b r hcompat L haccess i)
 
+/-- The target class for `b i` maps to `L(b i)` in `R_{A,E}(0)`. -/
 theorem targetBasisReach_toRoomZero
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
@@ -182,16 +218,11 @@ theorem targetBasisReach_toRoomZero
     (i : ι) :
     reachableToRoomZeroLinearMap p E (r i)
         (targetBasisReach p φ hfloor b r hcompat L haccess i) = L (b i) := by
-  rw [targetBasisReach, map_add]
-  change reachableToRoomZeroLinearMap p E (r i)
-      (FiniteChallenge.challengeTargetAtReach
-        p φ hfloor b r hcompat i) +
-    roomToRoomZeroLinearMap p E (r i)
-      (accessRoomWitness p φ hfloor b r hcompat L haccess i) = L (b i)
-  rw [← FiniteChallenge.challengeHeightCellBaseMap_basis,
-    accessRoomWitness_toRoomZero]
-  abel
+  rw [targetBasisReach, map_add, ← FiniteChallenge.challengeHeightCellBaseMap_basis]
+  exact (congrArg (_ + ·) (accessRoomWitness_toRoomZero p φ hfloor b r hcompat L haccess i)).trans
+    (add_sub_cancel _ _)
 
+/-- The target class for `b i` has the jump residue forced by `φ`. -/
 theorem targetBasisReach_residue
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
@@ -214,7 +245,7 @@ theorem targetBasisReach_residue
   exact FiniteChallenge.challengeTargetAtReach_residue
     p φ hfloor b r hcompat i
 
-/-- A height-valid actual target-socle value for one local basis vector. -/
+/-- The target representative `y_i ∈ P(A)` of `L(b i)`, chosen with `y_i - φ e_i ∈ A_{r i}`. -/
 noncomputable def targetBasisSocle
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
@@ -233,6 +264,7 @@ noncomputable def targetBasisSocle
     (targetBasisReach p φ hfloor b r hcompat L haccess i)
     (targetBasisReach_residue p φ hfloor b r hcompat L haccess i))
 
+/-- `y_i` lies in the class `L(b i)` and satisfies `y_i - φ e_i ∈ A_{r i}`. -/
 theorem targetBasisSocle_spec
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
@@ -257,8 +289,7 @@ theorem targetBasisSocle_spec
       (targetBasisReach_residue p φ hfloor b r hcompat L haccess i))).imp_left
     (·.trans (targetBasisReach_toRoomZero p φ hfloor b r hcompat L haccess i))
 
-/-- Linear section of the challenge quotient using actual elements of
-`D ∩ P₀(B)`. -/
+/-- The source section `S : V → D ∩ P(B)`, the linear map sending `b i` to `x_i`. -/
 noncomputable def sourceSocleSection
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D)) :
     FiniteChallenge.challengeRoom p F D →ₗ[ZMod p]
@@ -271,13 +302,14 @@ noncomputable def sourceSocleSection
     sourceSocleSection p b (b i) = sourceBasisSocle p b i :=
   b.constr_basis (ZMod p) _ i
 
+/-- `S` is a section of the quotient map `D ∩ P(B) → V`. -/
 theorem sourceSocleSection_rightInverse
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D)) :
     (FiniteChallenge.challengeQuotientMap p F D).comp
         (sourceSocleSection p b) = LinearMap.id :=
   b.ext fun i ↦ by simp
 
-/-- Height-valid target values, extended linearly from the same local basis. -/
+/-- The target section `T : V → P(A)`, the linear map sending `b i` to `y_i`. -/
 noncomputable def targetSocleSection
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
@@ -308,6 +340,7 @@ noncomputable def targetSocleSection
       targetBasisSocle p φ hfloor b r hcompat L haccess i :=
   b.constr_basis (ZMod p) _ i
 
+/-- Composed with the quotient map `P(A) → R_{A,E}(0)`, the target section is `L`. -/
 theorem targetSocleSection_quotient
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
@@ -324,9 +357,8 @@ theorem targetSocleSection_quotient
     simpa only [LinearMap.comp_apply, targetSocleSection_basis] using
       (targetBasisSocle_spec p φ hfloor b r hcompat L haccess i).1
 
-/-- On any local quotient vector reachable at `β`, the paired source and
-target sections admit one common marked anchor and satisfy the ambient height
-equations. -/
+/-- If the challenge class `q` is reachable at `β`, there is one anchor `e ∈ F` with
+`S q - e ∈ B_β` and `T q - φ e ∈ A_β`. -/
 theorem exists_pairedAnchor_on_reach
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
@@ -345,39 +377,38 @@ theorem exists_pairedAnchor_on_reach
       (targetSocleSection p φ hfloor b r hcompat L haccess q : A) -
           (φ e : A) ∈ ulmSubgroup p β := by
   rw [hcompat β] at hq
-  refine Submodule.span_induction (p := fun q _ ↦ ∃ e : F,
-      (sourceSocleSection p b q : B) - (e : B) ∈ ulmSubgroup p β ∧
-      (targetSocleSection p φ hfloor b r hcompat L haccess q : A) -
-        (φ e : A) ∈ ulmSubgroup p β) ?_ ?_ ?_ ?_ hq
-  · rintro q ⟨i, hi, rfl⟩
+  induction hq using Submodule.span_induction with
+  | mem q hq =>
+    obtain ⟨i, hi, rfl⟩ := hq
     refine ⟨sourceBasisAnchor p b r hcompat i, ?_, ?_⟩
     · rw [sourceSocleSection_basis]
-      exact ulmSubgroup_antitone p hi
-        (sourceBasisSocle_sub_anchor_mem p b r hcompat i)
+      exact ulmSubgroup_antitone p hi (sourceBasisSocle_sub_anchor_mem p b r hcompat i)
     · rw [targetSocleSection_basis]
       exact ulmSubgroup_antitone p hi
         (targetBasisSocle_spec p φ hfloor b r hcompat L haccess i).2
-  · refine ⟨0, ?_, ?_⟩ <;> simp
-  · rintro x y - - ⟨ex, hsx, htx⟩ ⟨ey, hsy, hty⟩
+  | zero => exact ⟨0, by simp, by simp⟩
+  | add x y _ _ hx hy =>
+    obtain ⟨ex, hsx, htx⟩ := hx
+    obtain ⟨ey, hsy, hty⟩ := hy
     refine ⟨ex + ey, ?_, ?_⟩
     · simpa only [map_add, Submodule.coe_add, AddSubgroup.coe_add, add_sub_add_comm] using
         (ulmSubgroup p β).add_mem hsx hsy
     · simpa only [map_add, AddSubgroup.coe_add, add_sub_add_comm] using
         (ulmSubgroup p β).add_mem htx hty
-  · rintro a x - ⟨e, hs, ht⟩
-    let z : ℤ := ZMod.cast a
-    have hza : (z : ZMod p) = a := ZMod.intCast_zmod_cast a
+  | smul a x _ hx =>
+    obtain ⟨e, hs, ht⟩ := hx
+    obtain ⟨z, rfl⟩ := ZMod.intCast_surjective a
     refine ⟨z • e, ?_, ?_⟩
-    · rw [map_smul, ← hza, Int.cast_smul_eq_zsmul]
+    · rw [map_smul, Int.cast_smul_eq_zsmul]
       have h := (ulmSubgroup p β).zsmul_mem hs z
       rw [smul_sub] at h
       exact h
-    · rw [map_smul, ← hza, Int.cast_smul_eq_zsmul]
+    · rw [map_smul, Int.cast_smul_eq_zsmul]
       simpa only [map_zsmul, AddSubgroup.coe_zsmul, smul_sub] using
         (ulmSubgroup p β).zsmul_mem ht z
 
-/-- Ambient marked height equations restricted to the finite challenge
-socle. -/
+/-- `Φ : D ∩ P(B) → P(A)` satisfies every **marked height equation** relative to `φ`: whenever
+`x ∈ D ∩ P(B)`, `e ∈ F` and `x - e ∈ B_β`, also `Φ x - φ e ∈ A_β`. -/
 def IsChallengeMarkedHeightFloor (φ : F →+ E)
     (Φ : FiniteChallenge.challengeSocle p D →ₗ[ZMod p]
       pSocleAt p 0 (G := A)) : Prop :=
@@ -385,16 +416,17 @@ def IsChallengeMarkedHeightFloor (φ : F →+ E)
     (x : B) - (e : B) ∈ ulmSubgroup p β →
       (Φ x : A) - (φ e : A) ∈ ulmSubgroup p β
 
+/-- The kernel of `D ∩ P(B) → V` is the challenge denominator `F ∩ D ∩ P(B)`. -/
 theorem challengeQuotientMap_eq_zero_iff
     (x : FiniteChallenge.challengeSocle p D) :
     FiniteChallenge.challengeQuotientMap p F D x = 0 ↔
       x ∈ challengeDenominator p (F := F) (D := D) :=
   Subtype.ext_iff.trans (Submodule.Quotient.mk_eq_zero _)
 
-/-- **Local height-compatible quotient-to-socle lifting.**  An affine
-selector on the finite challenge room lifts to the actual `D ∩ P₀(B)`, agrees
-with the marked map on `F ∩ P₀(B)`, and preserves every ambient marked height
-equation involving an element of the challenge socle. -/
+/-- **Height-compatible lifting on a challenge.** Let `L : V → R_{A,E}(0)` take each basis
+vector `b i` into its access set `Φ₀(b i) + Z_{r i}`. Then `L` lifts to a linear
+`Φ : D ∩ P(B) → P(A)` that agrees with `φ` on `F ∩ D ∩ P(B)`, induces `L`, and satisfies every
+marked height equation. -/
 theorem exists_heightCompatible_challengeSocle_lift
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (FiniteChallenge.challengeRoom p F D))
@@ -449,8 +481,8 @@ theorem exists_heightCompatible_challengeSocle_lift
   simp only [map_sub, map_add, AddSubgroup.coe_sub, AddSubgroup.coe_add]
   abel
 
-/-- Injectivity on the finite challenge quotient plus injectivity of the
-marked map implies injectivity of the local socle lift. -/
+/-- A lift `Φ : D ∩ P(B) → P(A)` that agrees with an injective `φ` on `F ∩ D ∩ P(B)` and
+induces an injective map on `V` is injective. -/
 theorem challengeSocleLift_injective
     (φ : F →+ E) (hφ : Function.Injective φ)
     (L : FiniteChallenge.challengeRoom p F D →ₗ[ZMod p] room p E 0)
@@ -470,8 +502,12 @@ theorem challengeSocleLift_injective
     (Subtype.ext_iff.mp ((LinearMap.congr_fun hmark ⟨x, hxden⟩).symm.trans hx) :)
   exact Subtype.ext <| Subtype.ext (Subtype.ext_iff.mp (hφ (h0.trans (map_zero φ).symm)) :)
 
-/-- The ambient `K_β` budget produces an injective, height-compatible map on
-the actual finite challenge socle.  No target-finiteness hypothesis occurs. -/
+/-- **Matching the challenge socle.** Suppose `φ` is injective, does not lower heights, and
+satisfies the room–kernel inequality `dim R_{B,F}(β) + dim ker ḡ_β ≤ dim R_{A,E}(β)` at the
+reach `β = r i` of every basis vector of `V`. Then there are an injective selector
+`L : V → R_{A,E}(0)` taking each `b i` into its access set and an injective lift
+`Φ : D ∩ P(B) → P(A)` of `L` that agrees with `φ` on `F ∩ D ∩ P(B)` and satisfies every marked
+height equation. The target `A` need not be finite. -/
 theorem exists_injective_heightCompatible_challengeSocle_lift_of_reach_budget
     (φ : F →+ E) (hφ : Function.Injective φ)
     (hfloor : IsHeightFloorOn p φ)
@@ -507,8 +543,8 @@ theorem exists_injective_heightCompatible_challengeSocle_lift_of_reach_budget
     challengeSocleLift_injective p φ hφ L hL Φ hmark hquot,
     hmark, hquot, hheight⟩
 
-/-- The all-height budget wrapper used by the general finite challenge
-theorem. -/
+/-- The form of `exists_injective_heightCompatible_challengeSocle_lift_of_reach_budget` that
+assumes the room–kernel inequality at every height. -/
 theorem exists_injective_heightCompatible_challengeSocle_lift_of_budget
     (φ : F →+ E) (hφ : Function.Injective φ)
     (hfloor : IsHeightFloorOn p φ)
@@ -533,15 +569,8 @@ theorem exists_injective_heightCompatible_challengeSocle_lift_of_budget
         challengeMarkedSocleMap p φ ∧
       (roomSubmodule p E 0).mkQ.comp Φ =
         L.comp (FiniteChallenge.challengeQuotientMap p F D) ∧
-      IsChallengeMarkedHeightFloor p φ Φ := by
-  obtain ⟨L, hL, haccess⟩ :=
-    FiniteChallenge.hasInjectiveChallengeHeightCellSelection_of_budget
-      p φ hfloor b r hcompat hbudget
-  obtain ⟨Φ, hmark, hquot, hheight⟩ :=
-    exists_heightCompatible_challengeSocle_lift
-      p φ hfloor b r hcompat L haccess
-  exact ⟨L, Φ, hL, haccess,
-    challengeSocleLift_injective p φ hφ L hL Φ hmark hquot,
-    hmark, hquot, hheight⟩
+      IsChallengeMarkedHeightFloor p φ Φ :=
+  exists_injective_heightCompatible_challengeSocle_lift_of_reach_budget p φ hφ hfloor b r hcompat
+    fun i ↦ hbudget (r i)
 
 end LocalSocleLift

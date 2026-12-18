@@ -1,14 +1,68 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.LocalFiniteEmbedding
 import RAPs.BackForth.OddLongCountdown
 
 /-!
-# Plugging the corrected odd condition into finite challenges
+# The odd case: answering a finite challenge
 
-The odd algebraic condition supplies `K_β` only in its active window and a
-height floor only through the cap.  This file first records the explicit band
-seams, then closes bounded Case 1(c) by reordering the finite challenge: exact
-high-tail reaches consume only the active-window budget, and a separate low
-Kaplansky climb uses absolute Ulm equality below the cutoff.
+This file proves one level of the sufficiency direction of the odd case of the main theorem:
+the odd algebraic condition at `α` implies `(G, ā) ≤_{2α+1} (H, b̄)`, given the sufficiency
+direction at level `2α`.
+
+Suppose the odd condition holds, with data `C : AlgBFOddCondData p hG hH α a b`: an isomorphism
+`g : ⟨b̄⟩ → ⟨ā⟩`, the length condition, equality of the Ulm invariants of `G` and `H` below
+`ω·α`, the height condition (`g` preserves heights below `ω·α` and does not lower them up to the
+cap `ω·α + ω`), and the room–kernel inequality
+`dim R_β(H, ⟨b̄⟩) + dim ker ḡ_β ≤ dim R_β(G, ⟨ā⟩)` for `ω·α ≤ β < ω·α + ω`. To show
+`(G, ā) ≤_{2α+1} (H, b̄)` one answers every finite tuple `d̄` in `H` with a tuple `c̄` in `G`
+such that `(H, b̄d̄) ≤_{2α} (G, āc̄)`. The file constructs `c̄` together with an isomorphism
+`⟨b̄d̄⟩ → ⟨āc̄⟩` that extends `g`, preserves heights below `ω·α` and keeps heights at least `ω·α`
+when they are, and then checks that this isomorphism satisfies the algebraic condition at level
+`2α` with the two groups exchanged: the limit condition at `α` when `α` is a limit or zero
+(then `2α = α`), and the strong even condition at `δ` when `α = δ + 1`. The relation itself
+follows from the sufficiency direction at level `2α`, which the relation-level theorems take as
+a hypothesis; `RAPs.BackForth.Characterization` supplies it by induction.
+
+The construction depends on the length of `G`.
+
+* **Bounded target**, `λ_G < ω·α + ω` (the short and middle cases of the paper). The length
+  condition then gives `λ_H < ω·α + ω`, so `H_{ω·α+ω} = 0` and the height condition is a height
+  floor at every level. Let `D = ⟨b̄d̄⟩`. First the part `⟨b̄⟩ + (D ∩ H_{ω·α})` is embedded by the
+  Height–Rado construction of `RAPs.BackForth.LocalFiniteEmbedding`. It needs the room–kernel
+  inequality only at the reaches of the new directions; these lie in the window, where `C`
+  supplies it, or at or above the cap, where it is automatic. Then the rest of `D`, whose new
+  elements have height below `ω·α`, is added one element at a time by Kaplansky's method, which
+  uses the equality of Ulm invariants below `ω·α`.
+* **Long target**, `ω·α + ω ≤ λ_G`: the countdown of `RAPs.BackForth.OddLongCountdown`.
+
+## Main statements
+
+* `exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget_from_odd`: in the bounded
+  case, an embedding of any finite `D ⊇ ⟨b̄⟩` extending `g`, preserving heights below `ω·α` and
+  not lowering heights.
+* `exists_finiteTuple_predecessorHeightResponse_of_oddData_of_boundedTarget`,
+  `exists_finiteTuple_predecessorHeightResponse_of_oddData_of_longTarget`: the response `c̄` and
+  the isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩`, with its height condition at `ω·α`.
+* `exists_finiteTuple_limitPredecessorData_of_oddData_of_boundedTarget` and its long-target
+  version: the response satisfies the limit condition at `α`, with the groups exchanged.
+* `exists_finiteTuple_evenPredecessorData_of_oddData_of_boundedTarget` and its long-target
+  version: for `α = δ + 1`, the response satisfies the strong even condition at `δ`.
+* `bf_odd_limit_of_oddData_of_boundedTarget_of_limitSufficiency`,
+  `bf_odd_succ_of_oddData_of_boundedTarget_of_evenSufficiency`,
+  `bf_one_of_oddData_of_boundedTarget` and their long-target versions: the odd condition
+  implies `(G, ā) ≤_{2α+1} (H, b̄)`, for `α` a limit, a successor, or zero.
+
+## Implementation notes
+
+`H` is the challenger's group (the *source*) and `G` the responder's (the *target*); the given
+isomorphism `C.iso` goes from `⟨b̄⟩ ≤ H` to `⟨ā⟩ ≤ G`. Height conditions on maps are stated by
+membership in the Ulm subgroups `G_β = p^β G` (`IsHeightFloorOn`, `IsHeightPresBelowOn`).
+Several theorems take, as an extra hypothesis `hbelow`, the room–kernel inequality below `ω·α`;
+the theorems whose names end in `_from_odd` show that it is not needed.
 -/
 
 noncomputable section
@@ -24,8 +78,9 @@ namespace AlgebraicBFConditions
 variable {G H : Type u} [AddCommGroup G] [AddCommGroup H]
 variable {n : ℕ}
 
-/-- Clause (d) of the corrected odd condition is definitionally the survival
-layer's room--kernel budget at every height in the active window. -/
+/-- The room–kernel inequality of the odd condition, at a height `β` in the window
+`[ω·α, ω·α + ω)`, as the budget `Survival.KernelRoomBudgetAt` used by the extension
+constructions. -/
 theorem AlgBFOddCondData.kernelRoomBudgetAt
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -38,11 +93,9 @@ theorem AlgBFOddCondData.kernelRoomBudgetAt
         (le_of_lt hβ.2)) :=
   C.kernel_room β hβ.1 hβ.2
 
-/-! ### The bounded-tail band assembly -/
+/-! ### The bounded case: the source vanishes at the cap -/
 
-/-- In the bounded-target branch of the odd length clause, the source length is
-bounded by the same cap.  This is the length-theoretic reason that no genuine
-upper band remains in ACM Case 1(c). -/
+/-- If `λ_G < ω·α + ω`, the length condition gives `λ_H < ω·α + ω` as well. -/
 theorem AlgBFOddCondData.sourceLength_lt_cap_of_targetLength_lt_cap
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -53,9 +106,7 @@ theorem AlgBFOddCondData.sourceLength_lt_cap_of_targetLength_lt_cap
   · exact hshort.1 ▸ hshort.2.trans_le le_self_add
   · exact not_le.mp fun h ↦ hGcap.not_ge (by simpa [min_eq_right h] using hlong.2)
 
-/-- A bounded target length makes the source filtration vanish at the odd cap.
-The proof uses only the recorded odd length clause and the definition of Ulm
-length; no height or room hypothesis is added. -/
+/-- If `λ_G < ω·α + ω`, then `H_{ω·α+ω} = 0`. -/
 theorem AlgBFOddCondData.sourceTail_eq_bot_of_targetLength_lt_cap
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -66,9 +117,9 @@ theorem AlgBFOddCondData.sourceTail_eq_bot_of_targetLength_lt_cap
     (AlgBFOddCondData.sourceLength_lt_cap_of_targetLength_lt_cap p hG hH C hGcap).le).trans
       (ulmLength.at_ulmLength (p := p) (hred := hH)).le
 
-/-- Once the source has no tail at the cap, clause (e)'s capped floor is a
-genuine all-height floor.  Above the cap every source element in the relevant
-filtration subgroup is zero. -/
+/-- If `H_{ω·α+ω} = 0`, the height condition of the odd condition makes `g` a map that does
+not lower heights at any level: up to the cap this is the height condition, and above it the
+only element of `H_γ` is `0`. -/
 theorem AlgBFOddCondData.heightFloorOn_of_sourceTail_eq_bot
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -82,8 +133,7 @@ theorem AlgBFOddCondData.heightFloorOn_of_sourceTail_eq_bot
       Subtype.ext (by simpa [htail] using ulmSubgroup_antitone p (le_of_not_ge hγ) hx)
     simp
 
-/-- In the bounded-target branch, the odd clauses themselves provide the full
-marked height floor. -/
+/-- If `λ_G < ω·α + ω`, the isomorphism `g` does not lower heights at any level. -/
 theorem AlgBFOddCondData.heightFloorOn_of_targetLength_lt_cap
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -94,8 +144,8 @@ theorem AlgBFOddCondData.heightFloorOn_of_targetLength_lt_cap
     (AlgBFOddCondData.sourceTail_eq_bot_of_targetLength_lt_cap
       p hG hH C hGcap)
 
-/-- The exact low-height half of clause (e), expressed at the filtration level
-used by extension arguments. -/
+/-- The isomorphism `g` of the odd condition preserves membership in `H_γ` for every
+`γ < ω·α`. -/
 theorem AlgBFOddCondData.isHeightPresBelowOn
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -103,6 +153,8 @@ theorem AlgBFOddCondData.isHeightPresBelowOn
     IsHeightPresBelowOn p C.iso.equiv.toAddMonoidHom (ω * α) :=
   heightPresBelowOn_of_heights p C.iso C.heights
 
+/-- A map on `⟨b̄⟩ + (D ∩ H_{ω·α})` that extends `g` and does not lower heights preserves
+membership in `H_γ` for `γ < ω·α`: the second summand lies in `H_γ` and so does its image. -/
 private theorem presBelow_hi
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -124,6 +176,8 @@ private theorem presBelow_hi
   exact (add_mem_cancel_right
     (ulmSubgroup_antitone p hγ.le (hf _ ⟨x, AddSubgroup.mem_sup_right hx⟩ hx.2))).mp hfz
 
+/-- In the bounded case the room–kernel budget holds at every `β ≥ ω·α`: in the window by the
+odd condition, above it because `H_β = 0`. -/
 private theorem budget_of_base_le
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -139,6 +193,8 @@ private theorem budget_of_base_le
       ((ulmSubgroup_antitone p (not_lt.mp hw)).trans ?_)
     simp [AlgBFOddCondData.sourceTail_eq_bot_of_targetLength_lt_cap p hG hH C hGcap]
 
+/-- Kaplansky's method below `ω·α` extends an embedding of the high part
+`⟨b̄⟩ + (D ∩ H_{ω·α})` to all of `D`. -/
 private theorem cutoff_of_hi
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -160,17 +216,16 @@ private theorem cutoff_of_hi
         hpres, fun _ ↦ AddSubgroup.mem_sup_right⟩
   exact ⟨f, hfinj, hffloor, hfpres, fun x ↦ (hfhi ⟨x, _⟩).trans (hmark x)⟩
 
-/-- **Bounded-tail finite-challenge integration.**
+/-- **Embedding a finite challenge, bounded case, with a budget below `ω·α`.** Suppose
+`λ_G < ω·α + ω` and the room–kernel inequality also holds below `ω·α` (`hbelow`). Then `g`
+extends to an injective homomorphism from any finite `D ⊇ ⟨b̄⟩` into `G` that does not lower
+heights.
 
-Assume the target length is below the odd cap.  The odd length clause then
-kills the source tail at the cap, so clause (e) becomes a global floor and every
-upper-band budget is automatic.  Clause (d) supplies the window.  Consequently
-only the below-base budgets remain as an explicit input to the already-proved
-finite-challenge theorem.
-
-This theorem is retained as the direct all-height-budget decomposition.  The
-stronger high-tail-first construction below removes its below-base input and
-also supplies exact cutoff behavior. -/
+Since `H_{ω·α+ω} = 0`, `g` does not lower heights and the budget at and above the cap is
+automatic; the window is the room–kernel inequality of the odd condition. The finite-challenge
+theorem of `RAPs.BackForth.LocalFiniteEmbedding` then applies.
+`exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget_from_odd` does without
+`hbelow` and also preserves heights below `ω·α`. -/
 theorem exists_finiteChallenge_embedding_of_oddData_of_boundedTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -195,18 +250,13 @@ theorem exists_finiteChallenge_embedding_of_oddData_of_boundedTarget
   · exact hbelow β hlow _ _
   · exact budget_of_base_le p hG hH C hGcap (not_lt.mp hlow) _ _
 
-/-- **High-tail-first ACM integration.**
+/-- **The high part of a challenge, with a budget below `ω·α`.** Suppose `λ_G < ω·α + ω` and
+`hbelow`. Then `g` extends to an injective homomorphism on `⟨b̄⟩ + (D ∩ H_{ω·α})` that does not
+lower heights and preserves membership in `H_γ` for every `γ < ω·α`.
 
-Before the low Kaplansky climb, enlarge the marked subgroup only by challenge
-elements already in the source tail `H_(ω·α)`.  The bounded-tail finite
-embedding theorem makes their images stay in the target tail.  Since it fixes
-the original odd map, adding those high elements cannot disturb any exact
-height below the base.  Thus the resulting map has precisely the cutoff
-height behavior required by the predecessor relation: filtration equivalence
-below the base and a global height floor.
-
-The `hbelow` input is kept explicit in this decomposition theorem.  The
-exact-reach variant immediately below removes it. -/
+The new elements lie in `H_{ω·α}` modulo `⟨b̄⟩`, so adding them does not change any height
+below `ω·α`. `exists_highChallenge_embedding_of_oddData_of_boundedTarget_from_odd` does without
+`hbelow`. -/
 theorem exists_highChallenge_embedding_of_oddData_of_boundedTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -231,11 +281,14 @@ theorem exists_highChallenge_embedding_of_oddData_of_boundedTarget
       p hG hH C hGcap _ le_sup_left (hD.subset (sup_le hFD inf_le_left)) hbelow
   exact ⟨f, hfinj, hffloor, presBelow_hi p hG hH C D f hffloor hfmark, hfmark⟩
 
-/-- The high-tail phase needs `K_β` only at the exact reaches of the new
-finite challenge directions.  Every such reach is at least the base because
-the new directions have representatives in `H_(ω·α)`.  Hence clause (d)
-handles reaches in the active window and the bounded tail handles all later
-reaches; no below-base budget is needed. -/
+/-- **The high part of a challenge.** If `λ_G < ω·α + ω`, then `g` extends to an injective
+homomorphism on `⟨b̄⟩ + (D ∩ H_{ω·α})`, for any finite `D ⊇ ⟨b̄⟩`, that does not lower heights
+and preserves membership in `H_γ` for every `γ < ω·α`.
+
+The Height–Rado step needs the room–kernel inequality only at the reaches of the new directions
+of order `p`. These have representatives in `H_{ω·α}`, so every reach is at least `ω·α`: it lies
+in the window, where the odd condition gives the inequality, or at or above the cap, where
+`H_{ω·α+ω} = 0` makes it automatic. -/
 theorem exists_highChallenge_embedding_of_oddData_of_boundedTarget_from_odd
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -270,17 +323,13 @@ theorem exists_highChallenge_embedding_of_oddData_of_boundedTarget_from_odd
         simpa using hy.2)
   exact ⟨f, hfinj, hffloor, presBelow_hi p hG hH C D f hffloor hfmark, hfmark⟩
 
-/-- **Bounded Case 1(c), assembled through the two-phase finite climb.**
+/-- **Embedding a finite challenge, bounded case, with a budget below `ω·α`.** Under `hbelow`,
+the conclusion of `exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget_from_odd`
+holds; that theorem shows that `hbelow` is not needed.
 
-First absorb the part of the finite challenge already in `H_(ω·α)` using
-the room--kernel construction.  Then the cutoff Kaplansky climb absorbs every
-remaining element.  Tail containment forces every genuinely new normalized
-representative into an exact height below `ω·α`, where clause (c) supplies
-the one Ulm-invariant equality used by target selection.
-
-The result is the actual cutoff height conclusion, not merely a one-sided
-floor.  This budget-parameterized version is followed by the odd-only theorem
-that restricts the high phase to exact reaches and removes `hbelow`. -/
+First the high part `⟨b̄⟩ + (D ∩ H_{ω·α})` is embedded. Then the remaining elements of `D` are
+added one at a time by Kaplansky's method: a normalized new element has height below `ω·α`, since
+`D ∩ H_{ω·α}` is already in the domain, and there the Ulm invariants of `G` and `H` agree. -/
 theorem exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -297,16 +346,17 @@ theorem exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget
       IsHeightPresBelowOn p f (ω * α) ∧
       ∀ x : tupleSubgroup b,
         (f ⟨(x : H), hFD x.property⟩ : G) =
-          (C.iso.equiv x : G) := by
-  exact cutoff_of_hi p hG hH C D hFD hD
+          (C.iso.equiv x : G) :=
+  cutoff_of_hi p hG hH C D hFD hD
     (exists_highChallenge_embedding_of_oddData_of_boundedTarget p hG hH C hGcap D hFD hD hbelow)
 
-/-- **Bounded Case 1(c) from the odd clauses alone.**
+/-- **Embedding a finite challenge, bounded case.** If `λ_G < ω·α + ω`, then for every finite
+`D ⊇ ⟨b̄⟩` in `H`, the isomorphism `g` extends to an injective homomorphism `D → G` that does not
+lower heights and preserves membership in `H_γ` for every `γ < ω·α`.
 
-This removes the provisional below-base budget from the preceding theorem.
-Only exact reaches of the reordered high challenge are charged, and those
-reaches lie in the odd window or above the bounded cap.  The low phase uses
-clause (c) height by height. -/
+The high part `⟨b̄⟩ + (D ∩ H_{ω·α})` is embedded by
+`exists_highChallenge_embedding_of_oddData_of_boundedTarget_from_odd`, and the rest of `D` by
+Kaplansky's method below `ω·α`, using the equality of Ulm invariants there. -/
 theorem exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget_from_odd
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -319,18 +369,15 @@ theorem exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget_from_
       IsHeightPresBelowOn p f (ω * α) ∧
       ∀ x : tupleSubgroup b,
         (f ⟨(x : H), hFD x.property⟩ : G) =
-          (C.iso.equiv x : G) := by
-  exact cutoff_of_hi p hG hH C D hFD hD
+          (C.iso.equiv x : G) :=
+  cutoff_of_hi p hG hH C D hFD hD
     (exists_highChallenge_embedding_of_oddData_of_boundedTarget_from_odd p hG hH C hGcap D hFD hD)
 
-/-- **The exact finite-challenge seam for the odd characterization.**
-
-The corrected odd clause supplies the active-window part of the budget.
-Supplying a full ambient floor and the complementary lower/upper-band budgets
-then invokes the local finite embedding theorem verbatim.  These two explicit
-inputs are precisely what the still-open band assembly must construct; they
-are not consequences claimed here from the odd data alone.
--/
+/-- **Embedding a finite challenge, given a height floor and the budget off the window.**
+Suppose `g` does not lower heights at any level and the room–kernel inequality holds at every
+`β` outside the window `[ω·α, ω·α + ω)` (`hoffWindow`); in the window the odd condition supplies
+it. Then `g` extends to an injective homomorphism from any finite `D ⊇ ⟨b̄⟩` into `G` that does
+not lower heights. Both hypotheses are assumed here, not derived from the odd condition. -/
 theorem exists_finiteChallenge_embedding_of_oddData
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -353,8 +400,10 @@ theorem exists_finiteChallenge_embedding_of_oddData
   · exact AlgBFOddCondData.kernelRoomBudgetAt p hG hH C β hβ
   · exact hoffWindow β hβ
 
-/-! ### From subgroup embeddings to ACM finite-tuple responses -/
+/-! ### From embeddings of subgroups to responses to tuples -/
 
+/-- An injective homomorphism on `⟨b̄d̄⟩` extending `g` gives a response `c̄`, the image of `d̄`,
+and an isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩` that agrees with it. -/
 private theorem tupleResponse {a : Fin n → G} {b : Fin n → H} (φ : TupleIsoMap a b)
     {m : ℕ} (d : Fin m → H)
     (f : tupleSubgroup (Fin.append b d) →+ (⊤ : AddSubgroup G)) (hf : Function.Injective f)
@@ -370,18 +419,11 @@ private theorem tupleResponse {a : Fin n → G} {b : Fin n → H} (φ : TupleIso
       congrArg Subtype.val (φ.map_gen j)
   · simp only [Fin.append_right]
 
-/-- **Finite-tuple wrapper for the proved challenge theorem.**
-
-Let `d` be an arbitrary finite source challenge.  Its tuple-generated subgroup
-is finite because the ambient source is primary.  Under the explicit global
-floor and off-window budgets of `exists_finiteChallenge_embedding_of_oddData`,
-the resulting subgroup embedding sends `d` to a target tuple `c` and
-corestricts to an isomorphism of the enlarged tuple-generated subgroups.
-
-This is the finite-challenge object consumed by the arbitrary finite-tuple
-quantifier in `bfRel_succ`.  A height floor on the enlarged tuple map is still
-weaker than the exact-below-base height condition required at the next
-even/limit relation. -/
+/-- **Answering a tuple, given a height floor and the budget off the window.** Under the
+hypotheses of `exists_finiteChallenge_embedding_of_oddData`, every tuple `d̄` in `H` has a
+response `c̄` in `G` and an isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩` sending `b̄d̄` to `āc̄` that does not lower
+heights. (`⟨b̄d̄⟩` is finite because `H` is a `p`-group.) A height floor alone is weaker than the
+height condition needed at level `2α`. -/
 theorem exists_finiteTuple_heightFloorResponse_of_oddData
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -400,11 +442,9 @@ theorem exists_finiteTuple_heightFloorResponse_of_oddData
   obtain ⟨c, C', hC'⟩ := tupleResponse C.iso d f hfinj hfmark
   exact ⟨c, C', fun β x hx ↦ by rw [hC']; exact hffloor β x hx⟩
 
-/-- **Finite-tuple ACM response with the predecessor height condition.**
-
-This is the tuple wrapper around the two-phase bounded Case 1(c) theorem.  It
-returns one shared isomorphism on the enlarged tuples that has a global height
-floor and preserves every filtration level below `ω·α` in both directions. -/
+/-- **Answering a tuple, bounded case, with a budget below `ω·α`.** Under `hbelow`, the
+conclusion of `exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget_from_odd` holds;
+that theorem shows that `hbelow` is not needed. -/
 theorem exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -426,13 +466,9 @@ theorem exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget
   exact ⟨c, C', fun β x hx ↦ by rw [hC']; exact hffloor β x hx,
     fun β hβ x ↦ by rw [hC']; exact hfpres β hβ x⟩
 
-/-- **Bounded Case 1(c) finite-tuple response from the odd clauses alone.**
-
-This is the finite-tuple wrapper around
-`exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget_from_odd`.
-Unlike the provisional theorem above, it assumes no below-base room budget:
-the high phase charges only exact challenge reaches, while the low phase is the
-cutoff Kaplansky climb. -/
+/-- **Answering a tuple, bounded case.** If `λ_G < ω·α + ω`, every tuple `d̄` in `H` has a
+response `c̄` in `G` and an isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩` sending `b̄d̄` to `āc̄` that does not lower
+heights and preserves membership in `H_γ` for every `γ < ω·α`. -/
 theorem exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget_from_odd
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -450,13 +486,15 @@ theorem exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget_from_odd
   exact ⟨c, C', fun β x hx ↦ by rw [hC']; exact hffloor β x hx,
     fun β hβ x ↦ by rw [hC']; exact hfpres β hβ x⟩
 
-/-! ### The cap-truncated long-target response -/
+/-! ### The long case -/
 
-/-- **Long-target finite-tuple response.**
+/-- **Answering a tuple, long case.** If `ω·α + ω ≤ λ_G`, every tuple `d̄` in `H` has a
+response `c̄` in `G` and an isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩` sending `b̄d̄` to `āc̄` that preserves
+membership in `H_γ` for every `γ < ω·α` and maps `H_{ω·α}` into `G_{ω·α}`.
 
-The finite odd countdown reserves one cap level per remaining root extension
-and finishes at the fixed base.  This packages its finite-subgroup map as the
-enlarged tuple isomorphism used by ACM. -/
+This is the countdown of `RAPs.BackForth.OddLongCountdown`: it starts with a height floor up to
+`ω·α + N`, where `N` bounds the number of elements to be adjoined, and spends one level for each
+of them. -/
 theorem exists_finiteTuple_cutoffResponse_of_oddData_of_longTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -468,14 +506,16 @@ theorem exists_finiteTuple_cutoffResponse_of_oddData_of_longTarget
       (C' : TupleIsoMap (Fin.append a c) (Fin.append b d)),
       IsHeightFloorAt p C'.equiv.toAddMonoidHom (ω * α) ∧
       IsHeightPresBelowOn p C'.equiv.toAddMonoidHom (ω * α) := by
-  obtain ⟨f, hfinj, hfpres, hffloor, hfmark⟩ := OddLongCountdown.finite_countdown_within p hG hH C
-    hlong _ (tupleSubgroup_finite p hH.primary _) (tupleSubgroup_le_append_left b d)
+  obtain ⟨f, hfinj, hfpres, hffloor, hfmark⟩ := OddLongCountdown.finite_countdown_within
+    p hG hH C hlong _ (tupleSubgroup_finite p hH.primary _) (tupleSubgroup_le_append_left b d)
   obtain ⟨c, C', hC'⟩ := tupleResponse C.iso d f hfinj hfmark
   exact ⟨c, C', fun x hx ↦ by rw [hC']; exact hffloor x hx,
     fun β hβ x ↦ by rw [hC']; exact hfpres β hβ x⟩
 
-/-- The long countdown in the literal height language consumed by the
-successor and limit predecessor packages. -/
+/-- **Answering a tuple, long case, in terms of heights.** If `ω·α + ω ≤ λ_G`, every tuple
+`d̄` in `H` has a response `c̄` in `G` and an isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩` such that each `x`
+either has the same height as its image, below `ω·α`, or both have height at least `ω·α`. This
+is the height condition of the conditions at level `2α`. -/
 theorem exists_finiteTuple_predecessorHeightResponse_of_oddData_of_longTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -495,12 +535,14 @@ theorem exists_finiteTuple_predecessorHeightResponse_of_oddData_of_longTarget
   exact ⟨c, C', heightsMatchBelow_of_heightPresBelowOn p hG hH
     (Ordinal.isSuccPrelimit_mul_left Ordinal.isSuccLimit_omega0) C' hpres⟩
 
-/-- **Bounded Case 1(c) finite-tuple response in ACM's height language.**
+/-- **Answering a tuple, bounded case, in terms of heights.** If `λ_G < ω·α + ω`, every tuple
+`d̄` in `H` has a response `c̄` in `G` and an isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩` that does not lower
+heights and such that each `x` either has the same height as its image, below `ω·α`, or both
+have height at least `ω·α`.
 
-The preceding map-level cutoff theorem implies the literal disjunction used by
-the even/limit predecessor clauses.  The conversion is valid because
-`omega * alpha` is a successor prelimit, so exact heights below the cutoff are
-visible at two filtration levels that are themselves below the cutoff. -/
+Preservation of the subgroups `H_γ` for `γ < ω·α` gives this height condition because `ω·α`
+is not a successor: an element of height `β < ω·α` is detected by the two levels `β` and
+`β + 1`, both below `ω·α`. -/
 theorem exists_finiteTuple_predecessorHeightResponse_of_oddData_of_boundedTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -520,9 +562,10 @@ theorem exists_finiteTuple_predecessorHeightResponse_of_oddData_of_boundedTarget
   exact ⟨c, C', hfloor, heightsMatchBelow_of_heightPresBelowOn p hG hH
     (Ordinal.isSuccPrelimit_mul_left Ordinal.isSuccLimit_omega0) C' hpres⟩
 
-/-! ### Limit predecessors: assemble the reversed limit data -/
+/-! ### Limit parameters: the limit condition at level `2α = α` -/
 
 omit hp in
+/-- The height condition at a cutoff `κ` passes to the inverse isomorphism. -/
 private theorem heightsSymm {k : ℕ} {a : Fin k → G} {b : Fin k → H} (C' : TupleIsoMap a b)
     {κ : Ordinal.{0}}
     (h : ∀ x : tupleSubgroup b,
@@ -536,6 +579,8 @@ private theorem heightsSymm {k : ℕ} {a : Fin k → G} {b : Fin k → H} (C' : 
   · exact .inl ⟨by simp [h.1], by simpa [← h.1] using h.2⟩
   · exact .inr ⟨h.2, by simpa using h.1⟩
 
+/-- The limit condition at `α`, with the groups exchanged, for a response satisfying the height
+condition at `ω·α`. -/
 private theorem limitData_of_heights (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b) {m : ℕ} {c : Fin m → G} {d : Fin m → H}
@@ -550,6 +595,8 @@ private theorem limitData_of_heights (hG : IsReducedPGroup p G) (hH : IsReducedP
   · exact .inl ⟨h.1.symm, h.1 ▸ h.2⟩
   · exact .inr ⟨h.1, (le_min h.1 le_self_add).trans h.2⟩
 
+/-- The strong even condition at `δ`, with the groups exchanged, for a response satisfying the
+height condition at `ω·(δ + 1)`. -/
 private theorem evenStrongData_of_heights [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {δ : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -575,13 +622,12 @@ private theorem evenStrongData_of_heights [Countable G] [Countable H]
   · exact .inl ⟨h.1.symm, h.1 ▸ h.2⟩
   · exact .inr ⟨h.1, (le_min h.1 le_self_add).trans h.2⟩
 
-/-- **Bounded odd response packaged as limit predecessor data.**
-
-The finite response preserves every filtration level below `ω * α`.  Together
-with the odd ambient clauses, this gives the full limit condition in the
-reversed orientation on the enlarged tuples.  This theorem is data-only: the
-fact that a limit parameter satisfies `2 * α = α` is used later, at the
-relation wrapper. -/
+/-- **The response satisfies the limit condition, bounded case.** If `λ_G < ω·α + ω`, every
+tuple `d̄` in `H` has a response `c̄` in `G` such that `(H, b̄d̄)` and `(G, āc̄)` satisfy the limit
+condition at `α`. The length and Ulm-invariant parts come from the odd condition, the height
+part from `exists_finiteTuple_predecessorHeightResponse_of_oddData_of_boundedTarget`. Nothing is
+assumed about `α`; the identity `2α = α` for limit `α` is used only in
+`bf_odd_limit_of_oddData_of_boundedTarget_of_limitSufficiency`. -/
 theorem exists_finiteTuple_limitPredecessorData_of_oddData_of_boundedTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -596,7 +642,9 @@ theorem exists_finiteTuple_limitPredecessorData_of_oddData_of_boundedTarget
     exists_finiteTuple_predecessorHeightResponse_of_oddData_of_boundedTarget p hG hH C hGcap d
   exact ⟨c, limitData_of_heights p hG hH C C' hheight⟩
 
-/-- **Long odd response packaged as limit predecessor data.** -/
+/-- **The response satisfies the limit condition, long case.** If `ω·α + ω ≤ λ_G`, every
+tuple `d̄` in `H` has a response `c̄` in `G` such that `(H, b̄d̄)` and `(G, āc̄)` satisfy the limit
+condition at `α`. -/
 theorem exists_finiteTuple_limitPredecessorData_of_oddData_of_longTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -612,12 +660,9 @@ theorem exists_finiteTuple_limitPredecessorData_of_oddData_of_longTarget
     exists_finiteTuple_predecessorHeightResponse_of_oddData_of_longTarget p hG hH C hlongTarget d
   exact ⟨c, limitData_of_heights p hG hH C C' hheight⟩
 
-/-- **Conditional bounded odd integration at a limit parameter.**
-
-For limit `α`, ordinal arithmetic identifies the odd predecessor
-`2 * α` with `α`.  The theorem above constructs limit algebraic data after
-each challenge, and this wrapper consumes only the limit sufficiency direction
-at `α`. -/
+/-- **The odd case at a limit parameter, bounded case.** Let `α` be a limit and
+`λ_G < ω·α + ω`. If the limit condition at `α` implies `≤_α` (`hLimit`, for the groups
+exchanged), then the odd condition at `α` implies `(G, ā) ≤_{2α+1} (H, b̄)`. Here `2α = α`. -/
 theorem bf_odd_limit_of_oddData_of_boundedTarget_of_limitSufficiency
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -636,7 +681,9 @@ theorem bf_odd_limit_of_oddData_of_boundedTarget_of_limitSufficiency
     exists_finiteTuple_limitPredecessorData_of_oddData_of_boundedTarget p hG hH C hGcap d
   exact ⟨c, (bfRelReverse_iff_bfRel_swap ..).2 (hLimit _ _ hpred)⟩
 
-/-- Conditional long-target odd integration at a limit parameter. -/
+/-- **The odd case at a limit parameter, long case.** Let `α` be a limit and
+`ω·α + ω ≤ λ_G`. If the limit condition at `α` implies `≤_α` (`hLimit`), then the odd
+condition at `α` implies `(G, ā) ≤_{2α+1} (H, b̄)`. -/
 theorem bf_odd_limit_of_oddData_of_longTarget_of_limitSufficiency
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -656,20 +703,18 @@ theorem bf_odd_limit_of_oddData_of_longTarget_of_limitSufficiency
     exists_finiteTuple_limitPredecessorData_of_oddData_of_longTarget p hG hH C hlongTarget d
   exact ⟨c, (bfRelReverse_iff_bfRel_swap ..).2 (hLimit _ _ hpred)⟩
 
-/-! ### Successor predecessors: assemble the corrected even data first -/
+/-! ### Successor parameters: the strong even condition at level `2α = 2δ + 2` -/
 
-/-- **Bounded odd response packaged as corrected even predecessor data.**
+/-- **The response satisfies the strong even condition, bounded case.** Let `α = δ + 1` and
+`λ_G < ω·α + ω`. Every tuple `d̄` in `H` has a response `c̄` in `G` such that `(H, b̄d̄)` and
+`(G, āc̄)` satisfy the strong even condition at `δ`.
 
-When `α = succ δ`, the predecessor of the odd level is even.  This theorem is
-purely algebraic: it constructs the response and the full *crossed* even
-condition with the ambient groups reversed, but makes no appeal to an even
-back-and-forth characterization.
-
-The absolute predecessor window comes from the odd `ulm_below` equality.  The
-oppositely oriented marked-graded comparison comes from the finite-mark
-transfer lemma and the response's exact filtration behavior below
-`ω * succ δ`.  Keeping this theorem free of `BFRel` isolates every semantic
-field before the relation-level induction is attempted. -/
+The Ulm invariants agree below `ω·α = ω·δ + ω` by the odd condition. The comparison of the
+marked graded invariants on the window `[ω·δ, ω·δ + ω)` follows from this agreement and the
+fact that the response preserves heights below `ω·α`
+(`markedGradedInvariant_eq_iff_of_finiteHeightEquiv`). The statement is purely algebraic; the
+back-and-forth relation enters only in
+`bf_odd_succ_of_oddData_of_boundedTarget_of_evenSufficiency`. -/
 theorem exists_finiteTuple_evenPredecessorData_of_oddData_of_boundedTarget
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -685,7 +730,9 @@ theorem exists_finiteTuple_evenPredecessorData_of_oddData_of_boundedTarget
     exists_finiteTuple_predecessorHeightResponse_of_oddData_of_boundedTarget p hG hH C hGcap d
   exact ⟨c, evenStrongData_of_heights p hG hH C C' hheight⟩
 
-/-- **Long odd response packaged as corrected even predecessor data.** -/
+/-- **The response satisfies the strong even condition, long case.** Let `α = δ + 1` and
+`ω·α + ω ≤ λ_G`. Every tuple `d̄` in `H` has a response `c̄` in `G` such that `(H, b̄d̄)` and
+`(G, āc̄)` satisfy the strong even condition at `δ`. -/
 theorem exists_finiteTuple_evenPredecessorData_of_oddData_of_longTarget
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -701,13 +748,9 @@ theorem exists_finiteTuple_evenPredecessorData_of_oddData_of_longTarget
     exists_finiteTuple_predecessorHeightResponse_of_oddData_of_longTarget p hG hH C hlongTarget d
   exact ⟨c, evenStrongData_of_heights p hG hH C C' hheight⟩
 
-/-- **Conditional relation wrapper for the bounded successor branch.**
-
-This is the only relation-level theorem in the successor-predecessor module.
-It takes the even sufficiency direction at `δ` as an explicit induction
-hypothesis, uses the data-only theorem above for the response, and handles only
-the ordinal and orientation bookkeeping.  In particular it does not depend on
-the unfinished global even biconditional. -/
+/-- **The odd case at a successor parameter, bounded case.** Let `α = δ + 1` and
+`λ_G < ω·α + ω`. If the strong even condition at `δ` implies `≤_{2δ+2}` (`hEven`, for the
+groups exchanged), then the odd condition at `α` implies `(G, ā) ≤_{2α+1} (H, b̄)`. -/
 theorem bf_odd_succ_of_oddData_of_boundedTarget_of_evenSufficiency
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -727,7 +770,9 @@ theorem bf_odd_succ_of_oddData_of_boundedTarget_of_evenSufficiency
     exists_finiteTuple_evenPredecessorData_of_oddData_of_boundedTarget p hG hH C hGcap d
   exact ⟨c, (bfRelReverse_iff_bfRel_swap ..).2 (hEven _ _ hpred)⟩
 
-/-- Conditional long-target odd integration at a successor parameter. -/
+/-- **The odd case at a successor parameter, long case.** Let `α = δ + 1` and
+`ω·α + ω ≤ λ_G`. If the strong even condition at `δ` implies `≤_{2δ+2}` (`hEven`), then the odd
+condition at `α` implies `(G, ā) ≤_{2α+1} (H, b̄)`. -/
 theorem bf_odd_succ_of_oddData_of_longTarget_of_evenSufficiency
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -747,13 +792,9 @@ theorem bf_odd_succ_of_oddData_of_longTarget_of_evenSufficiency
     exists_finiteTuple_evenPredecessorData_of_oddData_of_longTarget p hG hH C hlongTarget d
   exact ⟨c, (bfRelReverse_iff_bfRel_swap ..).2 (hEven _ _ hpred)⟩
 
-/-- **Actual relation-level bounded Case 1(c) integration at `alpha = 0`.**
-
-At predecessor level zero, the enlarged tuple isomorphism is the whole
-back-and-forth obligation.  This theorem verifies that the finite response
-construction plugs directly into `bfRel_succ`; higher successor predecessors
-add the corrected crossed even-window package and consume the even sufficiency
-direction explicitly, as in the conditional wrapper immediately above. -/
+/-- **The odd case at `α = 0`, bounded case.** If `λ_G < ω`, the odd condition at `0` implies
+`(G, ā) ≤_1 (H, b̄)`. At level `0` the relation only asks that `b̄d̄ ↦ āc̄` extend to an
+isomorphism of the generated subgroups, so no hypothesis about a lower level is needed. -/
 theorem bf_one_of_oddData_of_boundedTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {a : Fin n → G} {b : Fin n → H}
@@ -766,7 +807,8 @@ theorem bf_one_of_oddData_of_boundedTarget
     p hG hH C (by simpa using hGcap) d
   exact ⟨c, (bfRelReverse_zero ..).2 ⟨C'.equiv, C'.map_gen⟩⟩
 
-/-- Relation-level long-target odd integration at parameter zero. -/
+/-- **The odd case at `α = 0`, long case.** If `ω ≤ λ_G`, the odd condition at `0` implies
+`(G, ā) ≤_1 (H, b̄)`. -/
 theorem bf_one_of_oddData_of_longTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {a : Fin n → G} {b : Fin n → H}
@@ -779,11 +821,10 @@ theorem bf_one_of_oddData_of_longTarget
     p hG hH C (by simpa using hlongTarget) d
   exact ⟨c, (bfRelReverse_zero ..).2 ⟨C'.equiv, C'.map_gen⟩⟩
 
-/-- **Bounded-tail finite-tuple response.**
-
-This combines the bounded-tail band assembly with the finite-tuple wrapper.
-The odd clauses discharge the marked floor, active window, and upper band;
-the only budget still assumed is below `ω·α`. -/
+/-- **Answering a tuple with a height floor, bounded case, with a budget below `ω·α`.** If
+`λ_G < ω·α + ω` and `hbelow` holds, every tuple `d̄` in `H` has a response `c̄` in `G` and an
+isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩` sending `b̄d̄` to `āc̄` that does not lower heights. The odd condition
+gives the height floor and the budget at and above `ω·α`. -/
 theorem exists_finiteTuple_heightFloorResponse_of_oddData_of_boundedTarget
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -797,13 +838,10 @@ theorem exists_finiteTuple_heightFloorResponse_of_oddData_of_boundedTarget
     ∃ (c : Fin m → G)
       (C' : TupleIsoMap (Fin.append a c) (Fin.append b d)),
       IsHeightFloorOn p C'.equiv.toAddMonoidHom := by
-  have htail := AlgBFOddCondData.sourceTail_eq_bot_of_targetLength_lt_cap p hG hH C hGcap
-  have hfloor := AlgBFOddCondData.heightFloorOn_of_sourceTail_eq_bot p hG hH C htail
-  refine exists_finiteTuple_heightFloorResponse_of_oddData p hG hH C d hfloor fun β hout ↦ ?_
+  refine exists_finiteTuple_heightFloorResponse_of_oddData p hG hH C d
+    (AlgBFOddCondData.heightFloorOn_of_targetLength_lt_cap p hG hH C hGcap) fun β _ ↦ ?_
   by_cases hlow : β < ω * α
-  · exact hbelow β hlow (hfloor (Order.succ β)) (hfloor β)
-  · have hcap : ω * α + ω ≤ β := not_lt.1 fun h ↦ hout ⟨not_lt.1 hlow, h⟩
-    exact Survival.KernelRoomBudgetAt.of_ulmSubgroup_le p _ _ _ _
-      ((ulmSubgroup_antitone p hcap).trans (by simp [htail]))
+  · exact hbelow β hlow _ _
+  · exact budget_of_base_le p hG hH C hGcap (not_lt.mp hlow) _ _
 
 end AlgebraicBFConditions
