@@ -1,17 +1,93 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.Algebraic
 import RAPs.BackForth.ExactStageTransfer
 import RAPs.BackForth.FiniteEmbedding
 import RAPs.BackForth.RoomTail
 
 /-!
-# Necessity lemmas for the ACM algebraic characterization
+# Necessity of the algebraic conditions
 
-This module runs the back-and-forth relation in the direction opposite to the
-finite-extension construction.  Its first job is deliberately local: a
-rank-one response to a tuple enumerating an entire finite source group yields
-an injective height-nondecreasing homomorphism of that whole source into the
-target.  This is the bridge from ACM's finite-tuple quantifier to the finite
-room--kernel necessity theorem.
+Let `G` and `H` be countable reduced abelian `p`-groups, with tuples `ā` in `G` and `b̄` in `H`,
+and suppose `(G, ā) ≤_γ (H, b̄)` (`BFRel γ n a b`). This file proves the direction "relation
+implies algebra" of the main theorem: the relation forces the odd condition `AlgBFOddCond` when
+`γ = 2α + 1`, the even condition `AlgBFEvenCond` when `γ = 2α + 2`, and the limit condition
+`AlgBFLimitCond` when `γ = α` is a nonzero limit. The converse direction and the assembled
+characterization are in `RAPs.BackForth.Characterization`.
+
+Write `G_β = p^β G`, `P_β = G[p] ∩ G_β`, `E = ⟨ā⟩` and `F = ⟨b̄⟩`, and let `g : F → E` be the
+isomorphism sending `b̄` to `ā` (a `TupleIsoMap a b`); `G` and `H` play the roles of the paper's
+`A` and `B`. We say that `g` has a *height floor* at `γ` if `g (F ∩ H_γ) ⊆ G_γ`. The *active block*
+of the parameter `α` is the interval `[ω·α, ω·α + ω)`.
+
+The paper proves this direction through the characterization of `≤_γ` by `Σ_γ` formulas. The
+proofs here play the back-and-forth game directly: a positive rank lets us choose a finite tuple
+in `H` and receive an answer in `G` that generates an isomorphic subgroup (so it satisfies the
+same equations), while the relation that remains between the extended tuples, with the sides
+exchanged, bounds the heights of the answer from below.
+
+* **Heights and lengths.** If `x = p^k y` lies in `F`, challenge with `y`: the answer `c` satisfies
+  `g x = p^k c`. By induction on `α`, the relation at `2α + 1` keeps `c` in `G_{ω·α}`, so `g` has a
+  height floor at every level below `ω·α + ω`; read backwards, the relation at `2α` gives the
+  reverse floors below `ω·α`. This gives the height clause, and, applied to nonzero elements of
+  Ulm subgroups of `H`, the length clause.
+* **Ulm invariants.** Representatives of an independent family in `P_β(H)/P_{β+1}(H)` are
+  challenged together with roots of them in `H_{ω·δ}`, where `β = ω·δ + k`. The answers lie in
+  `P_β(G)`, and a height floor at `β + 1` keeps them independent modulo `P_{β+1}(G)`. For countable
+  groups this gives `f_H(β) ≤ f_G(β)`; below the base both orientations are available.
+* **Room and kernel.** Let `β` lie in the active block. If `P_β(G)` is infinite, the room
+  `R_β(G, E) = P_β(G)/(E ∩ P_β(G))` has dimension `ℵ₀` and the room–kernel inequality
+  `dim R_β(H, F) + dim ker ḡ_β ≤ dim R_β(G, E)` holds by counting. If `P_β(G)` is finite, the
+  left side is the dimension of the kernel of the selector residue map `ḡ_β ∘ π_β` on the
+  reachable space of `(H, F)`; an independent family in that kernel is challenged together with
+  roots, and the answers give an independent family of the same size in `R_β(G, E)`.
+* **Even and limit cases.** The relation at `2α + 2` gives the odd condition in both orientations.
+  Together these give the length and height clauses and reverse room domination (drop the kernel
+  term); forward Hill domination follows from the Ulm comparison in the active block by the
+  Ulm–Hill transfer of `RAPs.BackForth.ExactStageTransfer`. At a limit, lower even relations give
+  lengths and Ulm invariants, and the relation at `2α = α` read in both orientations gives height
+  preservation below `ω·α`.
+
+For finite groups there is a separate proof of the odd condition at `α = 0`: challenging with an
+enumeration of all of `H` gives a height-nondecreasing embedding `H → G` extending `g`, to which
+`FiniteEmbedding.kernelRoomBudget_of_finite_embedding` applies.
+
+## Main definitions
+
+* `AlgBFNecessity.pSocleZeroMap`: the `ℤ/p`-linear map `K[p] → L[p]` induced by a homomorphism.
+
+## Main statements
+
+* `AlgBFNecessity.odd_necessity_of_bfRel`: **necessity, odd case**: `(G, ā) ≤_{2α+1} (H, b̄)`
+  implies `AlgBFOddCond`.
+* `AlgBFNecessity.even_necessity_of_bfRel`: **necessity, even case**: `(G, ā) ≤_{2α+2} (H, b̄)`
+  implies `AlgBFEvenCond`.
+* `AlgBFNecessity.limit_necessity_of_bfRel`: **necessity, limit case**: for a nonzero limit `α`,
+  `(G, ā) ≤_α (H, b̄)` implies `AlgBFLimitCond`.
+* `AlgBFNecessity.odd_zero_necessity_of_bfRel_one`, `AlgBFNecessity.even_zero_of_bfRel_two`: the
+  cases `γ = 1` and `γ = 2`.
+* `AlgBFNecessity.odd_zero_necessity_of_finite_bfRel_one`: the case `γ = 1` for finite groups.
+* `AlgBFNecessity.exists_tupleIsoMap_oddFloorBelowCap_of_bfRel`: the height floors below
+  `ω·α + ω` forced by the relation at `2α + 1`.
+* `AlgBFNecessity.kernelRoomBudgetAt_of_bfRel_odd`: the room–kernel inequality in the active
+  block.
+* `AlgBFNecessity.ulmInvariant_block_le_of_bfRel`: `f_H(β) ≤ f_G(β)` in the block of `ω·δ` from
+  the relation at `2δ + 2`.
+
+## Implementation notes
+
+The crossed window of `AlgBFEvenStrongCond` is not necessary for the even relation (see the
+example before `swapped_bfRel_one_of_bfRel_two`); `evenStrong_zero_of_bfRel_two_of_markedWindow`
+takes its marked half as a hypothesis.
+
+## References
+
+* [R. Alvir, B. Csima, L. MacLean, *Scott complexity of countable reduced abelian p-groups*]
+* [C. J. Ash, J. F. Knight, *Computable Structures and the Hyperarithmetical Hierarchy*,
+  Section 15.1]
 -/
 
 noncomputable section
@@ -26,9 +102,116 @@ namespace AlgBFNecessity
 
 variable {G H : Type u} [AddCommGroup G] [AddCommGroup H]
 
-/-- An additive homomorphism restricts linearly to the height-zero
-`p`-socles.  This small adapter is useful for reading an atomic tuple
-isomorphism as a linear map on a finite family of order-`p` witnesses. -/
+/-! ### Auxiliary lemmas -/
+
+/-- Answering the empty challenge of a successor relation gives the relation one rank lower,
+with the sides exchanged. -/
+private theorem bfRel_swap_of_succ {r : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
+    (h : BFRel (Order.succ r) n a b) : BFRel (G := H) (H := G) r n b a := by
+  obtain ⟨e, he⟩ := (bfRel_succ r n a b).mp h 0 Fin.elim0
+  obtain rfl := Subsingleton.elim e Fin.elim0
+  exact (bfRelReverse_iff_bfRel_swap r n b a).mp (by simpa using he)
+
+private theorem two_mul_add_one_lt {d a : Ordinal.{0}} (h : d < a) : 2 * d + 1 < 2 * a :=
+  calc 2 * d + 1 < 2 * d + 2 := by simp
+    _ = 2 * Order.succ d := by rw [Ordinal.mul_succ]
+    _ ≤ 2 * a := mul_le_mul_right (Order.succ_le_of_lt h) 2
+
+private theorem two_mul_add_two_lt {alpha delta : Ordinal.{0}}
+    (halpha : Order.IsSuccLimit alpha) (h : delta < alpha) : 2 * delta + 2 < alpha := by
+  rw [← Ordinal.two_mul_eq_self_of_isSuccLimit halpha, ← Ordinal.mul_succ]
+  exact mul_lt_mul_of_pos_left (halpha.succ_lt h) two_pos
+
+private theorem exists_lt_add_omega_of_lt_mul {g a : Ordinal.{0}} (h : g < ω * a) :
+    ∃ d < a, g < ω * d + ω := by
+  obtain ⟨d, hd, r, hr, rfl⟩ := lt_mul_iff.mp h
+  exact ⟨d, hd, (add_lt_add_iff_left _).2 hr⟩
+
+private theorem exists_nat_eq_add_of_lt_add_omega {b g : Ordinal.{0}} (hb : b ≤ g)
+    (hg : g < b + ω) : ∃ k : ℕ, g = b + k := by
+  rw [← Ordinal.add_sub_cancel_of_le hb, add_lt_add_iff_left] at hg
+  obtain ⟨k, hk⟩ := lt_omega0.1 hg
+  exact ⟨k, by rw [← hk, Ordinal.add_sub_cancel_of_le hb]⟩
+
+omit [Fact p.Prime] in
+/-- A tuple map is determined by the tuples, so a height floor of one is a floor of every
+other. -/
+private theorem heightFloorAt_of_tupleIsoMap {n : ℕ} {a : Fin n → G} {b : Fin n → H}
+    {D C : TupleIsoMap a b} {gamma : Ordinal.{0}}
+    (hD : IsHeightFloorAt p D.equiv.toAddMonoidHom gamma) :
+    IsHeightFloorAt p C.equiv.toAddMonoidHom gamma :=
+  fun x hx ↦ D.equiv_apply_eq C x ▸ hD x hx
+
+/-- The tuple map of an extended pair of tuples sends each new entry to its partner. -/
+private theorem tupleIsoMap_append_apply {n m : ℕ} {a : Fin n → G} {b : Fin n → H}
+    {c : Fin m → G} {d : Fin m → H} (D : TupleIsoMap (Fin.append a c) (Fin.append b d))
+    (j : Fin m) :
+    (D.equiv ⟨d j, AddSubgroup.subset_closure ⟨Fin.natAdd n j, Fin.append_right b d j⟩⟩ :
+      G) = c j := by
+  simpa using congrArg Subtype.val (D.map_gen (Fin.natAdd n j))
+
+omit [Fact p.Prime] in
+/-- If `x = p^k d₀` and the answer `c₀` to the challenge `d₀` lies in `G_base`, then
+`g x = p^k c₀` lies in `G_{base+k}`. -/
+private theorem mem_ulmSubgroup_add_nat_of_appendRoot {base : Ordinal.{0}} {n k : ℕ}
+    {a : Fin n → G} {b : Fin n → H} {c : Fin 1 → G} {d : Fin 1 → H} (C : TupleIsoMap a b)
+    (D : TupleIsoMap (Fin.append a c) (Fin.append b d)) (hc : c 0 ∈ ulmSubgroup p base)
+    (x : tupleSubgroup b) (hpy : p ^ k • d 0 = x) :
+    (C.equiv x : G) ∈ ulmSubgroup p (base + k) := by
+  refine (mem_ulmSubgroup_add_nat_iff p base k _).2 ⟨c 0, hc, ?_⟩
+  rw [C.append_left_equiv_apply_eq D x, ← tupleIsoMap_append_apply D 0,
+    ← AddSubgroup.coe_nsmul, ← map_nsmul]
+  congr 2
+  exact Subtype.ext hpy
+
+private lemma mem_tupleSubgroup_append {n m : ℕ} (a : Fin n → G) (c : Fin m → G)
+    (j : Fin m) : c j ∈ tupleSubgroup (Fin.append a c) :=
+  AddSubgroup.subset_closure ⟨Fin.natAdd n j, Fin.append_right a c j⟩
+
+/-- If every finite independent family in `N` has an independent counterpart of the same size
+in a finite-dimensional space `M`, then `rank N ≤ rank M`. -/
+private lemma rank_le_of_finite_transfer_of_finite {K : Type*} {M N : Type u} [DivisionRing K]
+    [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N] [Module.Finite K M]
+    (hT : ∀ m (v : Fin m → N), LinearIndependent K v →
+      ∃ w : Fin m → M, LinearIndependent K w) :
+    Module.rank K N ≤ Module.rank K M := by
+  by_contra hle
+  rw [not_le, ← Module.finrank_eq_rank, ← Cardinal.natCast_add_one_le_iff] at hle
+  obtain ⟨v, hv⟩ := exists_linearIndependent_of_le_rank (by exact_mod_cast hle)
+  obtain ⟨w, hw⟩ := hT _ v hv
+  simpa using hw.fintype_card_le_finrank
+
+/-- The same transfer gives `rank N ≤ rank M` when `N` is countable. -/
+private lemma rank_le_of_finite_transfer {K : Type*} {M N : Type u} [DivisionRing K]
+    [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
+    (hN : Cardinal.mk N ≤ Cardinal.aleph0)
+    (hT : ∀ m (v : Fin m → N), LinearIndependent K v →
+      ∃ w : Fin m → M, LinearIndependent K w) :
+    Module.rank K N ≤ Module.rank K M := by
+  rcases le_or_gt Cardinal.aleph0 (Module.rank K M) with hM | hM
+  · exact (rank_le_card K N).trans (hN.trans hM)
+  have := Module.rank_lt_aleph0_iff.mp hM
+  exact rank_le_of_finite_transfer_of_finite hT
+
+/-- A room at a level with finite filtered socle is finite-dimensional. -/
+private lemma room_moduleFinite (E : AddSubgroup G) {β : Ordinal.{0}}
+    (hfinite : Set.Finite (pSocleAt p β (G := G) : Set G)) :
+    Module.Finite (ZMod p) (room p E β) := by
+  have : Finite (pSocleAt p β (G := G)) := hfinite.to_subtype
+  have : Finite (room p E β) := Finite.of_surjective _ (Submodule.mkQ_surjective _)
+  exact .of_finite
+
+/-- Two truncated inequalities `min u c ≤ v` and `min v c ≤ u` give `u = v < c` or
+`u, v ≥ c`. -/
+private theorem eq_and_lt_or_le_and_le_of_min_le {α : Type*} [LinearOrder α] {u v c : α}
+    (hf : min u c ≤ v) (hr : min v c ≤ u) : (u = v ∧ u < c) ∨ (c ≤ u ∧ c ≤ v) := by
+  grind
+
+/-! ### Socle maps and the selector-kernel challenge -/
+
+/-- The `ℤ/p`-linear map `K[p] → L[p]` induced by a homomorphism `f : K → L` on the elements of
+order dividing `p` (the filtered socles at level `0`). It reads a tuple isomorphism as a linear
+map on finitely many elements of order `p`. -/
 noncomputable def pSocleZeroMap
     {K L : Type u} [AddCommGroup K] [AddCommGroup L] (f : K →+ L) :
     pSocleAt p (0 : Ordinal.{0}) (G := K) →ₗ[ZMod p]
@@ -50,15 +233,15 @@ noncomputable def pSocleZeroMap
     (x : pSocleAt p (0 : Ordinal.{0}) (G := K)) :
     (pSocleZeroMap p f x : L) = f x := rfl
 
-/-- Atomicity of an enlarged tuple response preserves linear independence
-modulo the old marked subgroup.
+/-- Answers to elements of order `p` that are independent modulo the old mark are independent
+modulo the old mark.
 
-The source witnesses are selected coordinates of the challenge and are
-assumed independent in the height-zero source room.  The enlarged tuple
-isomorphism sends them to the corresponding response coordinates.  If a
-linear combination of those responses fell back into the old target mark,
-restriction to the old tuple map and injectivity of the enlarged isomorphism
-would put the source combination back into the old source mark. -/
+Let `C` be the tuple map of `(ā, b̄)` and `C'` that of an answer `c̄` to a challenge `d̄`. If
+the entries `x i = d (j i)` have order `p` and their classes are independent in
+`P_0(H)/(⟨b̄⟩ ∩ P_0(H))`, then the answers `y i = c (j i)` have order `p` and their classes are
+independent in `P_0(G)/(⟨ā⟩ ∩ P_0(G))`. Indeed, `C'` sends a combination of the `y i` to the same
+combination of the `x i`; if the former lies in `⟨ā⟩`, then, since `C'` extends `C`, the latter
+lies in `⟨b̄⟩`. -/
 theorem exists_roomZero_linearIndependent_response
     {n r m : ℕ} {a : Fin n → G} {b : Fin n → H}
     (C : TupleIsoMap a b)
@@ -85,11 +268,8 @@ theorem exists_roomZero_linearIndependent_response
   let toG := pSocleZeroMap p ((tupleSubgroup (Fin.append a c)).subtype.comp
     C'.equiv.toAddMonoidHom)
   let y i := toG (src i)
-  refine ⟨y, fun i ↦ ?_, Fintype.linearIndependent_iff.mpr fun g hg ↦
-    Fintype.linearIndependent_iff.mp hlin g ?_⟩
-  · have hm := congrArg Subtype.val (C'.map_gen (Fin.natAdd n (j i)))
-    simp at hm
-    exact hm
+  refine ⟨y, fun i ↦ tupleIsoMap_append_apply C' (j i),
+    Fintype.linearIndependent_iff.mpr fun g hg ↦ Fintype.linearIndependent_iff.mp hlin g ?_⟩
   have hT : ((∑ k, g k • y k : pSocleAt p 0 (G := G)) : G) ∈ tupleSubgroup a := by
     have : (roomSubmodule p (tupleSubgroup a) 0).mkQ (∑ k, g k • y k) = 0 := by
       simpa only [map_sum, map_smul] using hg
@@ -113,10 +293,9 @@ theorem exists_roomZero_linearIndependent_response
     (Submodule.Quotient.mk_eq_zero _).2 ⟨hmem, (∑ k, g k • x k).2⟩
   simpa only [map_sum, map_smul] using this
 
-/-- Shared core of the two selector-kernel transfers: a level `lvl` at which
-every residual decomposes as `p^k z` with `z ∈ S`, and a response principle
-for challenges whose roots lie in `S` keeping `p^k` times the response roots
-at height `lvl`. -/
+/-- The common core of the two selector-kernel transfers. It assumes that every element of
+`H_lvl` is `p^k z` with `z ∈ S`, and that every challenge of length `2m` whose last `m` entries
+lie in `S` has an answer `c` with `p^k c_{m+i} ∈ G_lvl`. -/
 private theorem exists_room_linearIndependent_response_core
     {lvl : Ordinal.{0}} {n m k : ℕ} {a : Fin n → G} {b : Fin n → H} (S : AddSubgroup H)
     (C : TupleIsoMap a b)
@@ -130,12 +309,16 @@ private theorem exists_room_linearIndependent_response_core
       (KernelRoom.selectorResidueMap p C.equiv.toAddMonoidHom hsucc hk))
     (hv : LinearIndependent (ZMod p) v) :
     ∃ w : Fin m → room p (tupleSubgroup a) lvl, LinearIndependent (ZMod p) w := by
+  -- Step 1: lift each `v i` to a reachable socle element `x i = e i + p^k z i`, with
+  -- `e i ∈ ⟨b̄⟩` and `z i ∈ S`.
   choose x hx using fun i ↦
     (reachableDenSubmodule p (tupleSubgroup b) 0 lvl).mkQ_surjective (v i).1
   let e i := reachableAnchor p (tupleSubgroup b) lvl (x i)
   have he i : e i ∈ tupleSubgroup b := reachableAnchor_mem p _ lvl (x i)
   have hres i : (x i : H) - e i ∈ ulmSubgroup p lvl := reachableResidual_mem p _ lvl (x i)
   choose z hzS hz using fun i ↦ hdecomp _ (hres i)
+  -- Step 2: challenge with `(x, z)`. The answers `y i` to the `x i` are independent modulo
+  -- `⟨ā⟩` in `P_0(G)`.
   let d : Fin (m + m) → H := Fin.append (fun i ↦ (x i : H)) z
   obtain ⟨c, C', hroot⟩ := hresp d fun i ↦ by simpa only [d, Fin.append_right] using hzS i
   have hsource : LinearIndependent (ZMod p) fun i ↦ (roomSubmodule p (tupleSubgroup b) 0).mkQ
@@ -146,6 +329,7 @@ private theorem exists_room_linearIndependent_response_core
         (reachableToRoomZeroLinearMap_injective p (tupleSubgroup b) lvl).injOn
   obtain ⟨y, hycoord, hyind⟩ := exists_roomZero_linearIndependent_response p C d c C'
     (Fin.castAdd m) _ (fun i ↦ Fin.append_left _ _ i) hsource
+  -- Step 3: the answers satisfy `y i - g (e i) = p^k c_{m+i}`, an element of `G_lvl`.
   let gen (j : Fin (n + (m + m))) : tupleSubgroup (Fin.append b d) :=
     ⟨_, AddSubgroup.subset_closure (Set.mem_range_self j)⟩
   have hresponseEquation i :
@@ -163,6 +347,8 @@ private theorem exists_room_linearIndependent_response_core
       Fin.append_right] at h
     rw [hycoord i, h]
     abel
+  -- Step 4: as `v i` lies in the kernel of the selector map, `g (p e i) = p t i` for some
+  -- `t i ∈ ⟨ā⟩ ∩ G_lvl`.
   have hcorrection i : ∃ t : G, t ∈ tupleSubgroup a ∧ t ∈ ulmSubgroup p lvl ∧
       p • t = (C.equiv ⟨p • e i, (tupleSubgroup b).nsmul_mem (he i) p⟩ : G) := by
     have hker : jumpMap p C.equiv.toAddMonoidHom hsucc hk
@@ -172,6 +358,8 @@ private theorem exists_room_linearIndependent_response_core
     obtain ⟨t, ht, hpt⟩ := (QuotientAddGroup.eq_zero_iff _).mp hker
     exact ⟨t, ht.1, ht.2, hpt⟩
   choose t htE htk hpt using hcorrection
+  -- Step 5: `s i = y i - g (e i) + t i` lies in `P_lvl(G)` and is congruent to `y i` modulo
+  -- `⟨ā⟩`, so the classes of the `s i` in the room at `lvl` are independent.
   let s i : pSocleAt p lvl (G := G) :=
     ⟨(y i : G) - C.equiv ⟨e i, he i⟩ + t i, by
       rw [mem_pSocleAt]
@@ -192,15 +380,16 @@ private theorem exists_room_linearIndependent_response_core
   change (y i : G) - _ + t i - y i = _
   abel
 
-/-- A finite independent family in the selector kernel at a natural level can
-be realized as an independent family in the target room at that level.
+/-- **Selector-kernel transfer at a finite level.** Suppose `(G, ā) ≤_1 (H, b̄)` and the tuple
+map `g` has height floors at `k` and `k + 1`. Every finite independent family in the kernel of
+the selector residue map `ḡ_k ∘ π_k` (on the reachable space of `(H, ⟨b̄⟩)`) gives an independent
+family of the same size in the room `R_k(G, ⟨ā⟩)`.
 
-Choose reachable socle representatives `xᵢ = eᵢ + p^k zᵢ` and challenge with
-both `xᵢ` and the roots `zᵢ`.  Atomicity preserves the displayed equations and
-independence modulo the old mark.  The selector-kernel equation says that
-`p C(eᵢ)` has a preimage in the marked part of the target `k`-th Ulm subgroup;
-adding that correction to `yᵢ - C(eᵢ)` produces an order-`p` target element at
-height `k` without changing its class modulo the old target mark. -/
+Choose reachable representatives `xᵢ = eᵢ + p^k zᵢ` with `eᵢ ∈ ⟨b̄⟩`, and challenge with both the
+`xᵢ` and the roots `zᵢ`. The answers `yᵢ` to the `xᵢ` are independent modulo `⟨ā⟩`, and
+`yᵢ - g(eᵢ) = p^k cᵢ` lies in `G_k`. Since the class of `xᵢ` is in the kernel, `g(p eᵢ) = p tᵢ`
+for some `tᵢ ∈ ⟨ā⟩ ∩ G_k`; then `yᵢ - g(eᵢ) + tᵢ` has order `p`, lies in `G_k`, and is congruent
+to `yᵢ` modulo `⟨ā⟩`. -/
 theorem exists_room_linearIndependent_response_of_selectorKernel_nat
     {n m k : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel 1 n a b)
@@ -220,10 +409,12 @@ theorem exists_room_linearIndependent_response_of_selectorKernel_nat
   · obtain ⟨c, ⟨C'⟩⟩ := exists_finiteTuple_baseResponse_of_bfRel one_ne_zero h d
     exact ⟨c, C', fun i ↦ (mem_ulmSubgroup_nat_iff p k _).2 ⟨_, rfl⟩⟩
 
-/-- The selector-kernel finite-family transfer at an arbitrary level of the
-active block.  The challenge includes roots in `H_(omega·alpha)`; the even
-boundary relation left after the challenge keeps the response roots in
-`G_(omega·alpha)`, after which the rank-one room argument is unchanged. -/
+/-- **Selector-kernel transfer in the active block.** The statement of
+`exists_room_linearIndependent_response_of_selectorKernel_nat` at a level `ω·α + k`, for the
+relation `(G, ā) ≤_{2α+1} (H, b̄)`. The roots `zᵢ` are taken in `H_{ω·α}`. The hypothesis
+`boundary` says that the relation at rank `2α` left after a challenge, read backwards, gives a
+tuple map with height floors below `ω·α`; it keeps the answers to the roots in `G_{ω·α}`, after
+which the argument is unchanged. -/
 theorem exists_room_linearIndependent_response_of_selectorKernel_block
     {alpha : Ordinal.{0}} {n m k : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel (2 * alpha + 1) n a b)
@@ -253,18 +444,16 @@ theorem exists_room_linearIndependent_response_of_selectorKernel_block
   rw [mem_ulmSubgroup_limit_iff p (Ordinal.isSuccLimit_iff.2
     ⟨mul_ne_zero omega0_ne_zero halpha, Ordinal.isSuccPrelimit_iff_omega0_dvd.2 ⟨alpha, rfl⟩⟩)]
   intro gamma hgamma
-  have hm := congrArg Subtype.val (C'.map_gen (Fin.natAdd n (Fin.natAdd m i)))
-  simp only [Fin.append_right] at hm
-  rw [← hm]
+  rw [← tupleIsoMap_append_apply C' (Fin.natAdd m i)]
   exact hbaseFloor gamma hgamma _ (ulmSubgroup_antitone p hgamma.le (hd i))
 
-/-- At a natural level with finite target filtered socle, rank-one
-back-and-forth forces the complete selector-kernel budget.
+/-- **Room–kernel inequality at a finite level with finite socle.** If `(G, ā) ≤_1 (H, b̄)`, the
+tuple map `g` has height floors at `k` and `k + 1`, and `P_k(G)` is finite, then
+`dim R_k(H, ⟨b̄⟩) + dim ker ḡ_k ≤ dim R_k(G, ⟨ā⟩)`.
 
-If the selector kernel had larger rank than the target room, it would contain
-an independent family of size `finrank(target room) + 1`.  The preceding
-finite challenge transfers that family to the target room, contradicting its
-finite dimension. -/
+The left side is the dimension of the selector kernel. If it were larger than the finite
+dimension of the room `R_k(G, ⟨ā⟩)`, an independent family in the kernel of one more element than
+that dimension would transfer to the room. -/
 theorem kernelRoomBudgetAt_of_finite_targetSocle_nat
     {n k : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel 1 n a b)
@@ -277,28 +466,18 @@ theorem kernelRoomBudgetAt_of_finite_targetSocle_nat
     Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom
       (k : Ordinal.{0}) hsucc hk := by
   rw [Survival.KernelRoomBudgetAt.iff_selectorKernelRank_le]
-  have : Finite (pSocleAt p (k : Ordinal.{0}) (G := G)) := hfinite.to_subtype
-  have : Finite (room p (tupleSubgroup a) (k : Ordinal.{0})) :=
-    Finite.of_surjective _ (Submodule.mkQ_surjective _)
-  have : Module.Finite (ZMod p) (room p (tupleSubgroup a) (k : Ordinal.{0})) := .of_finite
-  by_contra hle
-  obtain ⟨v, hv⟩ := exists_linearIndependent_of_le_rank (R := ZMod p)
-    (n := Module.finrank (ZMod p) (room p (tupleSubgroup a) (k : Ordinal.{0})) + 1) <| by
-      rw [Nat.cast_succ, Cardinal.natCast_add_one_le_iff, Module.finrank_eq_rank]
-      exact not_le.1 hle
-  obtain ⟨w, hw⟩ :=
+  have := room_moduleFinite p (tupleSubgroup a) hfinite
+  exact rank_le_of_finite_transfer_of_finite fun _ v hv ↦
     exists_room_linearIndependent_response_of_selectorKernel_nat p h C hsucc hk v hv
-  simpa using hw.fintype_card_le_finrank
+
+/-! ### Height floors -/
 
 omit [Fact p.Prime] in
-/-- Rank-one back-and-forth forces the marked tuple map to preserve every
-finite level of the ambient Ulm filtration.
+/-- If `(G, ā) ≤_1 (H, b̄)`, some tuple map `g` has a height floor at every finite level:
+`g (⟨b̄⟩ ∩ H_k) ⊆ G_k` for `k < ω`.
 
-For `x = p^k y` in the source marked subgroup, challenge with the one-element
-tuple `(y)`.  The atomic response preserves the equation
-`p^k y = x`; uniqueness of tuple-induced maps identifies the restriction of
-that enlarged response with the original marked map.
--/
+For `x = p^k y` in `⟨b̄⟩`, challenge with `y`. The answer `c` satisfies `p^k c = g x`, since the
+tuple map of the extended tuples is an isomorphism and restricts to `g`. -/
 theorem exists_tupleIsoMap_natFloor_of_bfRel_one
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel 1 n a b) :
@@ -312,20 +491,16 @@ theorem exists_tupleIsoMap_natFloor_of_bfRel_one
   obtain ⟨c, ⟨C'⟩⟩ := exists_finiteTuple_baseResponse_of_bfRel one_ne_zero h d
   let y' : tupleSubgroup (Fin.append b d) :=
     ⟨y, AddSubgroup.subset_closure ⟨Fin.natAdd n 0, by simp [d]⟩⟩
-  have hC'y : (C'.equiv y' : G) = c 0 := by
-    simpa [y', d] using congrArg Subtype.val (C'.map_gen (Fin.natAdd n 0))
+  have hC'y : (C'.equiv y' : G) = c 0 := tupleIsoMap_append_apply C' 0
   refine ⟨c 0, ?_⟩
   change _ = (C.equiv x : G)
   rw [C.append_left_equiv_apply_eq C', show AddSubgroup.inclusion _ x = p ^ k • y' from
     Subtype.ext hy.symm, map_nsmul, AddSubgroup.coe_nsmul, hC'y]
 
-/-- The finite-level floor forced by rank one is exactly the directional
-height clause at odd parameter `0`, whose cap is `ω`.
-
-If the source height is below `ω`, it is a natural level and the preceding
-root-chain argument applies there.  If it reaches `ω`, applying that argument
-at every natural level puts the image in the limit subgroup `G_ω`.
--/
+/-- **The height clause of the odd case at `α = 0`.** If `(G, ā) ≤_1 (H, b̄)`, then
+`h(g x) ≥ min(h(x), ω)` for every `x ∈ ⟨b̄⟩`: below `ω` this is the floor of
+`exists_tupleIsoMap_natFloor_of_bfRel_one`, and an element of height at least `ω` is sent into
+every `G_k`, hence into `G_ω`. -/
 theorem generatedHeightsDirectional_zero_of_bfRel_one
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel 1 n a b) :
@@ -347,63 +522,15 @@ theorem generatedHeightsDirectional_zero_of_bfRel_one
   exact hnat k x (mem_ulmSubgroup_of_le_ulmHeight p _ _
     ((WithTop.coe_le_coe.mpr (natCast_lt_omega0 k).le).trans hlarge))
 
-private theorem bfRel_swap_of_succ {r : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
-    (h : BFRel (Order.succ r) n a b) : BFRel (G := H) (H := G) r n b a := by
-  obtain ⟨e, he⟩ := (bfRel_succ r n a b).mp h 0 Fin.elim0
-  obtain rfl := Subsingleton.elim e Fin.elim0
-  exact (bfRelReverse_iff_bfRel_swap r n b a).mp (by simpa using he)
-
-private theorem two_mul_add_one_lt {d a : Ordinal.{0}} (h : d < a) : 2 * d + 1 < 2 * a :=
-  calc 2 * d + 1 < 2 * d + 2 := by simp
-    _ = 2 * Order.succ d := by rw [Ordinal.mul_succ]
-    _ ≤ 2 * a := mul_le_mul_right (Order.succ_le_of_lt h) 2
-
-private theorem exists_lt_add_omega_of_lt_mul {g a : Ordinal.{0}} (h : g < ω * a) :
-    ∃ d < a, g < ω * d + ω := by
-  obtain ⟨d, hd, r, hr, rfl⟩ := lt_mul_iff.mp h
-  exact ⟨d, hd, (add_lt_add_iff_left _).2 hr⟩
-
-private theorem exists_nat_eq_add_of_lt_add_omega {b g : Ordinal.{0}} (hb : b ≤ g)
-    (hg : g < b + ω) : ∃ k : ℕ, g = b + k := by
-  rw [← Ordinal.add_sub_cancel_of_le hb, add_lt_add_iff_left] at hg
-  obtain ⟨k, hk⟩ := lt_omega0.1 hg
-  exact ⟨k, by rw [← hk, Ordinal.add_sub_cancel_of_le hb]⟩
-
 omit [Fact p.Prime] in
-private theorem heightFloorAt_of_tupleIsoMap {n : ℕ} {a : Fin n → G} {b : Fin n → H}
-    {D C : TupleIsoMap a b} {gamma : Ordinal.{0}}
-    (hD : IsHeightFloorAt p D.equiv.toAddMonoidHom gamma) :
-    IsHeightFloorAt p C.equiv.toAddMonoidHom gamma :=
-  fun x hx ↦ D.equiv_apply_eq C x ▸ hD x hx
+/-- **Height floors, odd case.** If `(G, ā) ≤_{2α+1} (H, b̄)`, some tuple map `g` has a height
+floor at every level `γ < ω·α + ω`.
 
-private theorem tupleIsoMap_append_apply {n m : ℕ} {a : Fin n → G} {b : Fin n → H}
-    {c : Fin m → G} {d : Fin m → H} (D : TupleIsoMap (Fin.append a c) (Fin.append b d))
-    (j : Fin m) :
-    (D.equiv ⟨d j, AddSubgroup.subset_closure ⟨Fin.natAdd n j, Fin.append_right b d j⟩⟩ :
-      G) = c j := by
-  simpa using congrArg Subtype.val (D.map_gen (Fin.natAdd n j))
-
-omit [Fact p.Prime] in
-private theorem mem_ulmSubgroup_add_nat_of_appendRoot {base : Ordinal.{0}} {n k : ℕ}
-    {a : Fin n → G} {b : Fin n → H} {c : Fin 1 → G} {d : Fin 1 → H} (C : TupleIsoMap a b)
-    (D : TupleIsoMap (Fin.append a c) (Fin.append b d)) (hc : c 0 ∈ ulmSubgroup p base)
-    (x : tupleSubgroup b) (hpy : p ^ k • d 0 = x) :
-    (C.equiv x : G) ∈ ulmSubgroup p (base + k) := by
-  refine (mem_ulmSubgroup_add_nat_iff p base k _).2 ⟨c 0, hc, ?_⟩
-  rw [C.append_left_equiv_apply_eq D x, ← tupleIsoMap_append_apply D 0,
-    ← AddSubgroup.coe_nsmul, ← map_nsmul]
-  congr 2
-  exact Subtype.ext hpy
-
-omit [Fact p.Prime] in
-/-- An odd-rank relation carries one tuple map which preserves every source
-filtration level below the end of its active omega window.
-
-The proof follows the rank recursion.  At a successor parameter, one outer
-challenge chooses a finite root and an empty second challenge restores the
-original orientation at the preceding odd rank.  At a limit parameter, the
-limit relation is symmetric, so the same argument is available at every
-smaller odd rank. -/
+The proof is by induction on `α`. A level below the active block is handled by a lower odd rank.
+At `γ = ω·α + k`, write `x = p^k y` with `y ∈ H_{ω·α}` and challenge with `y`: the answer `c`
+satisfies `g x = p^k c`. The relation left between the extended tuples gives, after an empty
+challenge at a successor `α` or by symmetry of limit relations at a limit `α`, the relation at a
+lower odd rank in the original orientation, whose floors put `c` in `G_{ω·α}`. -/
 theorem exists_tupleIsoMap_oddFloorBelowCap_of_bfRel
     {alpha : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel (2 * alpha + 1) n a b) :
@@ -421,9 +548,12 @@ theorem exists_tupleIsoMap_oddFloorBelowCap_of_bfRel
       obtain ⟨C⟩ := tupleIsoMap_of_bfRel (2 * (Order.succ alpha) + 1) h
       refine ⟨C, fun gamma hgamma ↦ ?_⟩
       rw [Ordinal.mul_succ] at hgamma h
+      -- Below `ω * alpha + ω`, use the induction hypothesis at `alpha`.
       by_cases hlow : gamma < ω * alpha + ω
       · obtain ⟨D, hD⟩ := ih (bfRel_antitone (Order.succ_le_succ le_self_add) a b h)
         exact heightFloorAt_of_tupleIsoMap p (hD gamma hlow)
+      -- At `ω * alpha + ω + k`, challenge with a root, then return to rank `2 * alpha + 1`
+      -- in the original orientation by an empty challenge.
       obtain ⟨k, rfl⟩ := exists_nat_eq_add_of_lt_add_omega (not_lt.1 hlow) hgamma
       intro x hx
       obtain ⟨y, hybase, hpy⟩ := (mem_ulmSubgroup_add_nat_iff p _ k (x : H)).1 hx
@@ -441,11 +571,13 @@ theorem exists_tupleIsoMap_oddFloorBelowCap_of_bfRel
       obtain ⟨C⟩ := tupleIsoMap_of_bfRel (2 * alpha + 1) h
       have h2 := Ordinal.two_mul_eq_self_of_isSuccLimit halpha
       refine ⟨C, fun gamma hgamma ↦ ?_⟩
+      -- Below `ω * alpha`, use the induction hypothesis at some `delta < alpha`.
       by_cases hlow : gamma < ω * alpha
       · obtain ⟨delta, hdelta, hgamma'⟩ := exists_lt_add_omega_of_lt_mul hlow
         obtain ⟨D, hD⟩ := ih delta hdelta
           (bfRel_antitone ((two_mul_add_one_lt hdelta).trans_le le_self_add).le a b h)
         exact heightFloorAt_of_tupleIsoMap p (hD gamma hgamma')
+      -- At `ω * alpha + k`, challenge with a root; the limit relation left is symmetric.
       obtain ⟨k, rfl⟩ := exists_nat_eq_add_of_lt_add_omega (not_lt.1 hlow) hgamma
       intro x hx
       obtain ⟨y, hybase, hpy⟩ := (mem_ulmSubgroup_add_nat_iff p _ k (x : H)).1 hx
@@ -465,12 +597,12 @@ theorem exists_tupleIsoMap_oddFloorBelowCap_of_bfRel
         (ulmSubgroup_antitone p heta.le hybase)
 
 omit [Fact p.Prime] in
-/-- An even boundary relation, read in the opposite orientation, carries a
-tuple map preserving every filtration level strictly below its omega base.
+/-- **Height floors, read backwards.** If `(G, ā) ≤_{2α} (H, b̄)`, the tuple map
+`⟨ā⟩ → ⟨b̄⟩` in the opposite direction has a height floor at every level `γ < ω·α`.
 
-At a successor boundary, the empty challenge exposes the preceding odd
-relation.  At a limit boundary, symmetry of the limit relation and cofinal
-lower odd ranks provide the same floors. -/
+At `α = δ + 1`, an empty challenge gives `(H, b̄) ≤_{2δ+1} (G, ā)`, and
+`exists_tupleIsoMap_oddFloorBelowCap_of_bfRel` applies. At a limit, the relation at `2α = α` is
+symmetric and every level below `ω·α` is below the cap of a lower odd rank. -/
 theorem exists_swappedTupleIsoMap_floorBelowBase_of_bfRel_evenBoundary
     {alpha : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel (2 * alpha) n a b) :
@@ -497,8 +629,7 @@ theorem exists_swappedTupleIsoMap_floorBelowBase_of_bfRel_evenBoundary
         (bfRel_antitone ((two_mul_add_one_lt hdelta).trans_eq h2).le b a hswap)
       exact heightFloorAt_of_tupleIsoMap p (hD gamma hgamma')
 
-/-- Filtration floors strictly below a successor-limit cap give the truncated
-height inequality at that cap. -/
+/-- Height floors at every level below a limit ordinal `θ` give `h(f x) ≥ min(h(x), θ)`. -/
 theorem min_ulmHeight_le_of_floorBelow
     {F : AddSubgroup H} {E : AddSubgroup G} (f : F →+ E)
     {theta : Ordinal.{0}} (htheta : Order.IsSuccLimit theta)
@@ -518,8 +649,13 @@ theorem min_ulmHeight_le_of_floorBelow
     exact hfloor gamma hgamma x (mem_ulmSubgroup_of_le_ulmHeight p _ gamma
       ((WithTop.coe_le_coe.mpr hgamma.le).trans (not_lt.1 hsmall)))
 
-/-- General odd rank forces the directional marked-height clause, with one
-chosen tuple map shared by all later odd fields. -/
+/-- **The height clause, odd case.** If `(G, ā) ≤_{2α+1} (H, b̄)`, some tuple map `g` satisfies,
+for every `x ∈ ⟨b̄⟩`, either `h(x) = h(g x) < ω·α`, or `h(x) ≥ ω·α` and
+`h(g x) ≥ min(h(x), ω·α + ω)`.
+
+The floors of `exists_tupleIsoMap_oddFloorBelowCap_of_bfRel` give the second inequality. Below
+`ω·α` the relation at `2α`, read backwards, gives the reverse floors, so `g` preserves heights
+there. -/
 theorem generatedHeightsDirectional_of_bfRel_odd
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {alpha : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -539,8 +675,12 @@ theorem generatedHeightsDirectional_of_bfRel_odd
       ⟨hhigh.1, min_ulmHeight_le_of_floorBelow p C.equiv.toAddMonoidHom
         (Ordinal.isSuccLimit_add (ω * alpha) Ordinal.isSuccLimit_omega0) hforward x⟩⟩
 
-/-- At a finite target filtered socle, the relativized selector challenge
-forces the exact room--kernel budget at `omega·alpha+k`. -/
+/-! ### The room–kernel inequality in the active block with finite socle -/
+
+/-- **Room–kernel inequality in the active block with finite socle.** If
+`(G, ā) ≤_{2α+1} (H, b̄)`, the tuple map `g` has height floors at `β` and `β + 1` for
+`β = ω·α + k`, and `P_β(G)` is finite, then `dim R_β(H, ⟨b̄⟩) + dim ker ḡ_β ≤ dim R_β(G, ⟨ā⟩)`,
+by the argument of `kernelRoomBudgetAt_of_finite_targetSocle_nat`. -/
 theorem kernelRoomBudgetAt_of_finite_targetSocle_block
     {alpha : Ordinal.{0}} {n k : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel (2 * alpha + 1) n a b)
@@ -553,40 +693,20 @@ theorem kernelRoomBudgetAt_of_finite_targetSocle_block
     Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom
       (ω * alpha + k) hsucc hk := by
   rw [Survival.KernelRoomBudgetAt.iff_selectorKernelRank_le]
-  let : Finite (pSocleAt p (ω * alpha + k) (G := G)) :=
-    Set.finite_coe_iff.mpr hfinite
-  let : Finite (room p (tupleSubgroup a) (ω * alpha + k)) :=
-    Finite.of_surjective
-      (roomSubmodule p (tupleSubgroup a) (ω * alpha + k)).mkQ
-      (roomSubmodule p (tupleSubgroup a) (ω * alpha + k)).mkQ_surjective
-  let : Module.Finite (ZMod p)
-      (room p (tupleSubgroup a) (ω * alpha + k)) :=
-    Module.Finite.of_finite
-  by_contra hle
-  have hlarge : (Module.finrank (ZMod p)
-          (room p (tupleSubgroup a) (ω * alpha + k)) + 1 : ℕ) ≤
-      Module.rank (ZMod p)
-        (LinearMap.ker
-          (KernelRoom.selectorResidueMap p C.equiv.toAddMonoidHom hsucc hk)) := by
-    rw [Nat.cast_add_one, Cardinal.natCast_add_one_le_iff, Module.finrank_eq_rank]
-    exact lt_of_not_ge hle
-  obtain ⟨v, hv⟩ := exists_linearIndependent_of_le_rank hlarge
-  obtain ⟨w, hw⟩ :=
+  have := room_moduleFinite p (tupleSubgroup a) hfinite
+  exact rank_le_of_finite_transfer_of_finite fun _ v hv ↦
     exists_room_linearIndependent_response_of_selectorKernel_block p h
-      (fun d c hc ↦
-        exists_swappedTupleIsoMap_floorBelowBase_of_bfRel_evenBoundary p
-          ((bfRelReverse_iff_bfRel_swap (2 * alpha) _
-            (Fin.append b d) (Fin.append a c)).mp hc))
+      (fun d c hc ↦ exists_swappedTupleIsoMap_floorBelowBase_of_bfRel_evenBoundary p
+        ((bfRelReverse_iff_bfRel_swap (2 * alpha) _ (Fin.append b d) (Fin.append a c)).mp hc))
       C hsucc hk v hv
-  simpa using hw.fintype_card_le_finrank
+
+/-! ### Lengths -/
 
 omit [Fact p.Prime] in
-/-- At every natural level, rank-one back-and-forth transfers nonvanishing of
-the source Ulm subgroup to nonvanishing of the target Ulm subgroup.
+/-- If `(G, ā) ≤_1 (H, b̄)` and `H_k ≠ 0` for some `k < ω`, then `G_k ≠ 0`.
 
-Choose a nonzero `x = p^k y` at that level and challenge with `y`.  Atomicity
-of the response preserves the nonzero equation `p^k y = x`.
--/
+Choose a nonzero `x = p^k y` in `H_k` and challenge with `y`: the answer `c` satisfies
+`p^k c ≠ 0`, since the tuple map of the extended tuples is an isomorphism. -/
 theorem ulmSubgroup_nat_ne_bot_of_bfRel_one
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel 1 n a b) (k : ℕ)
@@ -604,7 +724,7 @@ theorem ulmSubgroup_nat_ne_bot_of_bfRel_one
   exact hx0 (congrArg Subtype.val hz)
 
 omit [Fact p.Prime] in
-/-- Below the Ulm length the filtration has not yet vanished. -/
+/-- Below the Ulm length the Ulm subgroups are nonzero: `β < λ_H` implies `H_β ≠ 0`. -/
 theorem ulmSubgroup_ne_bot_of_lt_ulmLength
     (hH : IsReducedPGroup p H) {β : Ordinal.{0}}
     (hβ : β < ulmLength p (G := H) hH) :
@@ -612,13 +732,13 @@ theorem ulmSubgroup_ne_bot_of_lt_ulmLength
   fun hbot ↦ hβ.not_ge (csInf_le' hbot)
 
 omit [Fact p.Prime] in
-/-- General odd rank transfers nonvanishing of every source Ulm subgroup
-strictly below the end of its active omega window.
+/-- If `(G, ā) ≤_{2α+1} (H, b̄)` and `γ < ω·α + ω`, then `H_γ ≠ 0` implies `G_γ ≠ 0`.
 
-Below the base, the even-boundary response map directly preserves the
-filtration.  In the active block, challenge a base-tail root as well; the same
-map keeps that root in the target base and atomicity preserves the finite
-power equation. -/
+Challenge with a nonzero `x ∈ H_γ`. If `γ < ω·α`, the relation at `2α` left after the challenge,
+read backwards, gives a floor at `γ` that keeps the answer to `x` in `G_γ`. If `γ = ω·α + k`,
+challenge also with `y ∈ H_{ω·α}` such that `x = p^k y`; the same floors keep the answer to `y`
+in `G_{ω·α}`, so the answer to `x` lies in `G_γ`. The answer to `x` is nonzero because the
+tuple map of the extended tuples is an isomorphism. -/
 theorem ulmSubgroup_ne_bot_of_bfRel_odd
     {alpha gamma : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel (2 * alpha + 1) n a b)
@@ -660,9 +780,12 @@ theorem ulmSubgroup_ne_bot_of_bfRel_odd
   exact hx0 (congrArg Subtype.val hmem)
 
 omit [Fact p.Prime] in
-/-- The odd length alternative at an arbitrary omega block follows from
-nonvanishing transfer through the active cap, together with the reversed
-lower odd relations below the base. -/
+/-- **The length clause, odd case.** If `(G, ā) ≤_{2α+1} (H, b̄)`, then either
+`λ_G = λ_H < ω·α`, or `ω·α ≤ λ_H` and `λ_G ≥ min(λ_H, ω·α + ω)`.
+
+The inequality `λ_G ≥ min(λ_H, ω·α + ω)` is `ulmSubgroup_ne_bot_of_bfRel_odd` at the level
+`λ_G`. If `λ_H < ω·α`, the same lemma for a lower odd rank with the sides exchanged gives
+`λ_H ≥ λ_G`. -/
 theorem odd_lengths_of_bfRel
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {alpha : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -693,8 +816,8 @@ theorem odd_lengths_of_bfRel
   · exact Or.inr ⟨le_of_not_gt hHbase, hcap⟩
 
 omit [Fact p.Prime] in
-/-- Rank-one back-and-forth forces the odd base length inequality in arbitrary
-reduced ambient groups. -/
+/-- **The length clause of the odd case at `α = 0`.** If `(G, ā) ≤_1 (H, b̄)`, then
+`λ_G ≥ min(λ_H, ω)`. -/
 theorem length_min_omega_le_of_bfRel_one
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -708,14 +831,15 @@ theorem length_min_omega_le_of_bfRel_one
     (ulmSubgroup_ne_bot_of_lt_ulmLength p hH (hbad.trans_le (min_le_left _ _)))
     (hk ▸ ulmLength.at_ulmLength (p := p) (hred := hG))
 
-/-- At a level where the target filtered socle is infinite, the room--kernel
-budget is automatic for finite marked subgroups in countable ambient groups.
+/-! ### The room–kernel inequality, and the odd case at rank one -/
 
-Removing a finite mark from an infinite filtered socle leaves countably
-infinite target room.  Source room has dimension at most `ℵ₀`, and the jump
-kernel of a finite marked source is finite-dimensional, so their sum still
-fits into that target room.  Thus the genuine necessity problem is confined
-to levels with finite target filtered socle. -/
+/-- **Room–kernel inequality at an infinite socle.** Let `G` and `H` be countable, and let the
+tuple map `g` have height floors at `β` and `β + 1`. If `P_β(G)` is infinite, then
+`dim R_β(H, ⟨b̄⟩) + dim ker ḡ_β ≤ dim R_β(G, ⟨ā⟩)`.
+
+Since `⟨ā⟩` is finite, the room `R_β(G, ⟨ā⟩)` has dimension `ℵ₀`. The room `R_β(H, ⟨b̄⟩)` has
+dimension at most `ℵ₀` because `H` is countable, and `ker ḡ_β` is finite-dimensional because
+`⟨b̄⟩` is finite. So only levels with finite `P_β(G)` need an argument. -/
 theorem kernelRoomBudgetAt_of_infinite_targetSocle
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -735,9 +859,10 @@ theorem kernelRoomBudgetAt_of_infinite_targetSocle
     (jumpKernelInvariant_lt_aleph0_of_finite_source p (tupleSubgroup_finite p hH.primary b)
       C.equiv.toAddMonoidHom hsucc hβ).le⟩
 
-/-- Every active-window level satisfies the odd room--kernel budget.  Infinite
-target filtered socle is absorbed by countability; finite target filtered
-socle is handled by the relativized selector challenge. -/
+/-- **The room–kernel clause, odd case.** Let `G` and `H` be countable with
+`(G, ā) ≤_{2α+1} (H, b̄)`. For every `β` in the active block `[ω·α, ω·α + ω)` and every tuple map
+`g` with height floors at `β` and `β + 1`,
+`dim R_β(H, ⟨b̄⟩) + dim ker ḡ_β ≤ dim R_β(G, ⟨ā⟩)`. -/
 theorem kernelRoomBudgetAt_of_bfRel_odd
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -753,14 +878,11 @@ theorem kernelRoomBudgetAt_of_bfRel_odd
   · exact kernelRoomBudgetAt_of_finite_targetSocle_block p h C hsucc hbeta htarget
   · exact kernelRoomBudgetAt_of_infinite_targetSocle p hG hH C _ hsucc hbeta htarget
 
-/-- Assemble the complete odd algebraic package at parameter `0` once the
-single remaining global room--kernel obligation is supplied.
-
-Tuple isomorphism, the capped length inequality, and the directional height
-clause are all already forced by rank-one finite challenges.  This theorem
-makes the unresolved general-ambient necessity seam explicit and map-sensitive
-instead of hiding it inside the headline biconditional.
--/
+/-- The odd condition at `α = 0` from its room–kernel clause. Given `(G, ā) ≤_1 (H, b̄)` and a
+tuple map `g` satisfying the height clause, the room–kernel inequality for `g` at every `β < ω`
+gives `AlgBFOddCond` at `0`; the length clause follows from the relation, and the Ulm clause
+(below `ω·0 = 0`) is vacuous. The height floors in the room–kernel inequality are those read off
+from the height clause of `g`. -/
 theorem odd_zero_necessity_of_kernelRoom
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -786,14 +908,11 @@ theorem odd_zero_necessity_of_kernelRoom
      heights := heights
      kernel_room := fun β _ hβω ↦ hkernel β (by simpa using hβω) }⟩
 
-/-- For countable ambient groups, the odd base necessity theorem only needs
-the room--kernel budget to be proved at levels where the target filtered
-socle is finite.  Infinite target-socle levels are discharged by
-`kernelRoomBudgetAt_of_infinite_targetSocle`.
-
-This is the exact remaining interface for the finite-witness argument: it
-retains the same chosen tuple map and the floor proofs derived from its height
-clause, so no map-sensitive information is hidden by existential packaging. -/
+/-- The odd condition at `α = 0` for countable groups from the room–kernel inequality at the
+levels `β < ω` where `P_β(G)` is finite; at the other levels it holds by
+`kernelRoomBudgetAt_of_infinite_targetSocle`. As in `odd_zero_necessity_of_kernelRoom`, the
+inequality is for the given tuple map `g`, with the height floors read off from its height
+clause. -/
 theorem odd_zero_necessity_of_finiteTargetSocleKernelRoom
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -818,15 +937,12 @@ theorem odd_zero_necessity_of_finiteTargetSocleKernelRoom
   odd_zero_necessity_of_kernelRoom p hG hH h C heights fun β hβω ↦
     (em _).elim (hfinite β hβω) (kernelRoomBudgetAt_of_infinite_targetSocle p hG hH C β _ _)
 
-/-- **The odd base case of ACM necessity for arbitrary countable ambient
-groups.**
+/-- **Necessity, odd case at rank one.** For countable reduced `p`-groups,
+`(G, ā) ≤_1 (H, b̄)` implies the odd condition `AlgBFOddCond` at `α = 0`.
 
-Rank-one finite challenges first determine one tuple map with the required
-directional heights.  At each `β < ω`, an infinite target filtered socle makes
-the room budget automatic; a finite target filtered socle is handled by the
-finite selector-kernel challenge above.  Together with the rank-one length
-argument, these are exactly all fields of the odd algebraic package at
-parameter zero. -/
+The relation gives a tuple map `g` with `h(g x) ≥ min(h(x), ω)`. At each `β < ω`, the
+room–kernel inequality holds by counting when `P_β(G)` is infinite, and by the selector-kernel
+challenge when it is finite. -/
 theorem odd_zero_necessity_of_bfRel_one
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -839,22 +955,110 @@ theorem odd_zero_necessity_of_bfRel_one
   obtain ⟨k, rfl⟩ := lt_omega0.1 hβω
   exact kernelRoomBudgetAt_of_finite_targetSocle_nat p h C _ _ hfinite
 
-private lemma mem_tupleSubgroup_append {n m : ℕ} (a : Fin n → G) (c : Fin m → G)
-    (j : Fin m) : c j ∈ tupleSubgroup (Fin.append a c) :=
-  AddSubgroup.subset_closure ⟨Fin.natAdd n j, Fin.append_right a c j⟩
+/-! ### Ulm invariants -/
 
-private lemma mem_tupleSubgroup_append_append_left {n m : ℕ} (a : Fin n → G)
-    (u v : Fin m → G) (j : Fin m) : u j ∈ tupleSubgroup (Fin.append a (Fin.append u v)) := by
-  simpa only [Fin.append_left] using mem_tupleSubgroup_append a (Fin.append u v) (j.castAdd m)
+/-- The answer to a representative-and-root challenge. Let `C` be the tuple map of an answer `c`
+to a challenge `d` of length `2m` whose first half consists of elements `x i ∈ P_lvl(H)` and
+whose second half consists of roots, `d_i = p^k d_{m+i}`. If `p^k c_{m+i} ∈ G_lvl`, then the
+answers `y i = c_i` lie in `P_lvl(G)`, and `C` sends each `ℤ/p`-combination of the `y i` to the
+same combination of the `x i`. -/
+private lemma exists_socle_response {lvl : Ordinal.{0}} {n m k : ℕ}
+    {a : Fin n → G} {b : Fin n → H} {c : Fin (m + m) → G} {d : Fin (m + m) → H}
+    (C : TupleIsoMap (Fin.append b d) (Fin.append a c))
+    (x : Fin m → pSocleAt p lvl (G := H)) (hx : ∀ i, d (i.castAdd m) = x i)
+    (hroot : ∀ i, p ^ k • d (Fin.natAdd m i) = d (i.castAdd m))
+    (hc : ∀ i, p ^ k • c (Fin.natAdd m i) ∈ ulmSubgroup p lvl) :
+    ∃ y : Fin m → pSocleAt p lvl (G := G),
+      ∀ g : Fin m → ZMod p, ∃ s : tupleSubgroup (Fin.append a c),
+        (s : G) = ((∑ j, g j • y j : pSocleAt p lvl) : G) ∧
+        (C.equiv s : H) = ((∑ j, g j • x j : pSocleAt p lvl) : H) := by
+  let responseGen (i : Fin m) : tupleSubgroup (Fin.append a c) :=
+    ⟨c (i.castAdd m), mem_tupleSubgroup_append a c _⟩
+  let responseRootGen (i : Fin m) : tupleSubgroup (Fin.append a c) :=
+    ⟨c (Fin.natAdd m i), mem_tupleSubgroup_append a c _⟩
+  let challengeGen (i : Fin m) : tupleSubgroup (Fin.append b d) :=
+    ⟨d (i.castAdd m), mem_tupleSubgroup_append b d _⟩
+  let challengeRootGen (i : Fin m) : tupleSubgroup (Fin.append b d) :=
+    ⟨d (Fin.natAdd m i), mem_tupleSubgroup_append b d _⟩
+  have hmap i : C.equiv (responseGen i) = challengeGen i :=
+    Subtype.ext (tupleIsoMap_append_apply C (i.castAdd m))
+  have hmapRoot i : C.equiv (responseRootGen i) = challengeRootGen i :=
+    Subtype.ext (tupleIsoMap_append_apply C (Fin.natAdd m i))
+  -- The answers satisfy the equations `c_i = p^k c_{m+i}` and `p c_i = 0` of the challenge.
+  have hresponseEq i : responseGen i = p ^ k • responseRootGen i := by
+    apply C.equiv.injective
+    rw [map_nsmul, hmap i, hmapRoot i]
+    exact Subtype.ext (hroot i).symm
+  have hresponseOrder i : p • responseGen i = 0 := by
+    apply C.equiv.injective
+    rw [map_nsmul, hmap i, map_zero]
+    refine Subtype.ext ?_
+    change p • d (i.castAdd m) = 0
+    rw [hx i]
+    exact (x i).2.1
+  have hresponseMem (i : Fin m) : c (i.castAdd m) ∈ ulmSubgroup p lvl := by
+    rw [show c (i.castAdd m) = p ^ k • c (Fin.natAdd m i) from
+      congrArg Subtype.val (hresponseEq i)]
+    exact hc i
+  let y : Fin m → pSocleAt p lvl (G := G) := fun i ↦
+    ⟨c (i.castAdd m), congrArg Subtype.val (hresponseOrder i), hresponseMem i⟩
+  -- Read `C` as a linear map on elements of order `p` to compare combinations.
+  let responseSocleGen (i : Fin m) :
+      pSocleAt p (0 : Ordinal.{0}) (G := tupleSubgroup (Fin.append a c)) :=
+    ⟨responseGen i, hresponseOrder i, by simp [ulmSubgroup_zero]⟩
+  let challengeSocleGen (i : Fin m) :
+      pSocleAt p (0 : Ordinal.{0}) (G := tupleSubgroup (Fin.append b d)) :=
+    ⟨challengeGen i,
+      (by rw [← hmap i, ← map_nsmul, hresponseOrder i, map_zero] : p • challengeGen i = 0),
+      by simp [ulmSubgroup_zero]⟩
+  let includeResponse := pSocleZeroMap p (tupleSubgroup (Fin.append a c)).subtype
+  let includeChallenge := pSocleZeroMap p (tupleSubgroup (Fin.append b d)).subtype
+  let Φ := pSocleZeroMap p C.equiv.toAddMonoidHom
+  have hΦ i : Φ (responseSocleGen i) = challengeSocleGen i := Subtype.ext (hmap i)
+  have hincludeY i : includeResponse (responseSocleGen i) =
+      pSocleRestriction p zero_le (y i) := rfl
+  have hincludeX i : includeChallenge (challengeSocleGen i) =
+      pSocleRestriction p zero_le (x i) := Subtype.ext (hx i)
+  refine ⟨y, fun g ↦ ⟨(∑ j, g j • responseSocleGen j :), ?_, ?_⟩⟩
+  · have : includeResponse (∑ j, g j • responseSocleGen j) =
+        pSocleRestriction p zero_le (∑ j, g j • y j) := by
+      simp only [map_sum, map_smul, hincludeY]
+    exact congrArg Subtype.val this
+  · have : includeChallenge (Φ (∑ j, g j • responseSocleGen j)) =
+        pSocleRestriction p zero_le (∑ j, g j • x j) := by
+      simp only [map_sum, map_smul, hΦ, hincludeX]
+    exact congrArg Subtype.val this
 
-private lemma mem_tupleSubgroup_append_append_right {n m : ℕ} (a : Fin n → G)
-    (u v : Fin m → G) (j : Fin m) : v j ∈ tupleSubgroup (Fin.append a (Fin.append u v)) := by
-  simpa only [Fin.append_right] using mem_tupleSubgroup_append a (Fin.append u v) (.natAdd m j)
+/-- Independence passes to the answers. In the situation of `exists_socle_response`, if `C` has
+a height floor at `lvl + 1` and the classes of the `x i` are independent in
+`P_lvl(H)/P_{lvl+1}(H)`, then the classes of the `y i` are independent in
+`P_lvl(G)/P_{lvl+1}(G)`: `C` sends a combination of the `y i` in `G_{lvl+1}` to the same
+combination of the `x i`, which the floor keeps in `H_{lvl+1}`. -/
+private lemma linearIndependent_ulmQuotient_of_response {lvl : Ordinal.{0}} {n m r : ℕ}
+    {a : Fin n → G} {b : Fin n → H} {c : Fin r → G} {d : Fin r → H}
+    (C : TupleIsoMap (Fin.append b d) (Fin.append a c))
+    (hfloor : IsHeightFloorAt p C.equiv.toAddMonoidHom (Order.succ lvl))
+    (x : Fin m → pSocleAt p lvl (G := H)) (y : Fin m → pSocleAt p lvl (G := G))
+    (hsum : ∀ g : Fin m → ZMod p, ∃ s : tupleSubgroup (Fin.append a c),
+      (s : G) = ((∑ j, g j • y j : pSocleAt p lvl) : G) ∧
+      (C.equiv s : H) = ((∑ j, g j • x j : pSocleAt p lvl) : H))
+    (hx : LinearIndependent (ZMod p) fun i ↦ (ulmDenSubmodule p lvl).mkQ (x i)) :
+    LinearIndependent (ZMod p) fun i ↦ (ulmDenSubmodule p lvl).mkQ (y i) := by
+  refine Fintype.linearIndependent_iff.mpr fun g hg i ↦
+    Fintype.linearIndependent_iff.mp hx g ?_ i
+  obtain ⟨s, hsy, hsx⟩ := hsum g
+  have hq : (ulmDenSubmodule p lvl).mkQ (∑ j, g j • y j) = 0 := by
+    simpa only [map_sum, map_smul] using hg
+  have hy := (Submodule.Quotient.mk_eq_zero (ulmDenSubmodule p lvl)).1 hq
+  have hxs : ((∑ j, g j • x j : pSocleAt p _) : H) ∈ pSocleAt p (Order.succ lvl) :=
+    ⟨(∑ j, g j • x j).2.1, hsx ▸ hfloor s (hsy ▸ hy.2)⟩
+  have hxq : (ulmDenSubmodule p lvl).mkQ (∑ j, g j • x j) = 0 :=
+    (Submodule.Quotient.mk_eq_zero _).2 hxs
+  simpa only [map_sum, map_smul] using hxq
 
-/-- The representative-and-root challenge at a natural level: a rank-two relation answers
-the representatives `x` by socle elements `y` and an enlarged atomic map with a height floor
-at `k+1`, under which every `ZMod p`-combination of the `y` maps to the same combination of
-the `x`. -/
+/-- The representative-and-root challenge at a finite level `k`: a relation at rank two answers
+elements `x` of `P_k(H)` by elements `y` of `P_k(G)`, through a tuple map with a height floor at
+`k + 1` that sends every `ℤ/p`-combination of the `y` to the same combination of the `x`. -/
 private lemma exists_nat_response {n m k : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel 2 n a b) (x : Fin m → pSocleAt p (k : Ordinal.{0}) (G := H)) :
     ∃ (r : ℕ) (c : Fin r → G) (d : Fin r → H)
@@ -870,67 +1074,20 @@ private lemma exists_nat_response {n m k : ℕ} {a : Fin n → G} {b : Fin n →
     (by rwa [show Order.succ (1 : Ordinal.{0}) = 2 by norm_num]) (m + m) d
   obtain ⟨C, heights⟩ := generatedHeightsDirectional_zero_of_bfRel_one p
     ((bfRelReverse_iff_bfRel_swap 1 _ _ _).mp hc)
-  let first : Fin m → Fin (m + m) := fun i ↦ i.castAdd m
-  let root : Fin m → Fin (m + m) := fun i ↦ Fin.natAdd m i
-  let responseGen (i : Fin m) : tupleSubgroup (Fin.append a c) :=
-    ⟨c (first i), mem_tupleSubgroup_append a c _⟩
-  let responseRootGen (i : Fin m) : tupleSubgroup (Fin.append a c) :=
-    ⟨c (root i), mem_tupleSubgroup_append a c _⟩
-  let challengeGen (i : Fin m) : tupleSubgroup (Fin.append b d) :=
-    ⟨(x i : H), mem_tupleSubgroup_append_append_left b _ z i⟩
-  let challengeRootGen (i : Fin m) : tupleSubgroup (Fin.append b d) :=
-    ⟨z i, mem_tupleSubgroup_append_append_right b _ z i⟩
-  have hmap i : C.equiv (responseGen i) = challengeGen i := Subtype.ext <| by
-    simpa [responseGen, challengeGen, d, first] using
-      congrArg Subtype.val (C.map_gen (Fin.natAdd n (first i)))
-  have hmapRoot i : C.equiv (responseRootGen i) = challengeRootGen i := Subtype.ext <| by
-    simpa only [responseRootGen, challengeRootGen, d, root, Fin.append_right] using
-      congrArg Subtype.val (C.map_gen (Fin.natAdd n (root i)))
-  have hresponseEq i : responseGen i = p ^ k • responseRootGen i := by
-    apply C.equiv.injective
-    rw [map_nsmul, hmap i, hmapRoot i]
-    exact Subtype.ext (hz i).symm
-  have hresponseOrder i : p • responseGen i = 0 := by
-    apply C.equiv.injective
-    rw [map_nsmul, hmap i, map_zero]
-    exact Subtype.ext (x i).2.1
-  let y : Fin m → pSocleAt p (k : Ordinal.{0}) (G := G) := fun i ↦
-    ⟨c (first i), congrArg Subtype.val (hresponseOrder i),
-      (mem_ulmSubgroup_nat_iff p k _).2 ⟨_, (congrArg Subtype.val (hresponseEq i)).symm⟩⟩
-  let responseSocleGen (i : Fin m) :
-      pSocleAt p (0 : Ordinal.{0}) (G := tupleSubgroup (Fin.append a c)) :=
-    ⟨responseGen i, hresponseOrder i, by simp [ulmSubgroup_zero]⟩
-  let challengeSocleGen (i : Fin m) :
-      pSocleAt p (0 : Ordinal.{0}) (G := tupleSubgroup (Fin.append b d)) :=
-    ⟨challengeGen i, Subtype.ext (x i).2.1, by simp [ulmSubgroup_zero]⟩
-  let includeResponse := pSocleZeroMap p (tupleSubgroup (Fin.append a c)).subtype
-  let includeChallenge := pSocleZeroMap p (tupleSubgroup (Fin.append b d)).subtype
-  let Φ := pSocleZeroMap p C.equiv.toAddMonoidHom
-  have hΦ i : Φ (responseSocleGen i) = challengeSocleGen i := Subtype.ext (hmap i)
-  have hincludeY i : includeResponse (responseSocleGen i) =
-      pSocleRestriction p zero_le (y i) := rfl
-  have hincludeX i : includeChallenge (challengeSocleGen i) =
-      pSocleRestriction p zero_le (x i) := rfl
-  refine ⟨m + m, c, d, C, y, heightFloorAt_of_heights (α := 0) p C (by simpa using heights)
-    _ (by simp [Order.succ_eq_add_one]),
-    fun g ↦ ⟨(∑ j, g j • responseSocleGen j :), ?_, ?_⟩⟩
-  · have : includeResponse (∑ j, g j • responseSocleGen j) =
-        pSocleRestriction p zero_le (∑ j, g j • y j) := by
-      simp only [map_sum, map_smul, hincludeY]
-    exact congrArg Subtype.val this
-  · have : includeChallenge (Φ (∑ j, g j • responseSocleGen j)) =
-        pSocleRestriction p zero_le (∑ j, g j • x j) := by
-      simp only [map_sum, map_smul, hΦ, hincludeX]
-    exact congrArg Subtype.val this
+  obtain ⟨y, hy⟩ := exists_socle_response p C x (fun i ↦ Fin.append_left _ _ i)
+    (fun i ↦ by simpa only [d, Fin.append_left, Fin.append_right] using hz i)
+    fun i ↦ (mem_ulmSubgroup_nat_iff p k _).2 ⟨_, rfl⟩
+  exact ⟨m + m, c, d, C, y, heightFloorAt_of_heights (α := 0) p C (by simpa using heights)
+    _ (by simp [Order.succ_eq_add_one]), hy⟩
 
-/-- A rank-two challenge transfers every finite linearly independent family
-in a natural Ulm layer from the right ambient group to the left one.
+/-- **Ulm transfer at a finite level.** If `(G, ā) ≤_2 (H, b̄)` and `k < ω`, every finite
+independent family in `P_k(H)/P_{k+1}(H)` has an independent counterpart of the same size in
+`P_k(G)/P_{k+1}(G)`.
 
-Representatives of the family are challenged together with `p^k`-roots.
-Atomicity puts the responses in the `k`-th filtered socle.  The returned
-rank-one relation supplies a height floor at `k+1`; hence a response
-combination can fall into the next socle layer only if the corresponding
-challenged combination already did. -/
+Representatives of the family are challenged together with `p^k`-th roots of them, so the
+answers lie in `P_k(G)`. The relation at rank one left after the challenge gives a height floor
+at `k + 1`, so a combination of the answers lies in `P_{k+1}(G)` only if the same combination
+of the representatives lies in `P_{k+1}(H)`. -/
 theorem exists_ulmQuotient_linearIndependent_response_nat
     {n m k : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel 2 n a b)
@@ -941,26 +1098,16 @@ theorem exists_ulmQuotient_linearIndependent_response_nat
   choose x hx using fun i ↦
     (ulmDenSubmodule p (k : Ordinal.{0})).mkQ_surjective (v i)
   obtain ⟨_, c, d, C, y, hfloor, hsum⟩ := exists_nat_response p h x
-  refine ⟨fun i ↦ (ulmDenSubmodule p (k : Ordinal.{0})).mkQ (y i),
-    Fintype.linearIndependent_iff.mpr fun g hg i ↦ Fintype.linearIndependent_iff.mp hv g ?_ i⟩
-  obtain ⟨s, hsy, hsx⟩ := hsum g
-  have hq : (ulmDenSubmodule p (k : Ordinal.{0})).mkQ (∑ j, g j • y j) = 0 := by
-    simpa only [map_sum, map_smul] using hg
-  have hy := (Submodule.Quotient.mk_eq_zero (ulmDenSubmodule p (k : Ordinal.{0}))).1 hq
-  have hxs : ((∑ j, g j • x j : pSocleAt p _) : H) ∈
-      pSocleAt p (Order.succ (k : Ordinal.{0})) :=
-    ⟨(∑ j, g j • x j).2.1, hsx ▸ hfloor s (hsy ▸ hy.2)⟩
-  have hxq : (ulmDenSubmodule p (k : Ordinal.{0})).mkQ (∑ j, g j • x j) = 0 :=
-    (Submodule.Quotient.mk_eq_zero _).2 hxs
-  simpa only [map_sum, map_smul, hx] using hxq
+  exact ⟨_, linearIndependent_ulmQuotient_of_response p C hfloor x y hsum
+    (by simpa only [hx] using hv)⟩
 
-/-- A rank `2·δ+2` challenge transfers finite independent families in
-every ordinary Ulm layer of the block beginning at `ω·δ`.
+/-- **Ulm transfer in a block.** If `(G, ā) ≤_{2δ+2} (H, b̄)`, then for `β = ω·δ + k` every
+finite independent family in `P_β(H)/P_{β+1}(H)` has an independent counterpart of the same size
+in `P_β(G)/P_{β+1}(G)`.
 
-The representatives are challenged together with roots in the base tail.
-The returned odd relation supplies the next-level floor, while its even
-boundary supplies the oppositely oriented floors below the base; those floors
-keep the response roots inside the target base tail. -/
+The representatives are challenged together with roots in `H_{ω·δ}`. The relation at rank
+`2δ + 1` left after the challenge gives the height floor at `β + 1`, and, read backwards at rank
+`2δ`, the floors below `ω·δ` that keep the answers to the roots in `G_{ω·δ}`. -/
 theorem exists_ulmQuotient_linearIndependent_response_block
     {delta : Ordinal.{0}} {n m k : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel (2 * delta + 2) n a b)
@@ -984,98 +1131,22 @@ theorem exists_ulmQuotient_linearIndependent_response_block
       (add_lt_add_iff_left (ω * delta)).2 (natCast_lt_omega0 (k + 1))
   obtain ⟨Cbase, hbaseFloor⟩ := exists_swappedTupleIsoMap_floorBelowBase_of_bfRel_evenBoundary
     p (bfRel_antitone le_self_add _ _ hrev)
-  let first : Fin m → Fin (m + m) := fun i ↦ i.castAdd m
-  let root : Fin m → Fin (m + m) := fun i ↦ Fin.natAdd m i
-  let responseGen (i : Fin m) : tupleSubgroup (Fin.append a c) :=
-    ⟨c (first i), mem_tupleSubgroup_append a c _⟩
-  let responseRootGen (i : Fin m) : tupleSubgroup (Fin.append a c) :=
-    ⟨c (root i), mem_tupleSubgroup_append a c _⟩
-  let challengeGen (i : Fin m) : tupleSubgroup (Fin.append b d) :=
-    ⟨(x i : H), mem_tupleSubgroup_append_append_left b _ z i⟩
-  let challengeRootGen (i : Fin m) : tupleSubgroup (Fin.append b d) :=
-    ⟨z i, mem_tupleSubgroup_append_append_right b _ z i⟩
-  have hmap i : C.equiv (responseGen i) = challengeGen i := Subtype.ext <| by
-    simpa [responseGen, challengeGen, d, first] using
-      congrArg Subtype.val (C.map_gen (Fin.natAdd n (first i)))
-  have hmapRoot i : C.equiv (responseRootGen i) = challengeRootGen i := Subtype.ext <| by
-    simpa only [responseRootGen, challengeRootGen, d, root, Fin.append_right] using
-      congrArg Subtype.val (C.map_gen (Fin.natAdd n (root i)))
-  have hmapRootBase i : Cbase.equiv (challengeRootGen i) = responseRootGen i :=
-    Subtype.ext <| by
-      simpa only [Fin.append_right, challengeRootGen, d, root]
-        using congrArg Subtype.val (Cbase.map_gen (Fin.natAdd n (root i)))
-  have hresponseEq i : responseGen i = p ^ k • responseRootGen i := by
-    apply C.equiv.injective
-    rw [map_nsmul, hmap i, hmapRoot i]
-    exact Subtype.ext (hz i).symm
-  have hresponseOrder i : p • responseGen i = 0 := by
-    apply C.equiv.injective
-    rw [map_nsmul, hmap i, map_zero]
-    exact Subtype.ext (x i).2.1
-  have hresponseRootBase i : (responseRootGen i : G) ∈ ulmSubgroup p (ω * delta) := by
+  have hroot i : c (Fin.natAdd m i) ∈ ulmSubgroup p (ω * delta) := by
     rcases eq_or_ne delta 0 with rfl | hdelta
     · simp
     refine (mem_ulmSubgroup_limit_iff p (isSuccLimit_mul_left isSuccLimit_omega0
       (pos_iff_ne_zero.2 hdelta)) _).2 fun gamma hgamma ↦ ?_
-    rw [← hmapRootBase i]
-    exact hbaseFloor gamma hgamma (challengeRootGen i)
-      (ulmSubgroup_antitone p hgamma.le (hzbase i))
-  let y : Fin m → pSocleAt p (ω * delta + k) (G := G) := fun i ↦
-    ⟨c (first i), congrArg Subtype.val (hresponseOrder i),
-      (mem_ulmSubgroup_add_nat_iff p (ω * delta) k _).2
-        ⟨c (root i), hresponseRootBase i, (congrArg Subtype.val (hresponseEq i)).symm⟩⟩
-  let responseSocleGen (i : Fin m) :
-      pSocleAt p (0 : Ordinal.{0}) (G := tupleSubgroup (Fin.append a c)) :=
-    ⟨responseGen i, hresponseOrder i, by simp [ulmSubgroup_zero]⟩
-  let challengeSocleGen (i : Fin m) :
-      pSocleAt p (0 : Ordinal.{0}) (G := tupleSubgroup (Fin.append b d)) :=
-    ⟨challengeGen i, Subtype.ext (x i).2.1, by simp [ulmSubgroup_zero]⟩
-  let includeResponse := pSocleZeroMap p (tupleSubgroup (Fin.append a c)).subtype
-  let includeChallenge := pSocleZeroMap p (tupleSubgroup (Fin.append b d)).subtype
-  let Φ := pSocleZeroMap p C.equiv.toAddMonoidHom
-  have hΦ i : Φ (responseSocleGen i) = challengeSocleGen i := Subtype.ext (hmap i)
-  have hincludeY i : includeResponse (responseSocleGen i) =
-      pSocleRestriction p zero_le (y i) := rfl
-  have hincludeX i : includeChallenge (challengeSocleGen i) =
-      pSocleRestriction p zero_le (x i) := rfl
-  refine ⟨fun i ↦ (ulmDenSubmodule p (ω * delta + k)).mkQ (y i),
-    Fintype.linearIndependent_iff.mpr fun g hg i ↦ Fintype.linearIndependent_iff.mp hv g ?_ i⟩
-  have hq : (ulmDenSubmodule p (ω * delta + k)).mkQ (∑ j, g j • y j) = 0 := by
-    simpa only [map_sum, map_smul] using hg
-  have hy := (Submodule.Quotient.mk_eq_zero (ulmDenSubmodule p (ω * delta + k))).1 hq
-  have hresponseSum : includeResponse (∑ j, g j • responseSocleGen j) =
-      pSocleRestriction p zero_le (∑ j, g j • y j) := by
-    simp only [map_sum, map_smul, hincludeY]
-  have himage : includeChallenge (Φ (∑ j, g j • responseSocleGen j)) =
-      pSocleRestriction p zero_le (∑ j, g j • x j) := by
-    simp only [map_sum, map_smul, hΦ, hincludeX]
-  have hxs : ((∑ j, g j • x j : pSocleAt p _) : H) ∈
-      pSocleAt p (Order.succ (ω * delta + k)) :=
-    ⟨(∑ j, g j • x j).2.1, congrArg Subtype.val himage ▸
-      hfloorSucc _ (congrArg Subtype.val hresponseSum ▸ hy.2)⟩
-  have hxq : (ulmDenSubmodule p (ω * delta + k)).mkQ (∑ j, g j • x j) = 0 :=
-    (Submodule.Quotient.mk_eq_zero _).2 hxs
-  simpa only [map_sum, map_smul, hx] using hxq
+    rw [← tupleIsoMap_append_apply Cbase]
+    exact hbaseFloor gamma hgamma ⟨d (Fin.natAdd m i), mem_tupleSubgroup_append b d _⟩
+      (by simpa only [d, Fin.append_right] using ulmSubgroup_antitone p hgamma.le (hzbase i))
+  obtain ⟨y, hy⟩ := exists_socle_response p C x (fun i ↦ Fin.append_left _ _ i)
+    (fun i ↦ by simpa only [d, Fin.append_left, Fin.append_right] using hz i)
+    fun i ↦ (mem_ulmSubgroup_add_nat_iff p _ k _).2 ⟨_, hroot i, rfl⟩
+  exact ⟨_, linearIndependent_ulmQuotient_of_response p C hfloorSucc x y hy
+    (by simpa only [hx] using hv)⟩
 
-/-- A finite-family transfer between modules gives rank domination when the
-source module is countable. -/
-private lemma rank_le_of_finite_transfer {K : Type*} {M N : Type u} [DivisionRing K]
-    [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
-    (hN : Cardinal.mk N ≤ Cardinal.aleph0)
-    (hT : ∀ m (v : Fin m → N), LinearIndependent K v →
-      ∃ w : Fin m → M, LinearIndependent K w) :
-    Module.rank K N ≤ Module.rank K M := by
-  rcases le_or_gt Cardinal.aleph0 (Module.rank K M) with hM | hM
-  · exact (rank_le_card K N).trans (hN.trans hM)
-  have := Module.rank_lt_aleph0_iff.mp hM
-  by_contra hle
-  rw [not_le, ← Module.finrank_eq_rank, ← Cardinal.natCast_add_one_le_iff] at hle
-  obtain ⟨v, hv⟩ := exists_linearIndependent_of_le_rank (by exact_mod_cast hle)
-  obtain ⟨w, hw⟩ := hT _ v hv
-  simpa using hw.fintype_card_le_finrank
-
-/-- Finite-family block transfer yields cardinal domination in every layer
-`omega·delta+k` for countable ambient groups. -/
+/-- **Ulm comparison in a block.** If `G` and `H` are countable and `(G, ā) ≤_{2δ+2} (H, b̄)`,
+then `f_H(ω·δ + k) ≤ f_G(ω·δ + k)` for every `k < ω`. -/
 theorem ulmInvariant_block_le_of_bfRel
     [Countable G] [Countable H]
     {delta : Ordinal.{0}} {n k : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -1086,19 +1157,10 @@ theorem ulmInvariant_block_le_of_bfRel
     (ulmDenSubmodule p (ω * delta + k)).mkQ_surjective).trans Cardinal.mk_le_aleph0)
     fun _ v hv ↦ exists_ulmQuotient_linearIndependent_response_block p h v hv
 
-/-- Answering the empty challenge of a successor relation gives the reversed relation on
-the unchanged tuples. -/
-private lemma swapped_bfRel_of_bfRel_succ {r : Ordinal.{0}} {n : ℕ} {a : Fin n → G}
-    {b : Fin n → H} (h : BFRel (Order.succ r) n a b) :
-    BFRel (G := H) (H := G) r n b a := by
-  obtain ⟨d, hd⟩ := (bfRel_succ r n a b).mp h 0 Fin.elim0
-  obtain rfl : d = Fin.elim0 := Subsingleton.elim _ _
-  simpa using (bfRelReverse_iff_bfRel_swap r n _ _).mp hd
-
-/-- General odd rank forces equality of the ordinary Ulm invariants strictly
-below its omega base.  Each lower block is visible in both orientations: the
-forward comparison uses rank `2·delta+2`, while one empty challenge at rank
-`2·delta+3` supplies the reverse comparison. -/
+/-- **The Ulm clause, odd case.** If `G` and `H` are countable and `(G, ā) ≤_{2α+1} (H, b̄)`,
+then `f_G(β) = f_H(β)` for every `β < ω·α`. For `β` in the block of `ω·δ` with `δ < α`, the
+relation at `2δ + 2` gives `f_H(β) ≤ f_G(β)`, and the relation at `2δ + 3` with an empty
+challenge gives the reverse inequality. -/
 theorem ulmInvariant_eq_belowBase_of_bfRel_odd
     [Countable G] [Countable H]
     {alpha : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -1114,11 +1176,15 @@ theorem ulmInvariant_eq_belowBase_of_bfRel_odd
   exact le_antisymm
     (ulmInvariant_block_le_of_bfRel p (bfRel_antitone (htwoSucc.trans le_self_add) a b h))
     (ulmInvariant_block_le_of_bfRel p
-      (swapped_bfRel_of_bfRel_succ (bfRel_antitone (Order.succ_le_succ htwoSucc) a b h)))
+      (bfRel_swap_of_succ (bfRel_antitone (Order.succ_le_succ htwoSucc) a b h)))
 
-/-- **General odd necessity.**  A rank `2·alpha+1` relation supplies one
-tuple map shared by the length, low-Ulm, directional-height, and active
-room--kernel fields of the algebraic package. -/
+/-! ### The odd case -/
+
+/-- **Necessity, odd case.** For countable reduced abelian `p`-groups,
+`(G, ā) ≤_{2α+1} (H, b̄)` implies the odd condition `AlgBFOddCond p hG hH α a b`. The tuple map of
+the height clause (`generatedHeightsDirectional_of_bfRel_odd`) is the one in the room–kernel
+clause (`kernelRoomBudgetAt_of_bfRel_odd`); the length and Ulm clauses are
+`odd_lengths_of_bfRel` and `ulmInvariant_eq_belowBase_of_bfRel_odd`. -/
 theorem odd_necessity_of_bfRel
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -1135,17 +1201,16 @@ theorem odd_necessity_of_bfRel
       (heightFloorAt_of_heights p C heights _ (Order.succ_le_of_lt hcap))
       (heightFloorAt_of_heights p C heights _ hcap.le) }⟩
 
-/-- A rank-two challenge transfers every finite linearly independent family
-of standard-Hill classes at a natural level from the right marked pair to the
-left marked pair.
+/-! ### The even case -/
 
-The challenge is the same representative-and-root challenge used for ordinary
-Ulm layers.  If a response combination lies in the left Hill denominator,
-split it into an old-mark element plus a next-level element.  The enlarged
-atomic map agrees with the inverse old tuple map on the mark, while its
-rank-one height floor carries the next-level remainder into the right
-next-level subgroup.  Thus the challenged combination lies in the right Hill
-denominator. -/
+/-- **Hill transfer at a finite level.** If `(G, ā) ≤_2 (H, b̄)` and `k < ω`, every finite
+independent family in the Hill space `P_k(H)/(P_k(H) ∩ (⟨b̄⟩ + H_{k+1}))` has an independent
+counterpart of the same size in `P_k(G)/(P_k(G) ∩ (⟨ā⟩ + G_{k+1}))`.
+
+The challenge is the one of `exists_ulmQuotient_linearIndependent_response_nat`. If a
+combination of the answers is `e + t` with `e ∈ ⟨ā⟩` and `t ∈ G_{k+1}`, the tuple map of the
+extended tuples sends `e` to `g⁻¹ e ∈ ⟨b̄⟩` and, by its height floor at `k + 1`, sends `t` into
+`H_{k+1}`; so the same combination of the representatives lies in `⟨b̄⟩ + H_{k+1}`. -/
 theorem exists_hillQuotient_linearIndependent_response_nat
     {n m k : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel 2 n a b) (C₀ : TupleIsoMap a b)
@@ -1182,8 +1247,8 @@ theorem exists_hillQuotient_linearIndependent_response_nat
       ⟨_, (C₀.symm.equiv oldResponse).2, _, hhighImage, hxsumDecomp.symm⟩⟩
   simpa only [map_sum, map_smul, hx] using hxq
 
-/-- The finite-family transfer yields the absolute Ulm comparison at every
-natural level in countable ambient groups. -/
+/-- If `G` and `H` are countable and `(G, ā) ≤_2 (H, b̄)`, then `f_H(k) ≤ f_G(k)` for every
+`k < ω`. -/
 theorem ulmInvariant_nat_le_of_bfRel_two
     [Countable G] [Countable H]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -1194,8 +1259,9 @@ theorem ulmInvariant_nat_le_of_bfRel_two
     (ulmDenSubmodule p (k : Ordinal.{0})).mkQ_surjective).trans Cardinal.mk_le_aleph0)
     fun _ v hv ↦ exists_ulmQuotient_linearIndependent_response_nat p h v hv
 
-/-- The finite standard-Hill family transfer upgrades to the required
-cardinal comparison at every natural level in countable ambient groups. -/
+/-- **Hill domination at finite levels.** If `G` and `H` are countable and
+`(G, ā) ≤_2 (H, b̄)`, then the Hill invariants satisfy `f_k(H, ⟨b̄⟩) ≤ f_k(G, ⟨ā⟩)` for every
+`k < ω`. -/
 theorem hillInvariant_nat_le_of_bfRel_two
     [Countable G] [Countable H]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -1207,7 +1273,8 @@ theorem hillInvariant_nat_le_of_bfRel_two
     Cardinal.mk_le_aleph0)
     fun _ v hv ↦ exists_hillQuotient_linearIndependent_response_nat p h C v hv
 
-/-- Rank two supplies the absolute half of the even base window. -/
+/-- The ambient half of the crossed window at `α = 0`: if `G` and `H` are countable and
+`(G, ā) ≤_2 (H, b̄)`, then `f_H(β) ≤ f_G(β)` for every `β < ω`. -/
 theorem even_zero_absolute_of_bfRel_two
     [Countable G] [Countable H]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -1219,41 +1286,33 @@ theorem even_zero_absolute_of_bfRel_two
   exact ulmInvariant_nat_le_of_bfRel_two p h k
 
 /-!
-The oppositely oriented marked comparison does **not** follow in arbitrary
-countable ambient groups.  The infinite-reserve example
-
-`B = ⊕_ℕ Z/p²`, `A = B ⊕ Z/p`
-
-with empty tuples satisfies `BFRel 2`: every finite challenge uses only
-finitely many coordinates, and the extra order-`p` direction can be sent to
-`p` times a fresh `Z/p²` coordinate.  Nevertheless the height-zero Ulm (and
-hence empty-mark marked-graded) invariants are `0` for `B` and `1` for `A`.
-Thus the current crossed package is a valid sufficient strengthening, but not
-an exact necessity statement for countable ambient groups.  The finite engine
-cannot expose this obstruction because a finite target has no fresh-coordinate
-reserve.
+The marked half of the crossed window of `AlgBFEvenStrongCond` is not necessary for the even
+relation. Let `B = ⊕_ℕ ℤ/p²` and `A = B ⊕ ℤ/p`, with empty tuples. Then `(A, ∅) ≤_2 (B, ∅)`:
+every finite challenge involves finitely many coordinates, and the extra element of order `p`
+of `A` can be answered by `p` times an unused coordinate of `B`. But the Ulm invariant at `0`,
+which is the marked-graded invariant for the empty mark, is `1` for `A` and `0` for `B`, so the
+marked comparison fails at `0`. This is why the even condition `AlgBFEvenCond` uses Hill and
+room comparisons instead. Over finite groups the example has no analogue, since a finite group
+has no unused coordinates.
 -/
 
-/-- Rank two supplies the reversed rank-one relation on the unchanged marked
-tuple by answering the empty challenge. -/
+/-- If `(G, ā) ≤_2 (H, b̄)`, then `(H, b̄) ≤_1 (G, ā)`: answer the empty challenge. -/
 theorem swapped_bfRel_one_of_bfRel_two
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel 2 n a b) :
     BFRel (G := H) (H := G) 1 n b a :=
-  swapped_bfRel_of_bfRel_succ (by rwa [show Order.succ (1 : Ordinal.{0}) = 2 by norm_num])
+  bfRel_swap_of_succ (by rwa [show Order.succ (1 : Ordinal.{0}) = 2 by norm_num])
 
-/-- An even successor relation supplies the reversed odd predecessor on the
-unchanged marked tuple by answering the empty outer challenge. -/
+/-- If `(G, ā) ≤_{2α+2} (H, b̄)`, then `(H, b̄) ≤_{2α+1} (G, ā)`: answer the empty challenge. -/
 theorem swapped_bfRel_odd_of_bfRel_even
     {alpha : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel (2 * alpha + 2) n a b) :
     BFRel (G := H) (H := G) (2 * alpha + 1) n b a :=
-  swapped_bfRel_of_bfRel_succ
+  bfRel_swap_of_succ
     (by rwa [Order.succ_eq_add_one, add_assoc, one_add_one_eq_two])
 
-/-- The tuple isomorphism returned by reversed rank-one necessity is the
-inverse of the forward tuple isomorphism.  This is forced by the displayed
-generators, independently of how either necessity proof chose its witness. -/
+/-- The tuple maps of the odd conditions in the two orientations are inverse to each other,
+since a tuple map is determined by the tuples. -/
 theorem reverse_odd_iso_comp_forward_eq
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {alpha : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -1264,9 +1323,9 @@ theorem reverse_odd_iso_comp_forward_eq
   (TupleIsoMap.equiv_apply_eq D.iso C.iso.symm _).trans
     (congrArg Subtype.val (C.iso.equiv.symm_apply_apply x))
 
-/-- Reversed odd-zero necessity already contains the exact-even reverse room
-comparison: discard the nonnegative inverse jump-kernel summand from its
-room--kernel budget. -/
+/-- Reverse room domination at finite levels: the odd condition at `α = 0` for `(H, b̄)` and
+`(G, ā)` gives `dim R_k(G, ⟨ā⟩) ≤ dim R_k(H, ⟨b̄⟩)` for `k < ω`, by dropping the kernel term of
+its room–kernel inequality. -/
 theorem roomInvariant_nat_le_of_reverse_odd
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -1275,9 +1334,9 @@ theorem roomInvariant_nat_le_of_reverse_odd
       roomInvariant p (tupleSubgroup b) (k : Ordinal.{0}) :=
   le_self_add.trans (D.kernel_room _ (by simp) (by simp))
 
-/-- Reversed odd necessity contains the exact-even reverse-room inequality at
-every point of the active block: discard the nonnegative jump-kernel summand
-from its room--kernel budget. -/
+/-- Reverse room domination in the active block: the odd condition at `α` for `(H, b̄)` and
+`(G, ā)` gives `dim R_β(G, ⟨ā⟩) ≤ dim R_β(H, ⟨b̄⟩)` for `β ∈ [ω·α, ω·α + ω)`, by dropping the
+kernel term of its room–kernel inequality. -/
 theorem roomInvariant_le_of_reverse_odd
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {alpha beta : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -1287,8 +1346,8 @@ theorem roomInvariant_le_of_reverse_odd
       roomInvariant p (tupleSubgroup b) beta :=
   le_self_add.trans (D.kernel_room beta hbase hcap)
 
-/-- Either branch of odd length necessity implies its directional truncated
-length inequality at the end of the active omega block. -/
+/-- Both cases of the length clause of the odd condition at `α` give
+`λ_G ≥ min(λ_H, ω·α + ω)`. -/
 theorem min_ulmLength_cap_le_of_oddData
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {alpha : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -1297,8 +1356,8 @@ theorem min_ulmLength_cap_le_of_oddData
       (ulmLength p (G := G) hG : Ordinal.{0}) :=
   C.lengths.elim (fun h ↦ (min_le_left _ _).trans_eq h.1.symm) (·.2)
 
-/-- Either branch of odd marked-height necessity implies the directional
-truncated height inequality at the end of the active omega block. -/
+/-- Both cases of the height clause of the odd condition at `α` give
+`h(g x) ≥ min(h(x), ω·α + ω)` for every `x ∈ ⟨b̄⟩`. -/
 theorem min_ulmHeight_cap_le_of_oddData
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {alpha : Ordinal.{0}} {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -1309,20 +1368,15 @@ theorem min_ulmHeight_cap_le_of_oddData
       ulmHeight p (C.iso.equiv x : G) :=
   (C.heights x).elim (fun h ↦ (min_le_left _ _).trans_eq h.1) (·.2)
 
-private theorem eq_and_lt_or_le_and_le_of_min_le {α : Type*} [LinearOrder α] {u v c : α}
-    (hf : min u c ≤ v) (hr : min v c ≤ u) : (u = v ∧ u < c) ∨ (c ≤ u ∧ c ≤ v) := by
-  grind
+/-- The crossed-window even condition `AlgBFEvenStrongCond` at `α = 0`, given its marked half.
+If `G` and `H` are countable, `(G, ā) ≤_2 (H, b̄)`, and the marked-graded invariants of
+`(G, ⟨ā⟩)` are at most those of `(H, ⟨b̄⟩)` at every level below `ω`, then the condition holds.
 
-/-- Assemble even parameter-zero data from rank two once the extra marked
-window comparison is supplied.
-
-Rank two gives rank one in both orientations: directly by monotonicity and in
-the reverse orientation by the empty challenge.  The completed odd base
-necessity theorem therefore supplies the two directional length and height
-inequalities.  Pairing them yields the even length dichotomy and exact height
-matching below `ω`.  Rank two itself supplies the absolute window comparison;
-the marked comparison remains an explicit strengthening and is not necessary
-in arbitrary countable ambient groups (see the infinite-reserve note above). -/
+The relation at rank two gives rank one in both orientations (directly, and by an empty
+challenge), hence the odd condition at `α = 0` in both orientations. Their length and height
+clauses combine into the exact clauses of the even condition, and the ambient half of the window
+is `even_zero_absolute_of_bfRel_two`. The marked half is a genuine hypothesis: it does not follow
+from the relation (see the example above). -/
 theorem evenStrong_zero_of_bfRel_two_of_markedWindow
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -1347,14 +1401,12 @@ theorem evenStrong_zero_of_bfRel_two_of_markedWindow
         simpa only [reverse_odd_iso_comp_forward_eq p hG hH C D x] using
           min_ulmHeight_cap_le_of_oddData p hH hG D (C.iso.equiv x) }⟩
 
-/-- Rank two implies the exact-even algebraic condition at parameter
-zero in arbitrary countable reduced ambient groups.
+/-- **Necessity, even case at rank two.** For countable reduced `p`-groups,
+`(G, ā) ≤_2 (H, b̄)` implies the even condition `AlgBFEvenCond` at `α = 0`.
 
-The forward standard-Hill comparison is the finite-family transfer above.
-The reverse room comparison comes from reversed odd-zero necessity after the
-inverse tuple map has been identified and its nonnegative jump-kernel summand
-discarded.  The two odd directions also supply the common length and marked
-height fields. -/
+Forward Hill domination is `hillInvariant_nat_le_of_bfRel_two`. The odd condition at `α = 0` in
+the reverse orientation gives reverse room domination after its kernel term is dropped, and the
+two odd conditions together give the length and height clauses. -/
 theorem even_zero_of_bfRel_two
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -1382,12 +1434,15 @@ theorem even_zero_of_bfRel_two
     obtain ⟨k, rfl⟩ := lt_omega0.1 (show β < ω by simpa using hβ)
     exact roomInvariant_nat_le_of_reverse_odd p hG hH D k
 
-/-- **General exact-even necessity.**  A rank `2·alpha+2` relation gives odd
-necessity in both orientations.  Pairing those directional packages yields
-the exact length and marked-height fields.  N1 supplies the ordinary Ulm
-comparison in the active block; finite-stage cancellation converts it to the
-standard-Hill comparison.  The reversed odd room--kernel budget supplies
-reverse room after its nonnegative kernel term is discarded. -/
+/-- **Necessity, even case.** For countable reduced abelian `p`-groups,
+`(G, ā) ≤_{2α+2} (H, b̄)` implies the even condition `AlgBFEvenCond p hG hH α a b`.
+
+The relation gives the odd condition at `α` in both orientations, and together these give the
+length and height clauses; in particular `g` preserves heights below `ω·α + ω`. Reverse room
+domination is the reversed room–kernel inequality with its kernel term dropped. Forward Hill
+domination in the active block follows from the Ulm comparison
+`ulmInvariant_block_le_of_bfRel` by the Ulm–Hill transfer
+`ExactStageTransfer.hillInvariant_le_of_ulmInvariant_le`, applied to `g`. -/
 theorem even_necessity_of_bfRel
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -1419,6 +1474,7 @@ theorem even_necessity_of_bfRel
       hill_forward := ?_
       room_reverse := fun _ hbase hcap ↦ roomInvariant_le_of_reverse_odd p hG hH D hbase hcap }
     heights := hheights }⟩
+  -- Hill domination at `β = ω·α + k`: `g` preserves heights up to `β + 2 < ω·α + ω`.
   intro beta hbase hcap
   obtain ⟨d, rfl⟩ := exists_add_of_le hbase
   obtain ⟨k, rfl⟩ := lt_omega0.1 ((add_lt_add_iff_left _).1 hcap)
@@ -1436,14 +1492,10 @@ theorem even_necessity_of_bfRel
       hφ_succSucc := hpres _ (hcapLimit.succ_lt hsuccCap) }
     (ulmInvariant_block_le_of_bfRel p h)
 
-private theorem two_mul_add_two_lt {alpha delta : Ordinal.{0}}
-    (halpha : Order.IsSuccLimit alpha) (h : delta < alpha) : 2 * delta + 2 < alpha := by
-  rw [← Ordinal.two_mul_eq_self_of_isSuccLimit halpha, ← Ordinal.mul_succ]
-  exact mul_lt_mul_of_pos_left (halpha.succ_lt h) two_pos
+/-! ### The limit case -/
 
-/-- If one ambient Ulm length lies below the base of a nonzero limit
-relation, a lower exact-even window already sees that endpoint and forces the
-two lengths to be equal. -/
+/-- If `α` is a nonzero limit, `(G, ā) ≤_α (H, b̄)` and `λ_G < ω·α`, then `λ_G = λ_H`: choose
+`δ < α` with `λ_G < ω·δ + ω` and use the length clause of the even condition at `δ`. -/
 theorem ulmLength_eq_of_lt_limitBase
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -1459,9 +1511,9 @@ theorem ulmLength_eq_of_lt_limitBase
   exact (E.lengths.resolve_right fun hl ↦
     hl.1.not_gt (hlength.trans_lt ((add_lt_add_iff_left _).2 hr))).1
 
-/-- A nonzero limit relation forces the exact Ulm-length dichotomy at its
-limit base.  Symmetry supplies the same short-endpoint argument in the
-opposite orientation. -/
+/-- **The length clause, limit case.** If `α` is a nonzero limit and `(G, ā) ≤_α (H, b̄)`, then
+either `λ_G = λ_H < ω·α` or `λ_G, λ_H ≥ ω·α`; the relation is symmetric, so
+`ulmLength_eq_of_lt_limitBase` applies on both sides. -/
 theorem limit_lengths_of_bfRel
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -1479,8 +1531,9 @@ theorem limit_lengths_of_bfRel
   rwa [← ulmLength_eq_of_lt_limitBase p hH hG halpha
     (bfRel_symm_of_isSuccLimit halpha a b h) hHshort]
 
-/-- Every ordinary Ulm invariant below a nonzero limit base is seen in a
-lower even block.  Limit symmetry gives the reverse comparison. -/
+/-- **The Ulm clause, limit case.** If `G` and `H` are countable, `α` is a nonzero limit and
+`(G, ā) ≤_α (H, b̄)`, then `f_G(β) = f_H(β)` for every `β < ω·α`: each such `β` lies in the block
+of some `ω·δ` with `2δ + 2 < α`, and the relation is symmetric. -/
 theorem ulmInvariant_eq_belowBase_of_bfRel_limit
     [Countable G] [Countable H]
     {alpha : Ordinal.{0}} (halpha : Order.IsSuccLimit alpha)
@@ -1497,10 +1550,10 @@ theorem ulmInvariant_eq_belowBase_of_bfRel_limit
       (bfRel_antitone hrank b a (bfRel_symm_of_isSuccLimit halpha a b h)))
 
 omit [Fact p.Prime] in
-/-- At a nonzero limit rank, one tuple isomorphism preserves the whole
-filtration below `omega·alpha`.  The two directional floors come from the
-same even boundary relation read in both orientations; uniqueness of the
-tuple-induced map identifies them as inverse maps. -/
+/-- If `α` is a nonzero limit and `(G, ā) ≤_α (H, b̄)`, some tuple map `g` preserves heights
+below `ω·α`: for `γ < ω·α`, `x ∈ H_γ` if and only if `g x ∈ G_γ`. The relation at `α = 2α`,
+read backwards in both orientations, gives height floors below `ω·α` for `g` and for a tuple map
+in the opposite direction, which is `g⁻¹`. -/
 theorem exists_tupleIsoMap_heightPresBelow_limit
     {alpha : Ordinal.{0}} (halpha : Order.IsSuccLimit alpha)
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -1516,9 +1569,9 @@ theorem exists_tupleIsoMap_heightPresBelow_limit
   refine ⟨C, fun gamma hgamma x ↦ ⟨hC gamma hgamma x, fun hx ↦ ?_⟩⟩
   simpa [TupleIsoMap.equiv_apply_eq R C.symm] using hR gamma hgamma (C.equiv x) hx
 
-/-- The tuple map forced by a nonzero limit relation has exactly matching
-marked heights below the limit base and sends the remaining elements above
-that base in both directions. -/
+/-- **The height clause, limit case.** If `α` is a nonzero limit and `(G, ā) ≤_α (H, b̄)`, some
+tuple map `g` satisfies, for every `x ∈ ⟨b̄⟩`, either `h(x) = h(g x) < ω·α` or
+`h(x), h(g x) ≥ ω·α`. -/
 theorem limit_heights_of_bfRel
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {alpha : Ordinal.{0}} (halpha : Order.IsSuccLimit alpha)
@@ -1536,9 +1589,8 @@ theorem limit_heights_of_bfRel
   exact ⟨C, heightsMatchBelow_of_heightPresBelowOn p hG hH
     (Ordinal.isSuccPrelimit_iff_omega0_dvd.2 ⟨alpha, rfl⟩) C hpres⟩
 
-/-- **Nonzero-limit necessity.**  The limit relation supplies the four
-fields of the algebraic package through lower exact-even blocks and the
-limit-boundary filtration equivalence. -/
+/-- **Necessity, limit case.** For countable reduced abelian `p`-groups and a nonzero limit `α`,
+`(G, ā) ≤_α (H, b̄)` implies the limit condition `AlgBFLimitCond p hG hH α a b`. -/
 theorem limit_necessity_of_bfRel
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -1553,20 +1605,20 @@ theorem limit_necessity_of_bfRel
     ulm_below := ulmInvariant_eq_belowBase_of_bfRel_limit p halpha h
     heights := heights }⟩
 
+/-! ### Finite groups -/
+
 /-- An enumeration of a finite group generates the whole group. -/
 theorem tupleSubgroup_equivFin_symm_eq_top [Fintype H] :
     tupleSubgroup ((Fintype.equivFin H).symm : Fin (Fintype.card H) → H) = ⊤ :=
   top_unique fun x _ ↦ AddSubgroup.subset_closure ⟨Fintype.equivFin H x, by simp⟩
 
 omit [Fact p.Prime] in
-/-- A rank-one relation into a finite source contains a whole-source
-height-nondecreasing embedding into the target.
+/-- If `H` is finite and `(G, ā) ≤_1 (H, b̄)`, there is an injective, height-nondecreasing
+homomorphism `f : H → G` extending the tuple map `g : ⟨b̄⟩ → ⟨ā⟩`.
 
-The finite challenge is an enumeration of `H`.  Its atomic response is an
-isomorphism from the subgroup generated by that enumeration (hence all of
-`H`) onto a subgroup of `G`.  The returned marked tuple map is the restriction
-of the same embedding, so the extension equation is part of the conclusion.
--/
+Challenge with an enumeration of `H`. The tuple map of the extended tuples is an isomorphism
+from a subgroup containing all of `H` onto a subgroup of `G`, and it extends `g`. A homomorphism
+never lowers heights. -/
 theorem exists_finiteSource_embedding_of_bfRel_one
     [Fintype H]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -1610,8 +1662,8 @@ theorem exists_finiteSource_embedding_of_bfRel_one
     fun x ↦ (TupleIsoMap.ofInjectiveOnGenerators_apply fMarked hfMarked hgen x).symm⟩
 
 omit [Fact p.Prime] in
-/-- The whole-source embedding is available from every positive relation rank,
-by monotonicity down to rank one. -/
+/-- The embedding of `exists_finiteSource_embedding_of_bfRel_one` from a relation at any rank
+`α ≥ 1`. -/
 theorem exists_finiteSource_embedding_of_bfRel
     [Fintype H]
     {α : Ordinal.{0}} (hα : 1 ≤ α)
@@ -1625,8 +1677,7 @@ theorem exists_finiteSource_embedding_of_bfRel
   exists_finiteSource_embedding_of_bfRel_one p (bfRel_antitone hα a b h)
 
 omit [Fact p.Prime] in
-/-- An injective whole-source height floor bounds the source Ulm length by the
-target Ulm length. -/
+/-- An injective, height-nondecreasing homomorphism `f : H → G` gives `λ_H ≤ λ_G`. -/
 theorem ulmLength_le_of_wholeSource_embedding
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (f : (⊤ : AddSubgroup H) →+ (⊤ : AddSubgroup G))
@@ -1640,23 +1691,18 @@ theorem ulmLength_le_of_wholeSource_embedding
     hfloor (ulmLength p (G := G) hG) ⟨x, trivial⟩ hx
 
 omit [Fact p.Prime] in
-/-- A finite reduced primary group has Ulm length below `ω`. -/
+/-- A finite reduced `p`-group has finite Ulm length: `λ_H < ω`. -/
 theorem ulmLength_lt_omega_of_finite
     [Finite H] (hH : IsReducedPGroup p H) :
     (ulmLength p (G := H) hH : Ordinal.{0}) < ω := by
   obtain ⟨N, hN⟩ := FiniteEmbedding.exists_ulmSubgroup_nat_eq_bot p hH.primary
-  have hlenN : (ulmLength p (G := H) hH : Ordinal.{0}) ≤ N := by
-    unfold ulmLength
-    exact csInf_le' hN
-  exact hlenN.trans_lt (natCast_lt_omega0 N)
+  exact lt_of_le_of_lt (csInf_le' hN) (natCast_lt_omega0 N)
 
-/-- **Finite rank-one room--kernel necessity.**
-
-For finite ambient groups, the whole-source embedding extracted from the
-rank-one relation satisfies the hypotheses of
-`FiniteEmbedding.kernelRoomBudget_of_finite_embedding`.  Thus the marked tuple
-map carried by the relation obeys the exact D-23 budget at every ordinal.
--/
+/-- **Room–kernel inequality for finite groups.** If `G` and `H` are finite and
+`(G, ā) ≤_1 (H, b̄)`, some tuple map `g` is height nondecreasing and satisfies
+`dim R_β(H, ⟨b̄⟩) + dim ker ḡ_β ≤ dim R_β(G, ⟨ā⟩)` at every ordinal `β`. This is
+`FiniteEmbedding.kernelRoomBudget_of_finite_embedding` applied to the embedding of
+`exists_finiteSource_embedding_of_bfRel_one`. -/
 theorem exists_kernelRoomBudget_of_finite_bfRel_one
     [Fintype G] [Fintype H]
     (hH : IsReducedPGroup p H)
@@ -1673,8 +1719,8 @@ theorem exists_kernelRoomBudget_of_finite_bfRel_one
   exact ⟨C, hfloor, FiniteEmbedding.kernelRoomBudget_of_finite_embedding p hH (tupleSubgroup b)
     (tupleSubgroup a) C.equiv.toAddMonoidHom C.equiv.surjective hfloor f hf hffloor hext⟩
 
-/-- The finite room--kernel necessity conclusion at any positive relation
-rank, obtained by monotonicity to rank one. -/
+/-- The room–kernel inequality of `exists_kernelRoomBudget_of_finite_bfRel_one` from a relation
+at any rank `α ≥ 1`. -/
 theorem exists_kernelRoomBudget_of_finite_bfRel
     [Fintype G] [Fintype H]
     (hH : IsReducedPGroup p H)
@@ -1687,13 +1733,12 @@ theorem exists_kernelRoomBudget_of_finite_bfRel
           (hfloor (Order.succ β)) (hfloor β) :=
   exists_kernelRoomBudget_of_finite_bfRel_one p hH (bfRel_antitone hα a b h)
 
-/-- **The finite odd base case of ACM necessity.**
+/-- **Necessity, odd case at rank one, for finite groups.** If `G` and `H` are finite reduced
+`p`-groups, then `(G, ā) ≤_1 (H, b̄)` implies the odd condition `AlgBFOddCond` at `α = 0`.
 
-At parameter `0`, absolute invariants below the base are vacuous.  The
-rank-one whole-source embedding gives the length inequality and directional
-height floor, while finite height makes the cap `ω` inactive.  The exact
-room--kernel clause is the preceding finite necessity theorem.
--/
+The embedding `H → G` of `exists_finiteSource_embedding_of_bfRel_one` gives `λ_H ≤ λ_G` and the
+height clause, and the room–kernel clause is `exists_kernelRoomBudget_of_finite_bfRel_one`; the
+Ulm clause (below `ω·0 = 0`) is vacuous. -/
 theorem odd_zero_necessity_of_finite_bfRel_one
     [Fintype G] [Fintype H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
