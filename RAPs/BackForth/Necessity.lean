@@ -1,7 +1,6 @@
 import RAPs.BackForth.Algebraic
 import RAPs.BackForth.ExactStageTransfer
 import RAPs.BackForth.FiniteEmbedding
-import RAPs.BackForth.Relations
 import RAPs.BackForth.RoomTail
 
 /-!

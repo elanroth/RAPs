@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Module.StablyFree.Basic
 import RAPs.BackForth.HeightCell
 
 /-!

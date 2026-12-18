@@ -1,8 +1,7 @@
-import RAPs.BackForth.Relations
 import RAPs.BackForth.EvenWindow
-import RAPs.BackForth.MarkedGradedTransfer
-import RAPs.Scott.Tuples
 import RAPs.BackForth.JumpMap
+import RAPs.BackForth.MarkedGradedTransfer
+import RAPs.BackForth.Relations
 
 /-!
 # Algebraic reformulation of the back-and-forth relations

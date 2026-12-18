@@ -1,5 +1,5 @@
-import RAPs.BackForth.SocleLift
 import RAPs.BackForth.FilteredBasis
+import RAPs.BackForth.SocleLift
 import Ulm.Extension
 
 /-!
