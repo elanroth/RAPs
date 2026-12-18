@@ -88,8 +88,8 @@ example {p : ℕ} [Fact p.Prime]
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (hresponse : EvenFiniteTupleOddResponses p hG hH α a b)
     (hOdd : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
-      AlgBFOddCond p hH hG α u v → BFRel p (2 * α + 1) k u v) :
-    BFRel p (2 * α + 2) n a b :=
+      AlgBFOddCond p hH hG α u v → BFRel (2 * α + 1) k u v) :
+    BFRel (2 * α + 2) n a b :=
   bf_even_of_evenFiniteTupleOddResponses_of_oddSufficiency
     p hG hH hresponse hOdd
 
@@ -102,6 +102,6 @@ example {p : ℕ} [Fact p.Prime]
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFEvenStrongCondData p hG hH α a b)
     (hOdd : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
-      AlgBFOddCond p hH hG α u v → BFRel p (2 * α + 1) k u v) :
-    BFRel p (2 * α + 2) n a b :=
+      AlgBFOddCond p hH hG α u v → BFRel (2 * α + 1) k u v) :
+    BFRel (2 * α + 2) n a b :=
   bf_even_of_strongEvenData_of_oddSufficiency p hG hH C hOdd

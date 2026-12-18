@@ -14,15 +14,14 @@ universe u
 
 /-- The recursive relation exposes exactly the all-smaller-challenges clause
 used in the paper at every positive rank. -/
-noncomputable example {p : ℕ} [Fact p.Prime]
-    {G H : Type u} [AddCommGroup G] [AddCommGroup H]
+noncomputable example {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (α : Ordinal.{0}) (hα : α ≠ 0)
     (a : Fin n → G) (b : Fin n → H) :
-    BFRel p α n a b ↔
+    BFRel α n a b ↔
       ∀ β (_hβ : β < α) (m : ℕ) (c : Fin m → H),
         ∃ d : Fin m → G,
-          BFRelReverse p β (n + m) (Fin.append b c) (Fin.append a d) :=
-  bfRel_positive_iff p α hα a b
+          BFRelReverse β (n + m) (Fin.append b c) (Fin.append a d) :=
+  bfRel_positive_iff α hα a b
 
 /-- Every literal relation rank has one of the four shapes used by the
 well-founded characterization induction. -/
@@ -133,21 +132,20 @@ example {p : ℕ} [Fact p.Prime] (α : Ordinal.{0}) :
 
 /-- A positive relation answers an arbitrary finite challenge already at
 atomic rank, producing a concrete enlarged tuple isomorphism. -/
-noncomputable example {p : ℕ} [Fact p.Prime]
-    {G H : Type u} [AddCommGroup G] [AddCommGroup H]
+noncomputable example {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} {α : Ordinal.{0}} (hα : α ≠ 0)
     {a : Fin n → G} {b : Fin n → H}
-    (h : BFRel p α n a b) {m : ℕ} (d : Fin m → H) :
+    (h : BFRel α n a b) {m : ℕ} (d : Fin m → H) :
     ∃ c : Fin m → G,
       Nonempty (TupleIsoMap (Fin.append a c) (Fin.append b d)) :=
-  exists_finiteTuple_baseResponse_of_bfRel p hα h d
+  exists_finiteTuple_baseResponse_of_bfRel hα h d
 
 /-- Rank one already forces every natural Ulm-height floor for the marked
 tuple map, without any finiteness assumption on the ambient groups. -/
 noncomputable example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
-    (h : BFRel p 1 n a b) :
+    (h : BFRel 1 n a b) :
     ∃ C : TupleIsoMap a b,
       ∀ k : ℕ,
         IsHeightFloorAt p C.equiv.toAddMonoidHom (k : Ordinal.{0}) :=
@@ -158,7 +156,7 @@ zero holds in arbitrary ambient groups. -/
 noncomputable example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
-    (h : BFRel p 1 n a b) :
+    (h : BFRel 1 n a b) :
     GeneratedHeightsDirectional p 0 ω a b :=
   AlgBFNecessity.generatedHeightsDirectional_zero_of_bfRel_one p h
 
@@ -168,7 +166,7 @@ example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {a : Fin n → G} {b : Fin n → H}
-    (h : BFRel p 1 n a b) :
+    (h : BFRel 1 n a b) :
     min (ulmLength p (G := H) hH : Ordinal.{0}) ω ≤
       (ulmLength p (G := G) hG : Ordinal.{0}) :=
   AlgBFNecessity.length_min_omega_le_of_bfRel_one p hG hH h
@@ -195,7 +193,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     [Fintype G] [Fintype H]
     {n : ℕ} (hH : IsReducedPGroup p H)
     {a : Fin n → G} {b : Fin n → H}
-    (h : BFRel p 1 n a b) :
+    (h : BFRel 1 n a b) :
     ∃ (C : TupleIsoMap a b) (hfloor : IsHeightFloorOn p C.equiv.toAddMonoidHom),
       ∀ β : Ordinal.{0},
         Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β
@@ -209,7 +207,7 @@ example {p : ℕ} [Fact p.Prime]
     [Fintype G] [Fintype H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (a : Fin n → G) (b : Fin n → H) :
-    BFRel p 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
+    BFRel 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
   bf_one_iff_algebraic_odd_zero_finite p hG hH a b
 
 /-- The finite selector-kernel challenge closes the odd base biconditional in
@@ -219,7 +217,7 @@ example {p : ℕ} [Fact p.Prime]
     [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (a : Fin n → G) (b : Fin n → H) :
-    BFRel p 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
+    BFRel 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
   bf_one_iff_algebraic_odd_zero p hG hH a b
 
 /-- The forward-Hill/reverse-room package is the exact even characterization
@@ -229,7 +227,7 @@ example {p : ℕ} [Fact p.Prime]
     [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
-    BFRel p (2 * α + 2) n a b ↔
+    BFRel (2 * α + 2) n a b ↔
       AlgBFEvenCond p hG hH α a b :=
   bf_even_iff_algebraic p hG hH α a b
 
@@ -238,7 +236,7 @@ quotient from the challenged ambient group to the response ambient group. -/
 noncomputable example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n m k : ℕ} {a : Fin n → G} {b : Fin n → H}
-    (h : BFRel p 2 n a b)
+    (h : BFRel 2 n a b)
     (v : Fin m → ulmQuotient p (k : Ordinal.{0}) (G := H))
     (hv : LinearIndependent (ZMod p) v) :
     ∃ w : Fin m → ulmQuotient p (k : Ordinal.{0}) (G := G),
@@ -251,7 +249,7 @@ example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
-    (h : BFRel p 2 n a b) (k : ℕ) :
+    (h : BFRel 2 n a b) (k : ℕ) :
     ulmInvariant p (k : Ordinal.{0}) (G := H) ≤
       ulmInvariant p (k : Ordinal.{0}) (G := G) :=
   AlgBFNecessity.ulmInvariant_nat_le_of_bfRel_two p h k
@@ -263,7 +261,7 @@ example {p : ℕ} [Fact p.Prime]
     [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
-    AlgBFEvenStrongCond p hG hH α a b → BFRel p (2 * α + 2) n a b :=
+    AlgBFEvenStrongCond p hG hH α a b → BFRel (2 * α + 2) n a b :=
   bf_even_of_strong_algebraic p hG hH α a b
 
 /-- The literal-rank assembly exposes the three exact public biconditionals

@@ -626,8 +626,8 @@ theorem bf_odd_limit_of_oddData_of_boundedTarget_of_limitSufficiency
     (C : AlgBFOddCondData p hG hH α a b)
     (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) < ω * α + ω)
     (hLimit : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
-      AlgBFLimitCond p hH hG α u v → BFRel p α k u v) :
-    BFRel p (2 * α + 1) n a b := by
+      AlgBFLimitCond p hH hG α u v → BFRel α k u v) :
+    BFRel (2 * α + 1) n a b := by
   rw [show 2 * α + 1 = Order.succ α by
     rw [Ordinal.two_mul_eq_self_of_isSuccLimit hα]
     rfl, bfRel_succ]
@@ -646,8 +646,8 @@ theorem bf_odd_limit_of_oddData_of_longTarget_of_limitSufficiency
     (hlongTarget : ω * α + ω ≤
       (ulmLength p (G := G) hG : Ordinal.{0}))
     (hLimit : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
-      AlgBFLimitCond p hH hG α u v → BFRel p α k u v) :
-    BFRel p (2 * α + 1) n a b := by
+      AlgBFLimitCond p hH hG α u v → BFRel α k u v) :
+    BFRel (2 * α + 1) n a b := by
   rw [show 2 * α + 1 = Order.succ α by
     rw [Ordinal.two_mul_eq_self_of_isSuccLimit hα]
     rfl, bfRel_succ]
@@ -717,8 +717,8 @@ theorem bf_odd_succ_of_oddData_of_boundedTarget_of_evenSufficiency
       ω * Order.succ δ + ω)
     (hEven : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
       AlgBFEvenStrongCond p hH hG δ u v →
-        BFRel p (2 * δ + 2) k u v) :
-    BFRel p (2 * Order.succ δ + 1) n a b := by
+        BFRel (2 * δ + 2) k u v) :
+    BFRel (2 * Order.succ δ + 1) n a b := by
   rw [show 2 * Order.succ δ + 1 = Order.succ (2 * δ + 2) by
     rw [Ordinal.mul_succ]
     rfl, bfRel_succ]
@@ -737,8 +737,8 @@ theorem bf_odd_succ_of_oddData_of_longTarget_of_evenSufficiency
       (ulmLength p (G := G) hG : Ordinal.{0}))
     (hEven : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
       AlgBFEvenStrongCond p hH hG δ u v →
-        BFRel p (2 * δ + 2) k u v) :
-    BFRel p (2 * Order.succ δ + 1) n a b := by
+        BFRel (2 * δ + 2) k u v) :
+    BFRel (2 * Order.succ δ + 1) n a b := by
   rw [show 2 * Order.succ δ + 1 = Order.succ (2 * δ + 2) by
     rw [Ordinal.mul_succ]
     rfl, bfRel_succ]
@@ -759,7 +759,7 @@ theorem bf_one_of_oddData_of_boundedTarget
     {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH 0 a b)
     (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) < ω) :
-    BFRel p 1 n a b := by
+    BFRel 1 n a b := by
   rw [show (1 : Ordinal.{0}) = Order.succ 0 by simp, bfRel_succ]
   intro m d
   obtain ⟨c, C', -⟩ := exists_finiteTuple_predecessorHeightResponse_of_oddData_of_boundedTarget
@@ -772,7 +772,7 @@ theorem bf_one_of_oddData_of_longTarget
     {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH 0 a b)
     (hlongTarget : ω ≤ (ulmLength p (G := G) hG : Ordinal.{0})) :
-    BFRel p 1 n a b := by
+    BFRel 1 n a b := by
   rw [show (1 : Ordinal.{0}) = Order.succ 0 by simp, bfRel_succ]
   intro m d
   obtain ⟨c, C', -⟩ := exists_finiteTuple_predecessorHeightResponse_of_oddData_of_longTarget

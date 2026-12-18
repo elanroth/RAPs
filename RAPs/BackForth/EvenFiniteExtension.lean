@@ -420,13 +420,13 @@ theorem bf_even_of_evenFiniteTupleOddResponses_of_oddSufficiency
     (hresponse : EvenFiniteTupleOddResponses p hG hH α a b)
     (hOdd : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
       AlgBFOddCond p hH hG α u v →
-        BFRel p (2 * α + 1) k u v) :
-    BFRel p (2 * α + 2) n a b := by
+        BFRel (2 * α + 1) k u v) :
+    BFRel (2 * α + 2) n a b := by
   rw [show 2 * α + 2 = Order.succ (2 * α + 1) by
     rw [Order.succ_eq_add_one, ← one_add_one_eq_two, ← add_assoc],
     bfRel_succ]
   exact fun m c ↦ (hresponse m c).imp fun d hd ↦
-    (bfRelReverse_iff_bfRel_swap p _ _ _ _).2 (hOdd _ _ hd)
+    (bfRelReverse_iff_bfRel_swap _ _ _ _).2 (hOdd _ _ hd)
 
 /-- The even sufficiency step is now fully reduced to the predecessor odd
 sufficiency theorem; all finite response algebra is discharged internally. -/
@@ -437,8 +437,8 @@ theorem bf_even_of_strongEvenData_of_oddSufficiency
     (C : AlgBFEvenStrongCondData p hG hH α a b)
     (hOdd : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
       AlgBFOddCond p hH hG α u v →
-        BFRel p (2 * α + 1) k u v) :
-    BFRel p (2 * α + 2) n a b :=
+        BFRel (2 * α + 1) k u v) :
+    BFRel (2 * α + 2) n a b :=
   bf_even_of_evenFiniteTupleOddResponses_of_oddSufficiency
     p hG hH (evenFiniteTupleOddResponses_of_strongEvenData p hG hH C) hOdd
 
@@ -451,8 +451,8 @@ theorem bf_even_of_evenData_of_oddSufficiency
     (C : AlgBFEvenCondData p hG hH α a b)
     (hOdd : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
       AlgBFOddCond p hH hG α u v →
-        BFRel p (2 * α + 1) k u v) :
-    BFRel p (2 * α + 2) n a b :=
+        BFRel (2 * α + 1) k u v) :
+    BFRel (2 * α + 2) n a b :=
   bf_even_of_evenFiniteTupleOddResponses_of_oddSufficiency
     p hG hH (evenFiniteTupleOddResponses_of_evenData p hG hH C) hOdd
 

@@ -124,7 +124,7 @@ example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH 0 a b)
     (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) < ω) :
-    BFRel p 1 n a b :=
+    BFRel 1 n a b :=
   bf_one_of_oddData_of_boundedTarget p hG hH C hGcap
 
 end AlgebraicBFConditions

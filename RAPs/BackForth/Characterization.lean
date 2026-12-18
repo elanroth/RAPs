@@ -35,7 +35,7 @@ def AlgBFOddSufficiencyAt (α : Ordinal.{0}) : Prop :=
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} (a : Fin n → G) (b : Fin n → H),
-    AlgBFOddCond p hG hH α a b → BFRel p (2 * α + 1) n a b
+    AlgBFOddCond p hG hH α a b → BFRel (2 * α + 1) n a b
 
 /-- Even sufficiency at parameter `α`. -/
 def AlgBFEvenStrongSufficiencyAt (α : Ordinal.{0}) : Prop :=
@@ -43,7 +43,7 @@ def AlgBFEvenStrongSufficiencyAt (α : Ordinal.{0}) : Prop :=
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} (a : Fin n → G) (b : Fin n → H),
-    AlgBFEvenStrongCond p hG hH α a b → BFRel p (2 * α + 2) n a b
+    AlgBFEvenStrongCond p hG hH α a b → BFRel (2 * α + 2) n a b
 
 /-- Limit/zero sufficiency at the literal relation rank `α`. -/
 def AlgBFLimitSufficiencyAt (α : Ordinal.{0}) : Prop :=
@@ -52,7 +52,7 @@ def AlgBFLimitSufficiencyAt (α : Ordinal.{0}) : Prop :=
       [Countable G] [Countable H]
       (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
       {n : ℕ} (a : Fin n → G) (b : Fin n → H),
-      AlgBFLimitCond p hG hH α a b → BFRel p α n a b
+      AlgBFLimitCond p hG hH α a b → BFRel α n a b
 
 /-- The three sufficiency statements available at one induction parameter. -/
 structure AlgBFSufficiencyAt (α : Ordinal.{0}) : Prop where
@@ -89,7 +89,7 @@ theorem AlgBFLimitSufficiencyAt.of_lower
       AlgBFLimitSufficiencyAt.{u} p β) :
     AlgBFLimitSufficiencyAt.{u} p α := by
   rintro - G H _ _ _ _ hG hH n a b ⟨C⟩
-  rw [bfRel_limit p α hα]
+  rw [bfRel_limit α hα]
   intro β hβα
   rcases Ordinal.zero_odd_even_limit_cases β with rfl | ⟨δ, rfl⟩ | ⟨δ, rfl⟩ | hlimit
   · exact AlgBFLimitSufficiencyAt.zero p (.inr rfl) hG hH a b
@@ -109,7 +109,7 @@ def AlgBFOddBoundedSufficiencyAt (α : Ordinal.{0}) : Prop :=
     {n : ℕ} (a : Fin n → G) (b : Fin n → H),
     AlgBFOddCond p hG hH α a b →
       (ulmLength p (G := G) hG : Ordinal.{0}) < ω * α + ω →
-      BFRel p (2 * α + 1) n a b
+      BFRel (2 * α + 1) n a b
 
 /-- The bounded odd base branch is the already-proved level-one response. -/
 theorem AlgBFOddBoundedSufficiencyAt.zero :
@@ -159,7 +159,7 @@ def AlgBFOddLongSufficiencyAt (α : Ordinal.{0}) : Prop :=
     {n : ℕ} (a : Fin n → G) (b : Fin n → H),
     AlgBFOddCond p hG hH α a b →
       ω * α + ω ≤ (ulmLength p (G := G) hG : Ordinal.{0}) →
-      BFRel p (2 * α + 1) n a b
+      BFRel (2 * α + 1) n a b
 
 /-- The long odd base branch is the cap-truncated level-one response. -/
 theorem AlgBFOddLongSufficiencyAt.zero :
@@ -325,7 +325,7 @@ def AlgBFOddNecessityAt (α : Ordinal.{0}) : Prop :=
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} (a : Fin n → G) (b : Fin n → H),
-    BFRel p (2 * α + 1) n a b → AlgBFOddCond p hG hH α a b
+    BFRel (2 * α + 1) n a b → AlgBFOddCond p hG hH α a b
 
 /-- Exact-even necessity at parameter `α`. -/
 def AlgBFEvenNecessityAt (α : Ordinal.{0}) : Prop :=
@@ -333,7 +333,7 @@ def AlgBFEvenNecessityAt (α : Ordinal.{0}) : Prop :=
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} (a : Fin n → G) (b : Fin n → H),
-    BFRel p (2 * α + 2) n a b → AlgBFEvenCond p hG hH α a b
+    BFRel (2 * α + 2) n a b → AlgBFEvenCond p hG hH α a b
 
 /-- Limit/zero necessity at the literal relation rank `α`. -/
 def AlgBFLimitNecessityAt (α : Ordinal.{0}) : Prop :=
@@ -342,7 +342,7 @@ def AlgBFLimitNecessityAt (α : Ordinal.{0}) : Prop :=
       [Countable G] [Countable H]
       (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
       {n : ℕ} (a : Fin n → G) (b : Fin n → H),
-      BFRel p α n a b → AlgBFLimitCond p hG hH α a b
+      BFRel α n a b → AlgBFLimitCond p hG hH α a b
 
 /-- The three exact necessity claims at literal back-and-forth rank `γ`.
 At a fixed rank the parity fields not matching `γ` are vacuous. -/
@@ -371,7 +371,7 @@ theorem bf_one_iff_algebraic_odd_zero
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} (a : Fin n → G) (b : Fin n → H) :
-    BFRel p 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
+    BFRel 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
   ⟨AlgBFNecessity.odd_zero_necessity_of_bfRel_one p hG hH,
     fun h ↦ by simpa using algBFOddSufficiencyAt p 0 hG hH a b h⟩
 
@@ -389,7 +389,7 @@ ACM induction specialized to rank one. -/
 theorem bf_one_iff_algebraic_odd_zero_finite
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (a : Fin n → G) (b : Fin n → H) :
-    BFRel p 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
+    BFRel 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
   ⟨AlgBFNecessity.odd_zero_necessity_of_finite_bfRel_one p hG hH,
     fun h ↦ by simpa using algBFOddSufficiencyAt p 0 hG hH a b h⟩
 
@@ -406,7 +406,7 @@ odd conditions hold. -/
 theorem bf_odd_iff_algebraic
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
-    BFRel p (2 * α + 1) n a b ↔
+    BFRel (2 * α + 1) n a b ↔
       AlgBFOddCond p hG hH α a b :=
   ⟨AlgBFNecessity.odd_necessity_of_bfRel p hG hH, algBFOddSufficiencyAt p α hG hH a b⟩
 
@@ -415,7 +415,7 @@ relation for arbitrary countable reduced ambient groups. -/
 theorem bf_even_iff_algebraic
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
-    BFRel p (2 * α + 2) n a b ↔
+    BFRel (2 * α + 2) n a b ↔
       AlgBFEvenCond p hG hH α a b :=
   ⟨AlgBFNecessity.even_necessity_of_bfRel p hG hH, fun ⟨C⟩ ↦
     bf_even_of_evenData_of_oddSufficiency p hG hH C (algBFOddSufficiencyAt p α hH hG)⟩
@@ -429,7 +429,7 @@ theorem bf_even_of_strong_algebraic
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
     AlgBFEvenStrongCond p hG hH α a b →
-      BFRel p (2 * α + 2) n a b :=
+      BFRel (2 * α + 2) n a b :=
   algBFEvenStrongSufficiencyAt p α hG hH a b
 
 /-- Theorem 1.2, limit/zero case: `(A, ā) ≤_α (B, b̄)` iff the algebraic
@@ -438,7 +438,7 @@ theorem bf_limit_iff_algebraic
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (hα : Order.IsSuccLimit α ∨ α = 0)
     (a : Fin n → G) (b : Fin n → H) :
-    BFRel p α n a b ↔
+    BFRel α n a b ↔
       AlgBFLimitCond p hG hH α a b :=
   ⟨(algBFNecessityAtRank p α).limit hα hG hH a b, algBFLimitSufficiencyAt p α hα hG hH a b⟩
 
@@ -451,19 +451,19 @@ structure AlgBFCharacterizationAtRank (γ : Ordinal.{0}) : Prop where
       [Countable G] [Countable H]
       (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
       {n : ℕ} (a : Fin n → G) (b : Fin n → H),
-      BFRel p γ n a b ↔ AlgBFOddCond p hG hH α a b
+      BFRel γ n a b ↔ AlgBFOddCond p hG hH α a b
   even : ∀ α : Ordinal.{0}, γ = 2 * α + 2 →
     ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H]
       [Countable G] [Countable H]
       (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
       {n : ℕ} (a : Fin n → G) (b : Fin n → H),
-      BFRel p γ n a b ↔ AlgBFEvenCond p hG hH α a b
+      BFRel γ n a b ↔ AlgBFEvenCond p hG hH α a b
   limit : (Order.IsSuccLimit γ ∨ γ = 0) →
     ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H]
       [Countable G] [Countable H]
       (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
       {n : ℕ} (a : Fin n → G) (b : Fin n → H),
-      BFRel p γ n a b ↔ AlgBFLimitCond p hG hH γ a b
+      BFRel γ n a b ↔ AlgBFLimitCond p hG hH γ a b
 
 /-- Every literal rank carries the complete exact characterization package. -/
 theorem algBFCharacterizationAtRank (γ : Ordinal.{0}) :

@@ -36,15 +36,15 @@ same build and prints the axiom lists in the job log.
 ## Main results
 
 All statements are for countable reduced abelian p-groups `G`, `H` (`IsReducedPGroup p G`),
-ordinals `α : Ordinal.{0}`, and tuples `a : Fin n → G`, `b : Fin n → H`. `BFRel p α n a b` is the
+ordinals `α : Ordinal.{0}`, and tuples `a : Fin n → G`, `b : Fin n → H`. `BFRel α n a b` is the
 ACM back-and-forth relation `(G, a) ≤_α (H, b)`.
 
 ```lean
 -- acm/Lib/BackForth/Characterization.lean
-theorem bf_odd_iff_algebraic   : BFRel p (2 * α + 1) n a b ↔ AlgBFOddCond p hG hH α a b
-theorem bf_even_iff_algebraic  : BFRel p (2 * α + 2) n a b ↔ AlgBFEvenCond p hG hH α a b
+theorem bf_odd_iff_algebraic   : BFRel (2 * α + 1) n a b ↔ AlgBFOddCond p hG hH α a b
+theorem bf_even_iff_algebraic  : BFRel (2 * α + 2) n a b ↔ AlgBFEvenCond p hG hH α a b
 theorem bf_limit_iff_algebraic (hα : Order.IsSuccLimit α ∨ α = 0) :
-                                 BFRel p α n a b ↔ AlgBFLimitCond p hG hH α a b
+                                 BFRel α n a b ↔ AlgBFLimitCond p hG hH α a b
 
 -- acm/Lib/Ulm/Theorem.lean
 theorem ulm_theorem : Nonempty (G ≃+ H) ↔ ∀ α, ulmInvariant p α (G := G) = ulmInvariant p α (G := H)

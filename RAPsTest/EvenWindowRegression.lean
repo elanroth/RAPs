@@ -73,8 +73,8 @@ example {p : ℕ} [Fact p.Prime]
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFEvenCondData p hG hH α a b)
     (hOdd : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
-      AlgBFOddCond p hH hG α u v → BFRel p (2 * α + 1) k u v) :
-    BFRel p (2 * α + 2) n a b :=
+      AlgBFOddCond p hH hG α u v → BFRel (2 * α + 1) k u v) :
+    BFRel (2 * α + 2) n a b :=
   AlgebraicBFConditions.bf_even_of_evenData_of_oddSufficiency
     p hG hH C hOdd
 
@@ -111,7 +111,7 @@ example {p : ℕ} [Fact p.Prime]
     [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {a : Fin n → G} {b : Fin n → H}
-    (h : BFRel p 2 n a b) :
+    (h : BFRel 2 n a b) :
     AlgBFEvenCond p hG hH 0 a b :=
   AlgBFNecessity.even_zero_of_bfRel_two p hG hH h
 
@@ -242,7 +242,7 @@ example {p : ℕ} [Fact p.Prime]
     (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) <
       ω * Order.succ δ + ω)
     (hEven : ∀ {k : ℕ} (u : Fin k → H) (v : Fin k → G),
-      AlgBFEvenStrongCond p hH hG δ u v → BFRel p (2 * δ + 2) k u v) :
-    BFRel p (2 * Order.succ δ + 1) n a b :=
+      AlgBFEvenStrongCond p hH hG δ u v → BFRel (2 * δ + 2) k u v) :
+    BFRel (2 * Order.succ δ + 1) n a b :=
   AlgebraicBFConditions.bf_odd_succ_of_oddData_of_boundedTarget_of_evenSufficiency
     p hG hH C hGcap hEven

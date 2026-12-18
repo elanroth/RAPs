@@ -457,7 +457,7 @@ is exactly the base relation, in the opposite orientation. -/
 theorem bf_limit_iff_algebraic_zero
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (a : Fin n → G) (b : Fin n → H) :
-    BFRel p 0 n a b ↔ AlgBFLimitCond p hG hH 0 a b := by
+    BFRel 0 n a b ↔ AlgBFLimitCond p hG hH 0 a b := by
   rw [bfRel_zero]
   exact ⟨fun ⟨φ, hφ⟩ => ⟨{
       iso := TupleIsoMap.ofBase φ hφ
