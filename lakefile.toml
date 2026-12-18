@@ -11,7 +11,8 @@ relaxedAutoImplicit = false
 # Kaplansky's extension lemma) come from the Ulm library.
 [[require]]
 name = "Ulm"
-path = "../UlmsTheorem"
+git = "https://github.com/elanroth/UlmsTheorem"
+rev = "6022a34b344f65831c3ee1a29b7817913b7e29d7"
 
 [[require]]
 name = "mathlib"

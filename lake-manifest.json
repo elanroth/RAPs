@@ -15,12 +15,15 @@
    "configFile": "lakefile.lean"
   },
   {
-   "type": "path",
+   "url": "https://github.com/elanroth/UlmsTheorem",
+   "type": "git",
+   "subDir": null,
    "scope": "",
+   "rev": "6022a34b344f65831c3ee1a29b7817913b7e29d7",
    "name": "Ulm",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "6022a34b344f65831c3ee1a29b7817913b7e29d7",
    "inherited": false,
-   "dir": "../UlmsTheorem",
    "configFile": "lakefile.toml"
   },
   {
