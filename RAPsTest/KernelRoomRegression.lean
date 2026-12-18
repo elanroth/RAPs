@@ -1,11 +1,22 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.HeightCell
 
 /-!
-# Room--kernel regression tests
+# The room–kernel budget
 
-These compile-time regressions pin the three pieces the corrected formalization
-must retain: proof-independent jump-kernel rank, the D-23 kernel splitting, and
-the automatic budget above an absorbed source tail.
+This file pins the linear algebra behind the room–kernel budget
+`dim R_β(B, F) + dim ker ḡ_β ≤ dim R_β(A, E)`: the rank identity
+`rank ker (f ∘ π) = rank ker π + rank ker f` for onto `π`; the exact sequence
+`0 → R_β → (reachable space) → S_β → 0` and its embedding in the room at height `0`; the
+equality of the budget with a rank bound on the selector kernel; independence of the kernel
+rank from the proofs of the height floor; the budget being automatic when `p^β B ≤ F`; and
+the passage from the budget to an injective selector. The test fails if one of these
+identities becomes an inequality, or if the selector kernel is replaced by a space of the
+same rank that is not the actual kernel.
 -/
 
 open Module Ordinal
@@ -21,8 +32,8 @@ section Linear
 variable {X Y : Type u} [AddCommGroup X] [AddCommGroup Y]
 variable [Module (ZMod p) X] [Module (ZMod p) Y]
 
-/-- Precomposition by the identity specializes the D-23 split to the ordinary
-kernel rank. -/
+/-- The rank identity `rank ker (f ∘ π) = rank ker π + rank ker f`, specialized to
+`π = id`. -/
 example (f : X →ₗ[ZMod p] Y) :
     Module.rank (ZMod p) (LinearMap.ker (f.comp LinearMap.id)) =
       Module.rank (ZMod p) (LinearMap.ker (LinearMap.id : X →ₗ[ZMod p] X)) +
@@ -36,7 +47,8 @@ section Reachable
 variable {G : Type u} [AddCommGroup G]
 variable (E : AddSubgroup G) (β : Ordinal.{0})
 
-/-- The canonical map is independent of which reachable decomposition is used. -/
+/-- The map from the reachable space to the jump space does not depend on the decomposition
+`x = e + z` with `e ∈ E` and `z ∈ G_β` used to compute it. -/
 example (x : reachableNum p E 0 β) (e : G) (he : e ∈ E)
     (hres : (x : G) - e ∈ ulmSubgroup p β) :
     reachableToJumpLinearMap p E β
@@ -44,55 +56,53 @@ example (x : reachableNum p E 0 β) (e : G) (he : e ∈ E)
       QuotientAddGroup.mk (reachableAnchorMultipleOf p E β x e he hres) :=
   reachableToJumpLinearMap_mk_of_anchor p E β x e he hres
 
-/-- The paper's canonical reachable map is onto. -/
+/-- The map from the reachable space to the jump space is onto. -/
 example : Function.Surjective (reachableToJumpLinearMap p E β) :=
   reachableToJumpLinearMap_surjective p E β
 
-/-- Its kernel is the room, not merely a space of the same rank. -/
+/-- Its kernel is the room, as a linear equivalence and not only an equality of ranks. -/
 example : room p E β ≃ₗ[ZMod p]
     LinearMap.ker (reachableToJumpLinearMap p E β) :=
   roomEquivReachableKernel p E β
 
-/-- The `C/R/S` exact sequence gives the cardinal rank identity. -/
+/-- Hence `dim (reachable space) = dim R_β + dim S_β`. -/
 example : reachableInvariant p E 0 β =
     roomInvariant p E β + jumpInvariant p E β :=
   reachable_rank_eq_room_add_jump p E β
 
-/-- Each reachable quotient is concretely a subspace of the global socle
-quotient. -/
+/-- Each reachable space embeds in the room at height `0`. -/
 example : Function.Injective (reachableToRoomZeroLinearMap p E β) :=
   reachableToRoomZeroLinearMap_injective p E β
 
-/-- Those concrete reachable subspaces are nested with the height
-filtration. -/
+/-- The images decrease as the height increases. -/
 example {γ : Ordinal.{0}} (hβγ : β ≤ γ) :
     reachableSubspace p E γ ≤ reachableSubspace p E β :=
   reachableSubspace_antitone p E hβγ
 
-/-- Restriction preserves the global room class. -/
+/-- Restriction to a lower height commutes with the embeddings into the room at height `0`. -/
 example {γ : Ordinal.{0}} (hβγ : β ≤ γ)
     (q : reachableSpace p E 0 γ) :
     reachableToRoomZeroLinearMap p E β (reachableRestriction p E hβγ q) =
       reachableToRoomZeroLinearMap p E γ q :=
   reachableRestriction_toRoomZero p E hβγ q
 
-/-- Restriction commutes with the reachable jump residue. -/
+/-- Restriction commutes with the maps to the jump spaces. -/
 example {γ : Ordinal.{0}} (hβγ : β ≤ γ)
     (q : reachableSpace p E 0 γ) :
     reachableToJumpLinearMap p E β (reachableRestriction p E hβγ q) =
       jumpRestriction p E hβγ (reachableToJumpLinearMap p E γ q) :=
   reachableToJump_restriction p E hβγ q
 
-/-- The target room at each height is concretely embedded in the global room. -/
+/-- The room at each height embeds in the room at height `0`. -/
 example : Function.Injective (roomToRoomZeroLinearMap p E β) :=
   roomToRoomZeroLinearMap_injective p E β
 
-/-- The concrete target direction has the original room rank. -/
+/-- Its image has dimension `dim R_β`. -/
 example : Module.rank (ZMod p) (roomSubspace p E β) =
     roomInvariant p E β :=
   roomSubspace_rank p E β
 
-/-- Target-room directions are nested with height. -/
+/-- The images decrease as the height increases. -/
 example {γ : Ordinal.{0}} (hβγ : β ≤ γ) :
     roomSubspace p E γ ≤ roomSubspace p E β :=
   roomSubspace_antitone p E hβγ
@@ -107,33 +117,34 @@ variable {β : Ordinal.{0}}
 variable (hsucc : IsHeightFloorAt p φ (Order.succ β))
 variable (hβ : IsHeightFloorAt p φ β)
 
-/-- Absorbing the source tail makes the corrected budget automatic. -/
+/-- If `p^β B ≤ F`, the room–kernel budget at `β` holds. -/
 example (htail : ulmSubgroup p β (G := B) ≤ F) :
     Survival.KernelRoomBudgetAt p φ β hsucc hβ :=
   Survival.KernelRoomBudgetAt.of_ulmSubgroup_le p φ β hsucc hβ htail
 
-/-- The jump-kernel cardinal cannot depend on proof terms. -/
+/-- The rank of the jump kernel does not depend on the proofs of the height floor. -/
 example (hsucc' : IsHeightFloorAt p φ (Order.succ β))
     (hβ' : IsHeightFloorAt p φ β) :
     jumpKernelInvariant p φ hsucc hβ =
       jumpKernelInvariant p φ hsucc' hβ' :=
   jumpKernelInvariant_proof_irrel p φ hsucc hsucc' hβ hβ'
 
-/-- D-23 is now the rank of the actual selector residue kernel. -/
+/-- The selector kernel has rank `dim R_β(B, F) + dim ker ḡ_β`. -/
 example :
     Module.rank (ZMod p)
         (LinearMap.ker (KernelRoom.selectorResidueMap p φ hsucc hβ)) =
       roomInvariant p F β + jumpKernelInvariant p φ hsucc hβ :=
   KernelRoom.rank_selectorKernel_eq_room_add_jumpKernel p φ hsucc hβ
 
-/-- Consequently the quantitative budget is exactly selector-kernel capacity. -/
+/-- Hence the room–kernel budget says exactly that the selector kernel has rank at most
+`dim R_β(A, E)`. -/
 example : Survival.KernelRoomBudgetAt p φ β hsucc hβ ↔
     Module.rank (ZMod p)
         (LinearMap.ker (KernelRoom.selectorResidueMap p φ hsucc hβ)) ≤
       roomInvariant p E β :=
   Survival.KernelRoomBudgetAt.iff_selectorKernelRank_le p φ β hsucc hβ
 
-/-- Jump maps commute with restriction in the height filtration. -/
+/-- Jump maps commute with restriction to a lower height. -/
 example (hfloor : IsHeightFloorOn p φ) {γ : Ordinal.{0}}
     (hβγ : β ≤ γ) (q : jumpSpace p F γ) :
     jumpRestriction p E hβγ
@@ -153,8 +164,8 @@ variable {ι : Type v} [Fintype ι]
 variable [FiniteDimensional (ZMod p) (room p F 0)]
 variable [FiniteDimensional (ZMod p) (room p E 0)]
 
-/-- Once the height-equation solution has the intrinsic selector residue,
-the room--kernel budgets feed the concrete affine Height--Rado theorem. -/
+/-- Given a base map whose residue kernels have the rank of the selector kernels, the
+room–kernel budgets give an injective map into the affine access sets. -/
 example (Φ₀ : room p F 0 →ₗ[ZMod p] room p E 0)
     (b : Basis ι (ZMod p) (room p F 0))
     (r : ι → Ordinal.{0})
@@ -187,8 +198,8 @@ variable {ι : Type v} [Fintype ι]
 variable [FiniteDimensional (ZMod p) (room p F 0)]
 variable [FiniteDimensional (ZMod p) (room p E 0)]
 
-/-- The group-specific base map and residue identification are constructed,
-so a room--kernel budget now yields the selector directly. -/
+/-- With the base map `heightCellBaseMap` constructed from `φ`, the room–kernel budgets
+give the selector directly. -/
 example (b : Basis ι (ZMod p) (room p F 0))
     (r : ι → Ordinal.{0})
     (hcompat : HeightRado.CompatibleWithReach b r

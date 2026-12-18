@@ -1,11 +1,19 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.FiniteEmbedding
 
 /-!
-# Finite marked-embedding regression tests
+# Embeddings of finite groups
 
-These compile-time checks pin the finite free climb and the exact finite D-23
-criterion, including the essential requirement that the marked target be the
-image of the marked source in the necessity direction.
+This file pins the finite embedding criterion behind sufficiency of the odd condition. For
+finite `A`, `B` and an isomorphism `φ : F → E` of subgroups satisfying the height floor,
+`φ` extends to an injective height-floor map `B → A` exactly when the room–kernel budget
+holds at every height. The test fails if the criterion is weakened to one direction or
+its hypotheses change; necessity uses that `E` is the image of `φ`, not just a subgroup
+containing it.
 -/
 
 noncomputable section
@@ -17,8 +25,8 @@ universe u
 variable (p : ℕ) [Fact p.Prime]
 variable {A B : Type u} [AddCommGroup A] [AddCommGroup B]
 
-/-- Once the full source socle is mapped injectively with a height floor, a
-finite reduced primary source can be climbed completely. -/
+/-- An injective height-floor map defined on a subgroup containing the socle of a finite
+reduced `p`-group `B` extends to all of `B`. -/
 example [Finite B] (hB : IsReducedPGroup p B)
     (H : AddSubgroup B)
     (hSocle : pSocleAt p (0 : Ordinal.{0}) (G := B) ≤ H)
@@ -29,8 +37,8 @@ example [Finite B] (hB : IsReducedPGroup p B)
       ∀ x : H, (f ⟨(x : B), trivial⟩ : A) = (φ x : A) :=
   FiniteEmbedding.finite_free_climb p hB H hSocle φ hφ hfloor
 
-/-- For finite source and target, D-23 is exactly equivalent to a full marked
-embedding when `E` is the marked image. -/
+/-- For finite groups, and `E` the image of `F`, an embedding extending `φ` exists iff the
+room–kernel budget holds at every height. -/
 example [Finite A] [Finite B]
     (hB : IsReducedPGroup p B)
     (F : AddSubgroup B) (E : AddSubgroup A)

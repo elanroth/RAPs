@@ -1,20 +1,28 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.Scott.Complexity
 
 /-!
-# Scott-classification boundary regressions
+# The catalog of Scott-sentence targets
 
-These checks pin the honest formal boundary: the five draft templates are
-computable data, with no axiomatized complexity oracle.
+`scottClassificationTargets γ n` records, for groups of length `ω·γ + n`, the target class
+of Scott sentence in each tail case, as plain data. This file checks by `rfl` that two of
+its fields are the corresponding templates. It fails if a field is wired to the wrong
+template, or if the catalog stops being a definition that unfolds (for instance, if it is
+replaced by an opaque or axiomatized complexity).
 -/
 
 open Ordinal
 
-/-- The target catalog preserves the recorded limit class. -/
+/-- The limit-length field is the limit template. -/
 example (γ : Ordinal) (n : ℕ) :
     (scottClassificationTargets γ n).limit = scottSentence_limit γ :=
   rfl
 
-/-- The target catalog preserves the two-infinite draft class. -/
+/-- The field for two infinite tail invariants is the corresponding template. -/
 example (γ : Ordinal) (n : ℕ) :
     (scottClassificationTargets γ n).twoInfinite =
       scottSentence_twoInfinite γ n :=

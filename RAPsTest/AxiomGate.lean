@@ -1,23 +1,22 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.Characterization
 import Ulm.Theorem
 
 /-!
-# Axiom gate for the three public characterization theorems
+# Axioms of the main theorems
 
-A `sorry`-free source tree is not the same claim as a `sorry`-free proof: a hole
-anywhere in the transitive proof term shows up as `sorryAx` in the kernel's axiom
-list, whatever the source text says. Grepping cannot see that.
-
-(The frozen proof-search run records that used to sit at `formal/acm/.rambam/`,
-carrying 69 `sorry`s and superseded variants of `Lib/BackForth/Relations.lean`,
-now live under `archive/rambam-2026-08-18/`. They were never on the build path.)
-
-These are the checks that settle the question. `#guard_msgs` compares the printed
-axiom list against the expected one, so if a hole, a new axiom, or a dependency on
-the sorry-carrying sibling package `../infinitary-logic` ever enters the proof of
-any of these theorems, **this file fails to compile**.
-
-The expected list is Lean's three standard axioms. `sorryAx` must never appear.
+This file pins the axioms that the main theorems depend on. For each of the three
+characterization theorems, the rank-indexed packages `algBFCharacterizationAtRank`,
+`algBFNecessityAtRank`, `algBFSufficiencyAtRank`, and Ulm's theorem with its two directions,
+`#print axioms` must report exactly Lean's three standard axioms
+`[propext, Classical.choice, Quot.sound]`. A `sorry` anywhere in the transitive proof (which
+appears as `sorryAx`), a new `axiom`, or a use of `native_decide` (which adds an axiom
+trusting the compiler) makes this file fail to compile. Searching the source text cannot see a
+gap hidden in a dependency; the kernel's axiom list can.
 -/
 
 /-- info: 'bf_odd_iff_algebraic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -47,9 +46,8 @@ The expected list is Lean's three standard axioms. `sorryAx` must never appear.
 
 /-! ### Ulm's theorem
 
-The characterization is stated relative to the Ulm invariants, so the classical
-theorem underneath it carries the same burden and gets the same gate. Both
-directions are pinned separately, since only their conjunction is the theorem. -/
+The characterization rests on Ulm's theorem, so it is checked the same way. Both directions
+are checked separately as well as the biconditional. -/
 
 /-- info: 'ulm_theorem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

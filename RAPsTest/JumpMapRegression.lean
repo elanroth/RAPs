@@ -1,13 +1,19 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.JumpMap
 
 /-!
-# Specification regressions for the jump map on jump spaces
+# The jump map
 
-These pin the two properties that the odd characterization depends on and that a
-careless reconstruction would silently break:
-
-1. the jump map is an `AddMonoidHom`, **not** an `AddEquiv`, and
-2. injectivity is an extra hypothesis on `φ`, not a consequence of the construction.
+This file pins the interface of the jump map `ḡ_β : S_β(G, F) → S_β(H, E)` induced by
+`φ : F →+ E`: it is defined by `[c] ↦ [φ c]`, it needs only the height floor at `β` and
+`β + 1` (not height preservation), it is a homomorphism and not an equivalence, and its
+injectivity is a condition on `φ` (`jumpMap_injective_iff`). The test fails if the jump map
+is rebuilt with stronger hypotheses, as an equivalence, or with a different formula on
+classes.
 -/
 
 open Ordinal
@@ -17,8 +23,7 @@ universe u
 variable (p : ℕ) [hp : Fact p.Prime]
 variable {G H : Type u} [AddCommGroup G] [AddCommGroup H]
 
-/-- The jump map is well defined on classes: this is the paper's
-`def:inducedmap` equation `ḡ_β([c]) = [g(c)]`. -/
+/-- The jump map is computed on representatives: `ḡ_β [c] = [φ c]`. -/
 example {F : AddSubgroup G} {E : AddSubgroup H} (φ : F →+ E) {β : Ordinal.{0}}
     (hsucc : IsHeightFloorAt p φ (Order.succ β)) (hβ : IsHeightFloorAt p φ β)
     (c : jumpNum p F β) :
@@ -26,18 +31,19 @@ example {F : AddSubgroup G} {E : AddSubgroup H} (φ : F →+ E) {β : Ordinal.{0
       = QuotientAddGroup.mk (jumpNumMap p φ hsucc c) :=
   jumpMap_mk p φ hsucc hβ c
 
-/-- The height floor, not height preservation, is what the construction consumes,
-and only at the two levels the jump space at `β` mentions. -/
+/-- Height preservation implies the height floor, which is all the jump map needs. -/
 example {F : AddSubgroup G} {E : AddSubgroup H} {φ : F →+ E}
     (hφ : IsHeightPresOn p φ) : IsHeightFloorOn p φ :=
   hφ.isHeightFloorOn p
 
+/-- The height floor at every level gives the floor at each single level, which is what
+`jumpMap` takes at `β` and `β + 1`. -/
 example {F : AddSubgroup G} {E : AddSubgroup H} {φ : F →+ E}
     (hφ : IsHeightFloorOn p φ) (γ : Ordinal.{0}) : IsHeightFloorAt p φ γ :=
   hφ γ
 
-/-- Injectivity is equivalent to denominator reflection — in particular it is a
-condition *on `φ`*, not a theorem about the construction. -/
+/-- Injectivity of the jump map says that `φ` reflects the denominator: if `φ c` lies in
+`p(E ∩ p^β H)` then `c` lies in `p(F ∩ p^β G)`. It is a condition on `φ`. -/
 example {F : AddSubgroup G} {E : AddSubgroup H} (φ : F →+ E) {β : Ordinal.{0}}
     (hsucc : IsHeightFloorAt p φ (Order.succ β)) (hβ : IsHeightFloorAt p φ β) :
     Function.Injective (jumpMap p φ hsucc hβ) ↔
@@ -46,11 +52,8 @@ example {F : AddSubgroup G} {E : AddSubgroup H} (φ : F →+ E) {β : Ordinal.{0
           (c : G) ∈ jumpDen p F β :=
   jumpMap_injective_iff p φ hsucc hβ
 
-/-- **The anti-equivalence regression.**  The jump map is non-injective
-whenever the target jump space collapses and the source does not.  If `jumpMap`
-were ever rebuilt as an `AddEquiv` (for instance by imitating
-`kaplanskyDomainEquiv`, which *is* an equivalence), this statement would become
-unprovable and this test would fail. -/
+/-- The jump map is not injective when the target jump space is zero and the source is
+not. If `jumpMap` were built as an equivalence, this would be unprovable. -/
 example {F : AddSubgroup G} {E : AddSubgroup H} (φ : F →+ E) {β : Ordinal.{0}}
     (hsucc : IsHeightFloorAt p φ (Order.succ β)) (hβ : IsHeightFloorAt p φ β)
     (htarget : Subsingleton (jumpSpace p E β))

@@ -1,11 +1,20 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.EvenFiniteExtension
 
 /-!
-# Even-extension assembly regressions
+# The finite responses in the even case
 
-These type-level checks pin the exact algebraic response seam and the
-relation-level orientation independently of the global characterization
-biconditionals.
+This file pins the steps by which the strong even condition at `α` yields the relation
+`≤_{2α+2}`. A finite challenge `c` from `H` is answered in three steps: a high part built by
+a countdown, then the response tuple with its tuple isomorphism and height clause, then the
+room–kernel budget, which is where countability enters. The answers form odd data in the
+reverse orientation (`EvenFiniteTupleOddResponses`), and odd sufficiency at `2α + 1`
+then gives the even relation. The test fails if a step acquires a hypothesis (for instance
+countability in the first two steps) or if the orientation of the response changes.
 -/
 
 open Ordinal
@@ -14,8 +23,8 @@ universe u
 
 open AlgebraicBFConditions
 
-/-- The finite high-tail countdown is constructed from current even data alone;
-in particular, neither ambient group is assumed finite or countable here. -/
+/-- The high part of the response to a finite challenge exists for arbitrary reduced
+groups: neither is assumed finite or countable. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -27,8 +36,8 @@ example {p : ℕ} [Fact p.Prime]
   exists_evenFiniteTupleHighMapData p hG hH
     (EvenHighCountdown.Context.ofStrong p hG hH C) c
 
-/-- The constructed high-tail countdown plus the floor-free low climb produces
-the response, enlarged inverse tuple isomorphism, and odd height clause. -/
+/-- The high part, followed by the low climb, gives the response tuple, the tuple
+isomorphism in the reverse orientation, and the odd height clause. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -42,7 +51,7 @@ example {p : ℕ} [Fact p.Prime]
   exists_evenFiniteTupleOddCoreData_of_highMap p hG hH
     (EvenHighCountdown.Context.ofStrong p hG hH C) c M
 
-/-- Countability closes the enlarged room--kernel budget for each challenge. -/
+/-- For countable groups the room–kernel budget for the enlarged tuples also holds. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -54,8 +63,8 @@ example {p : ℕ} [Fact p.Prime]
       (EvenHighCountdown.Context.ofStrong p hG hH C) c) :=
   exists_evenFiniteTupleOddMapData_of_strongEvenData p hG hH C c
 
-/-- The exact enlarged odd response now follows unconditionally from current
-even data in the countable ambient setting. -/
+/-- Hence, for countable groups, strong even data answers every finite challenge with
+odd data in the reverse orientation. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -65,8 +74,8 @@ example {p : ℕ} [Fact p.Prime]
     EvenFiniteTupleOddResponses p hG hH α a b :=
   evenFiniteTupleOddResponses_of_strongEvenData p hG hH C
 
-/-- Map-sensitive responses still expose a useful intermediate seam and package
-the unchanged ambient clauses automatically. -/
+/-- The responses follow from the map data alone; the clauses on the ambient groups are
+inherited from the even data. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -80,8 +89,8 @@ example {p : ℕ} [Fact p.Prime]
   evenFiniteTupleOddResponses_of_mapData p hG hH
     (EvenHighCountdown.Context.ofStrong p hG hH C) hmap
 
-/-- The exact response seam and odd sufficiency have the successor orientation
-required by `BFRel`. -/
+/-- Responses together with odd sufficiency at `2α + 1` (from `H` to `G`) give
+`≤_{2α+2}` from `G` to `H`, matching the reversal in the successor clause of `BFRel`. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -93,8 +102,8 @@ example {p : ℕ} [Fact p.Prime]
   bf_even_of_evenFiniteTupleOddResponses_of_oddSufficiency
     p hG hH hresponse hOdd
 
-/-- All finite even-response algebra is internal; the only remaining input to
-this relation-level theorem is odd sufficiency at the predecessor level. -/
+/-- Strong even data and odd sufficiency one level down give the even relation; no other
+hypothesis is needed. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
