@@ -1,22 +1,59 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import Mathlib.Algebra.Torsor.Defs
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Order.CompletePartialOrder
 import Mathlib.RingTheory.HopkinsLevitzki
 
 /-!
-# Finite linear Rado theorem
+# Rado's theorem for finite families of subsets of a vector space
 
-This file isolates the finite-dimensional linear-algebra theorem used by the
-height--Rado construction.  A family of access sets has an independent
-transversal exactly when every subfamily spans at least as many dimensions as
-it has members.
+Let `V` be a finite-dimensional vector space over a division ring `K`, and let `(D_i)_{i ∈ s}`
+be a finite family of subsets of `V`. An *independent transversal* of the family is a choice of
+`f_i ∈ D_i` for every `i ∈ s` such that the vectors `f_i` are linearly independent. Rado's
+theorem, in its linear form, says that an independent transversal exists if and only if every
+subfamily `t ⊆ s` satisfies `|t| ≤ dim span (⋃_{i ∈ t} D_i)`.
 
-The sufficiency proof is the standard induction.  A proper tight subfamily is
-solved first and the remaining problem is passed to the quotient by its span.
-If there is no proper tight subfamily, choose one representative and pass the
-remaining family to the quotient by its line.
+In the proof of the main theorem this is the selection step of the odd case: each vector of a
+basis of a finite space of order-`p` elements comes with a set of admissible images, and an
+injective extension of the partial isomorphism amounts to a linearly independent choice of
+images. `RAPs.BackForth.HeightRado` checks Rado's condition there.
+
+## Main definitions
+
+* `FiniteRado.familySpan D s`: the span of `⋃_{i ∈ s} D_i`.
+* `FiniteRado.ConditionOn D s`: Rado's condition, `|t| ≤ dim span (⋃_{i ∈ t} D_i)` for every
+  `t ⊆ s`.
+* `FiniteRado.HasIndependentTransversalOn D s`: the family `(D_i)_{i ∈ s}` has an independent
+  transversal.
+* `FiniteRado.HasInjectiveRealization b D`: some injective linear map `L : Q → V` sends each
+  vector `b_i` of the basis `b` of `Q` into `D_i`.
+
+## Main statements
+
+* `FiniteRado.conditionOn_of_hasIndependentTransversalOn`: Rado's condition is necessary.
+* `FiniteRado.hasIndependentTransversalOn_of_conditionOn`: Rado's condition is sufficient.
+* `FiniteRado.finite_linear_rado`: the equivalence, for a family indexed by a finite type.
+* `FiniteRado.hasInjectiveRealization_iff`: the same condition characterizes the existence of an
+  injective linear map with prescribed sets of values on a basis.
+
+## Implementation notes
+
+The sufficiency proof is the standard induction on `|s|`. If some nonempty proper subfamily
+`t ⊂ s` is *tight*, that is `dim span (⋃_{i ∈ t} D_i) = |t|`, it is solved first, and the
+remaining family is passed to the quotient of `V` by that span. Otherwise any nonzero vector
+`x ∈ D_{i₀}` is chosen, and the remaining family is passed to the quotient by the line `K x`.
+
+A transversal is a function on the whole index type rather than on the subtype `s`, so that
+restrictions and piecewise combinations need no transport between subtypes.
+
+## References
+
+* R. Rado, *A theorem on independence relations*, Quart. J. Math. Oxford 13 (1942), 83–89.
 -/
-
 noncomputable section
 
 open Function Module Set Submodule
@@ -36,13 +73,14 @@ def familyUnion (D : ι → Set V) (s : Finset ι) : Set V :=
 def familySpan (D : ι → Set V) (s : Finset ι) : Submodule K V :=
   span K (familyUnion D s)
 
-/-- Rado's rank inequalities on all subfamilies of `s`. -/
+/-- **Rado's condition** on the family `(D_i)_{i ∈ s}`: every subfamily `t ⊆ s` satisfies
+`|t| ≤ dim span (⋃_{i ∈ t} D_i)`. -/
 def ConditionOn (D : ι → Set V) (s : Finset ι) : Prop :=
   ∀ t : Finset ι, t ⊆ s → t.card ≤ Module.finrank K (familySpan (K := K) D t)
 
-/-- An independent choice from every access set indexed by `s`.  The selector
-is kept as a function on the ambient index type so that restrictions and
-piecewise combinations do not require transports between subtype functions. -/
+/-- The family `(D_i)_{i ∈ s}` has an independent transversal: there are `f_i ∈ D_i` for
+`i ∈ s` that are linearly independent. The choice `f` is a function on the whole index type;
+its values outside `s` play no role. -/
 def HasIndependentTransversalOn (D : ι → Set V) (s : Finset ι) : Prop :=
   ∃ f : ι → V, (∀ i ∈ s, f i ∈ D i) ∧ LinearIndepOn K f (s : Set ι)
 
@@ -70,7 +108,8 @@ lemma familySpan_union [DecidableEq ι] (D : ι → Set V) (s t : Finset ι) :
   rw [familySpan, familyUnion_union, span_union]
   rfl
 
-/-- Rank-nullity for the image of a subspace in a quotient. -/
+/-- Rank-nullity for the image of a subspace in a quotient:
+`dim ((S + W) / W) + dim (S ∩ W) = dim S`. -/
 lemma finrank_map_mkQ_add_finrank_inf [FiniteDimensional K V]
     (W S : Submodule K V) :
     Module.finrank K (S.map W.mkQ) +
@@ -89,7 +128,8 @@ lemma familySpan_image_mkQ [FiniteDimensional K V]
       (familySpan (K := K) D s).map W.mkQ := by
   simp only [familySpan, familyUnion, Submodule.map_span, Set.image_iUnion₂]
 
-/-- Every independent transversal satisfies the Rado inequalities. -/
+/-- Rado's condition is necessary: if `(D_i)_{i ∈ s}` has an independent transversal, then
+`|t| ≤ dim span (⋃_{i ∈ t} D_i)` for every `t ⊆ s`. -/
 theorem conditionOn_of_hasIndependentTransversalOn [FiniteDimensional K V]
     {D : ι → Set V} {s : Finset ι}
     (h : HasIndependentTransversalOn (K := K) D s) : ConditionOn (K := K) D s := by
@@ -127,8 +167,8 @@ private lemma hasIndependentTransversalOn_of_quotient {D : ι → Set V} {s c : 
     rw [(T.piecewise_eqOn g fC).image_eq]
     exact hfQind.congr fun i hi ↦ by rw [comp_apply, hc hi, hfCQ i hi]
 
-/-- The finite-dimensional linear form of Rado's independent-transversal
-theorem. -/
+/-- Rado's condition is sufficient: if `|t| ≤ dim span (⋃_{i ∈ t} D_i)` for every `t ⊆ s`,
+then `(D_i)_{i ∈ s}` has an independent transversal. -/
 theorem hasIndependentTransversalOn_of_conditionOn [FiniteDimensional K V]
     {D : ι → Set V} {s : Finset ι}
     (hcond : ConditionOn (K := K) D s) :
@@ -136,12 +176,16 @@ theorem hasIndependentTransversalOn_of_conditionOn [FiniteDimensional K V]
   classical
   induction hn : s.card using Nat.strong_induction_on generalizing V ι s D with
   | h n ih =>
+      -- The empty family has the empty transversal.
       rcases s.eq_empty_or_nonempty with rfl | ⟨i0, hi0⟩
       · exact ⟨fun _ ↦ 0, by simp, by simp⟩
       by_cases htight : ∃ t : Finset ι,
           t ⊂ s ∧ t.Nonempty ∧
             Module.finrank K (familySpan (K := K) D t) = t.card
-      · obtain ⟨t, hts, htne, htight⟩ := htight
+      · -- Case 1: a nonempty proper subfamily `t` is tight. Solve `t` by induction; the
+        -- chosen vectors span `W = span (⋃_{i ∈ t} D_i)`. The rest of the family satisfies
+        -- Rado's condition in `V / W` by rank-nullity, so it is solved there and glued on.
+        obtain ⟨t, hts, htne, htight⟩ := htight
         obtain ⟨fT, hfTD, hfTind⟩ := ih t.card (hn ▸ Finset.card_lt_card hts)
           (fun u hut ↦ hcond u (hut.trans hts.1)) rfl
         set W := familySpan (K := K) D t with hW
@@ -166,7 +210,10 @@ theorem hasIndependentTransversalOn_of_conditionOn [FiniteDimensional K V]
           (by rw [← Finset.coe_union, Finset.union_sdiff_of_subset hts.1]) ?_
         rw [hTspan]
         exact ih _ (hn ▸ Finset.card_lt_card (Finset.sdiff_ssubset hts.1 htne)) hcond_c rfl
-      · obtain ⟨x, hxD, hx0⟩ : ∃ x ∈ D i0, x ≠ 0 := by
+      · -- Case 2: no nonempty proper subfamily is tight. Choose a nonzero `x ∈ D_{i₀}`; every
+        -- nonempty subfamily of the rest loses at most one dimension in `V / K x`, which its
+        -- strict inequality absorbs.
+        obtain ⟨x, hxD, hx0⟩ : ∃ x ∈ D i0, x ≠ 0 := by
           by_contra! h
           have hsingle := hcond {i0} (by simp [hi0])
           rw [show familySpan (K := K) D {i0} = ⊥ from span_eq_bot.2 fun y hy ↦
@@ -196,17 +243,17 @@ theorem hasIndependentTransversalOn_of_conditionOn [FiniteDimensional K V]
         rw [Set.image_singleton]
         exact ih _ (hn ▸ Finset.card_lt_card (Finset.erase_ssubset hi0)) hcond_c rfl
 
-/-- Rado's condition for a family indexed by a finite type. -/
+/-- Rado's condition for a family indexed by a finite type: `ConditionOn` on all of `ι`. -/
 def Condition [Fintype ι] (D : ι → Set V) : Prop :=
   ConditionOn (K := K) D Finset.univ
 
-/-- An independent transversal for a family indexed by a finite type. -/
+/-- The family `(D_i)_{i ∈ ι}`, indexed by a finite type, has an independent transversal. -/
 def HasIndependentTransversal [Fintype ι] (D : ι → Set V) : Prop :=
   HasIndependentTransversalOn (K := K) D Finset.univ
 
-/-- **Finite linear Rado theorem.**  A finite family of subsets of a
-finite-dimensional vector space has an independent transversal iff every
-subfamily spans at least its cardinality. -/
+/-- **Rado's theorem** (linear form). A finite family `(D_i)` of subsets of a
+finite-dimensional vector space has an independent transversal if and only if
+`|t| ≤ dim span (⋃_{i ∈ t} D_i)` for every subfamily `t`. -/
 theorem finite_linear_rado [Fintype ι] [FiniteDimensional K V]
     (D : ι → Set V) :
     HasIndependentTransversal (K := K) D ↔ Condition (K := K) D :=
@@ -217,15 +264,15 @@ section BasisRealization
 
 variable {Q : Type x} [AddCommGroup Q] [Module K Q]
 
-/-- A full-rank realization of access sets, expressed intrinsically as an
-injective linear map whose value on each source basis vector lies in the
-corresponding access set. -/
+/-- Given a basis `b` of `Q` indexed by a finite type, an *injective realization* of the
+family `(D_i)` is an injective linear map `L : Q → V` with `L (b i) ∈ D_i` for every `i`. -/
 def HasInjectiveRealization [Fintype ι] (b : Basis ι K Q)
     (D : ι → Set V) : Prop :=
   ∃ L : Q →ₗ[K] V, Function.Injective L ∧ ∀ i, L (b i) ∈ D i
 
-/-- Rado's independent transversal is equivalently an injective linear map on
-the source space with the prescribed access sets on a basis. -/
+/-- An injective linear map `L : Q → V` with `L (b i) ∈ D_i` on a basis `b` of `Q` exists if
+and only if `(D_i)` satisfies Rado's condition. Such a map is the same thing as an independent
+transversal `f_i = L (b i)`. -/
 theorem hasInjectiveRealization_iff [Fintype ι] [FiniteDimensional K V]
     [SMulCommClass K K V]
     (b : Basis ι K Q) (D : ι → Set V) :

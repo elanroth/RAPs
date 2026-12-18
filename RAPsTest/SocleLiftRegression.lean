@@ -1,10 +1,20 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.SocleLift
 
 /-!
-# Socle-lift regression tests
+# Lifting the selector to the socles
 
-These compile-time checks pin the algebraic bridge from the room selector to
-the actual `p`-socles.
+The selector chosen by Rado's theorem is a map of rooms
+`P_0(B) / (F ∩ P_0(B)) → P_0(A) / (E ∩ P_0(A))`. This file pins the statements that lift it
+to an injective linear map `P_0(B) → P_0(A)` that agrees with `φ` on `F ∩ P_0(B)`, induces
+the selector on rooms, and preserves every height relation `x - e ∈ p^β B` with `e ∈ F`.
+It also pins the route from the room–kernel budget to such a lift. The test fails if the
+lift loses injectivity, compatibility with `φ` or with the selector, or the height
+condition.
 -/
 
 noncomputable section
@@ -20,6 +30,8 @@ variable [DivisionRing K]
 variable [AddCommGroup V] [Module K V]
 variable [AddCommGroup W] [Module K W]
 
+/-- A map `U → W` with values in `T` and a map `V/U → W/T` lift together to a map
+`V → W` compatible with both. -/
 example (U : Submodule K V) (T : Submodule K W)
     (g : U →ₗ[K] W) (hg : ∀ u, g u ∈ T)
     (L : (V ⧸ U) →ₗ[K] (W ⧸ T)) :
@@ -35,8 +47,8 @@ variable (p : ℕ) [Fact p.Prime]
 variable {A B : Type u} [AddCommGroup A] [AddCommGroup B]
 variable {F : AddSubgroup B} {E : AddSubgroup A}
 
-/-- Injectivity of the marked map and room selector lifts to the full source
-socle. -/
+/-- If `φ` and the selector `L` are injective, they lift together to an injective map of
+socles. -/
 example (φ : F →+ E) (hφ : Function.Injective φ)
     (L : room p F 0 →ₗ[ZMod p] room p E 0)
     (hL : Function.Injective L) :
@@ -51,6 +63,7 @@ variable {ι : Type v} [Fintype ι]
 variable [FiniteDimensional (ZMod p) (room p F 0)]
 variable [FiniteDimensional (ZMod p) (room p E 0)]
 
+/-- The height relations `x - e ∈ p^β B` are preserved also in the form `x + e`. -/
 example (φ : F →+ E)
     (Φ : pSocleAt p 0 (G := B) →ₗ[ZMod p] pSocleAt p 0 (G := A))
     (hΦ : SocleLift.IsMarkedHeightFloor p φ Φ)
@@ -59,7 +72,8 @@ example (φ : F →+ E)
     (Φ x : A) + (φ e : A) ∈ ulmSubgroup p β :=
   SocleLift.IsMarkedHeightFloor.add_mem p hΦ β x e hxe
 
-/-- D-23's budget reaches an injective algebraic map on the actual socle. -/
+/-- The room–kernel budget gives an injective selector `L` with values in the access sets,
+and an injective lift of it to the socles. -/
 example (φ : F →+ E) (hφ : Function.Injective φ)
     (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (room p F 0))
@@ -81,8 +95,8 @@ example (φ : F →+ E) (hφ : Function.Injective φ)
   SocleLift.exists_injective_socle_lift_of_budget
     p φ hφ hfloor b r hcompat hbudget
 
-/-- The selected quotient map lifts injectively while preserving every marked
-height equation. -/
+/-- An injective selector with values in the access sets lifts to an injective map of
+socles that preserves every height relation with `F`. -/
 example (φ : F →+ E) (hφ : Function.Injective φ)
     (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (room p F 0))
@@ -102,7 +116,7 @@ example (φ : F →+ E) (hφ : Function.Injective φ)
   SocleLift.exists_injective_heightCompatible_socle_lift
     p φ hφ hfloor b r hcompat L hL haccess
 
-/-- D-23's budget reaches the full injective height-compatible socle lift. -/
+/-- The room–kernel budget gives an injective, height-compatible lift to the socles. -/
 example (φ : F →+ E) (hφ : Function.Injective φ)
     (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (room p F 0))

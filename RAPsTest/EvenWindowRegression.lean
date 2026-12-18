@@ -1,20 +1,32 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.EvenFiniteExtension
 import RAPs.BackForth.LimitRestriction
 import RAPs.BackForth.Necessity
 import RAPs.BackForth.OddFiniteExtension
 
 /-!
-# Even-window specification regressions
+# The window inequalities of the even case
 
-These examples pin the two source-facing comparison orientations separately.
-They are intentionally type-level regressions: swapping either ambient group
-or either marked subgroup changes the proposition being asserted.
+On the window `ω·α ≤ β < ω·α + ω` the even condition compares invariants of the two groups
+and of the two marked subgroups, and the comparisons run in different directions. This file
+pins the direction of each inequality, namely `f_β(H, ⟨b̄⟩) ≤ f_β(G, ⟨ā⟩)` for Hill
+invariants and `dim R_β(G, ⟨ā⟩) ≤ dim R_β(H, ⟨b̄⟩)` for rooms, and, in the crossed
+strengthening, `f_β(H) ≤ f_β(G)` for Ulm invariants and the marked-graded invariant of
+`⟨ā⟩` at most that of `⟨b̄⟩`; it also pins the conversions between the even condition,
+its strengthening and the odd condition, and the necessity of the even condition at
+`α = 0`. Swapping a group or a marked subgroup in any of these statements makes this file
+fail.
 -/
 
 open Ordinal Cardinal
 
 universe u
 
+/-- Crossed window: the Ulm invariants of `H` are bounded by those of `G`. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {base cap : Ordinal.{0}} {E : AddSubgroup G} {F : AddSubgroup H}
@@ -23,6 +35,8 @@ example {p : ℕ} [Fact p.Prime]
     ulmInvariant p β (G := H) ≤ ulmInvariant p β (G := G) :=
   C.absolute β hbase hcap
 
+/-- Crossed window: the marked-graded invariants of `E ≤ G` are bounded by those of
+`F ≤ H`. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {base cap : Ordinal.{0}} {E : AddSubgroup G} {F : AddSubgroup H}
@@ -31,8 +45,8 @@ example {p : ℕ} [Fact p.Prime]
     markedGradedInvariant p E β ≤ markedGradedInvariant p F β :=
   C.marked β hbase hcap
 
-/-- The exact candidate keeps its two orientations explicit and independent of
-the historical crossed package. -/
+/-- Even window: Hill invariants of `F ≤ H` are bounded by those of `E ≤ G`, and rooms of
+`E` by those of `F`. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {base cap : Ordinal.{0}} {E : AddSubgroup G} {F : AddSubgroup H}
@@ -42,8 +56,7 @@ example {p : ℕ} [Fact p.Prime]
       roomInvariant p E β ≤ roomInvariant p F β :=
   ⟨C.hill_forward β hbase hcap, C.room_reverse β hbase hcap⟩
 
-/-- Exact-even data exposes the same cutoff filtration equivalence as the
-strong package, but makes no unproved conversion claim between the packages. -/
+/-- Even data gives a tuple isomorphism preserving heights below `ω·α + ω`. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -52,8 +65,8 @@ example {p : ℕ} [Fact p.Prime]
     IsHeightPresBelowOn p C.iso.equiv.toAddMonoidHom (ω * α + ω) :=
   C.isHeightPresBelowOn_cap p hG hH
 
-/-- Exact-even data answers every finite outer challenge with the reversed odd
-predecessor package required by the successor relation. -/
+/-- For countable groups, even data answers every finite challenge from `H` with odd data
+in the reverse orientation. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -64,8 +77,7 @@ example {p : ℕ} [Fact p.Prime]
   AlgebraicBFConditions.evenFiniteTupleOddResponses_of_evenData
     p hG hH C
 
-/-- Exact-even data implies the even successor once odd sufficiency is known
-at the predecessor rank. -/
+/-- Even data gives `≤_{2α+2}` once odd sufficiency is known at `2α + 1`. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -78,9 +90,8 @@ example {p : ℕ} [Fact p.Prime]
   AlgebraicBFConditions.bf_even_of_evenData_of_oddSufficiency
     p hG hH C hOdd
 
-/-- The old package has a single guarded adapter to the exact package; callers
-must provide genuine Hill and room equalities rather than treating
-marked-graded equality as a substitute. -/
+/-- Strong even data gives even data once equality of the Hill invariants and of the rooms
+on the window is supplied; equality of marked-graded invariants is not enough. -/
 noncomputable example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -93,8 +104,8 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     AlgBFEvenCondData p hG hH α a b :=
   C.toEvenCondData_of_windowEq p hG hH hhill hroom
 
-/-- The compiled overhang bridge discharges both equality hypotheses for the
-established crossed package in countable reduced ambient groups. -/
+/-- For countable groups, strong even data gives even data outright: the overhang
+comparison supplies both equalities. -/
 noncomputable example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -104,8 +115,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     AlgBFEvenCondData p hG hH α a b :=
   C.toEvenCondData p hG hH
 
-/-- Rank two now supplies the exact-even candidate at the base without the
-rejected opposite marked-graded hypothesis. -/
+/-- For countable groups, `≤_2` implies the even condition at `α = 0`. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -115,8 +125,9 @@ example {p : ℕ} [Fact p.Prime]
     AlgBFEvenCond p hG hH 0 a b :=
   AlgBFNecessity.even_zero_of_bfRel_two p hG hH h
 
-/-- The finite-mark transfer is independent of reducedness, countability, and
-the back-and-forth relation. -/
+/-- Across an isomorphism of finite marked subgroups preserving heights below `θ`, equal
+Ulm invariants at `γ < θ` are equivalent to equal marked-graded invariants; no
+reducedness, countability or back-and-forth relation is assumed. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H)
@@ -131,8 +142,7 @@ example {p : ℕ} [Fact p.Prime]
   markedGradedInvariant_eq_iff_of_finiteHeightEquiv
     p F E hF φ θ hφ γ hγ
 
-/-- Limit algebraic data restricts independently of the unfinished global
-limit biconditional. -/
+/-- The limit condition at `α` implies the limit condition at every `β ≤ α`. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -142,8 +152,8 @@ example {p : ℕ} [Fact p.Prime]
     AlgBFLimitCond p hG hH β a b :=
   C.antitone p hG hH hβα
 
-/-- Once room domination is supplied, even data yields odd data with no
-remaining jump-kernel hypothesis. -/
+/-- Strong even data together with `dim R_β(H, ⟨b̄⟩) ≤ dim R_β(G, ⟨ā⟩)` on the window gives
+odd data: the jump kernel vanishes there. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -154,8 +164,8 @@ example {p : ℕ} [Fact p.Prime]
     Nonempty (AlgBFOddCondData p hG hH α a b) :=
   ⟨C.toOddData_of_roomDom p hG hH hroom⟩
 
-/-- For finite tuple marks, the crossed inequalities themselves collapse to
-pointwise equalities on the even window. -/
+/-- For the finite marked subgroups `⟨ā⟩` and `⟨b̄⟩`, the crossed inequalities are
+equalities on the window. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -167,8 +177,7 @@ example {p : ℕ} [Fact p.Prime]
         markedGradedInvariant p (tupleSubgroup b) β :=
   C.window_eq p hG hH β hbase hcap
 
-/-- The local room calculation is an exact one-step decomposition, independent
-of countability, reducedness, and the global back-and-forth relation. -/
+/-- `dim R_β(G, E) = (marked-graded invariant at β) + dim R_{β+1}(G, E)`, for any group. -/
 example {p : ℕ} [Fact p.Prime]
     {G : Type u} [AddCommGroup G]
     (E : AddSubgroup G) (β : Ordinal.{0}) :
@@ -176,8 +185,8 @@ example {p : ℕ} [Fact p.Prime]
       roomInvariant p E β :=
   markedGradedInvariant_add_roomInvariant_succ p E β
 
-/-- The short-length branch closes internally: common bounded length plus the
-even-window data already forces equality of the two rooms. -/
+/-- If both groups have the same length `< ω·α + ω`, strong even data forces equal rooms
+on the window. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -192,8 +201,7 @@ example {p : ℕ} [Fact p.Prime]
       roomInvariant p (tupleSubgroup a) β :=
   C.roomInvariant_eq_of_shortLengths p hG hH hshort β hbase hcap
 
-/-- The finite-socle compactness lemma now closes the long branch internally,
-so even data converts to odd data without an external room hypothesis. -/
+/-- For countable groups, strong even data gives odd data, with no hypothesis on rooms. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -203,8 +211,7 @@ example {p : ℕ} [Fact p.Prime]
     Nonempty (AlgBFOddCondData p hG hH α a b) :=
   ⟨C.toOddData p hG hH⟩
 
-/-- The crossed presentation does not make even data directional after finite
-mark cancellation: it also yields odd data with the ambient groups swapped. -/
+/-- Strong even data also gives odd data with the two groups swapped. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -214,8 +221,8 @@ example {p : ℕ} [Fact p.Prime]
     Nonempty (AlgBFOddCondData p hH hG α b a) :=
   ⟨C.toOddDataSymm p hG hH⟩
 
-/-- The bounded successor response is packaged as corrected crossed even data
-before any back-and-forth characterization theorem is invoked. -/
+/-- When `λ_G < ω·(δ + 1) + ω`, odd data at `δ + 1` answers every finite challenge from `H`
+with strong even data at `δ` in the reverse orientation. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -231,8 +238,8 @@ example {p : ℕ} [Fact p.Prime]
   AlgebraicBFConditions.exists_finiteTuple_evenPredecessorData_of_oddData_of_boundedTarget
     p hG hH C hGcap d
 
-/-- The successor relation wrapper consumes only a one-directional even
-induction hypothesis; no global biconditional is smuggled into the assembly. -/
+/-- In the same case, odd data at `δ + 1` gives `≤_{2(δ+1)+1}` from strong even
+sufficiency at `δ` alone; no characterization theorem is assumed. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]

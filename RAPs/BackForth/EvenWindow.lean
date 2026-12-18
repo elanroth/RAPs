@@ -1,47 +1,67 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.JumpSpace
 
 /-!
-# The crossed invariant package at an even back-and-forth window
+# The window clause of the even case
 
-The theorem of record has two comparisons on a half-open interval.  They run
-in opposite directions:
+In the even case `γ = 2α + 2` of the main theorem, one clause compares invariants of the two
+marked groups at every `β` in the window `[ω·α, ω·α + ω)`. This file defines two such
+comparisons on a half-open interval `[base, cap)`, for groups `G` (left side of the relation,
+marked by `E`) and `H` (right side, marked by `F`).
 
-* the absolute Ulm invariant of the right-hand ambient group is at most that
-  of the left-hand ambient group;
-* the marked-graded invariant of the left-hand marked subgroup is at most that
-  of the right-hand marked subgroup.
+* `EvenWindowHillRoom`: the Hill invariants satisfy `f_β(H, F) ≤ f_β(G, E)` and the rooms
+  satisfy `dim R_β(G, E) ≤ dim R_β(H, F)`. This is the window of the even condition
+  `AlgBFEvenCond`, which is equivalent to the even relation (`bf_even_iff_algebraic`).
+* `EvenWindowCrossed`: the Ulm invariants satisfy `f_β(H) ≤ f_β(G)`, and the marked-graded
+  invariant `dim (P_β / (P_{β+1} + (E ∩ P_β)))` of `(G, E)` is at most that of `(H, F)`.
+  This is the window of the strengthening
+  `AlgBFEvenStrongCond`, which is sufficient for the even relation but not necessary
+  (`bf_even_of_strong_algebraic`).
 
-This source-facing package is intentionally separate from any standard-Hill
-reformulation.  With finite marks and exact marked heights the crossed package
-can be converted to Hill equality, but one-sided Hill domination alone is not
-an equivalent replacement.
+The two comparisons in each structure run in opposite directions, and each is stored as a
+separately named field.
+
+## Main definitions
+
+* `EvenWindowHillRoom p base cap E F`: Hill domination and reverse room domination on
+  `[base, cap)`.
+* `EvenWindowCrossed p base cap E F`: Ulm domination and reverse marked-graded domination on
+  `[base, cap)`.
+
+## Main statements
+
+* `EvenWindowHillRoom.of_eq`, `EvenWindowCrossed.of_eq`: equality of the two families of
+  invariants on the interval gives the window.
 -/
-
 open Ordinal Cardinal
 
 universe u
 
 variable (p : ℕ) [Fact p.Prime]
 
-/-- The two oppositely oriented comparisons in an even window `[base, cap)`.
-
-`G` is the left side of the relation, marked by `E`; `H` is the right side,
-marked by `F`.  Naming both fields explicitly prevents an orientation error
-from being hidden inside a larger algebraic condition. -/
+/-- The window of the strengthened even condition on `[base, cap)`: for every `β` in the
+interval, `f_β(H) ≤ f_β(G)` for the Ulm invariants, and
+`dim (P_β(G) / (P_{β+1}(G) + (E ∩ P_β))) ≤ dim (P_β(H) / (P_{β+1}(H) + (F ∩ P_β)))` for the
+marked-graded invariants. Here `G`, marked by `E`, is the left side of the relation and `H`,
+marked by `F`, the right side. -/
 structure EvenWindowCrossed
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (base cap : Ordinal.{0}) (E : AddSubgroup G) (F : AddSubgroup H) : Prop where
-  /-- Absolute comparison: right ambient Ulm is bounded by left ambient Ulm. -/
+  /-- The Ulm invariants of `H` are at most those of `G`. -/
   absolute : ∀ β : Ordinal.{0}, base ≤ β → β < cap →
     ulmInvariant p β (G := H) ≤ ulmInvariant p β (G := G)
-  /-- Relative comparison: left marked-graded is bounded by right marked-graded. -/
+  /-- The marked-graded invariants of `(G, E)` are at most those of `(H, F)`. -/
   marked : ∀ β : Ordinal.{0}, base ≤ β → β < cap →
     markedGradedInvariant p E β ≤ markedGradedInvariant p F β
 
 namespace EvenWindowCrossed
 
-/-- Pointwise equality of both invariant families is stronger than, and
-packages directly into, the crossed window. -/
+/-- Equality of the Ulm invariants and of the marked-graded invariants on `[base, cap)`
+gives the crossed window. -/
 theorem of_eq
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {base cap : Ordinal.{0}} {E : AddSubgroup G} {F : AddSubgroup H}
@@ -55,23 +75,24 @@ theorem of_eq
 
 end EvenWindowCrossed
 
-/-- The exact-even window: standard Hill domination in the response direction,
-together with reverse cumulative-room domination.  This remains separate from
-`EvenWindowCrossed`, whose converse is false in countable ambient groups. -/
+/-- The window of the even condition on `[base, cap)`: for every `β` in the interval,
+`f_β(H, F) ≤ f_β(G, E)` for the Hill invariants and `dim R_β(G, E) ≤ dim R_β(H, F)` for the
+rooms. Here `G`, marked by `E`, is the left side of the relation and `H`, marked by `F`, the
+right side. -/
 structure EvenWindowHillRoom
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (base cap : Ordinal.{0}) (E : AddSubgroup G) (F : AddSubgroup H) : Prop where
-  /-- Standard Hill of the right marked pair is bounded by that of the left. -/
+  /-- The Hill invariants of `(H, F)` are at most those of `(G, E)`. -/
   hill_forward : ∀ β : Ordinal.{0}, base ≤ β → β < cap →
     hillInvariant p F β ≤ hillInvariant p E β
-  /-- Remaining room of the left marked pair is bounded by that of the right. -/
+  /-- The rooms of `(G, E)` are at most those of `(H, F)`. -/
   room_reverse : ∀ β : Ordinal.{0}, base ≤ β → β < cap →
     roomInvariant p E β ≤ roomInvariant p F β
 
 namespace EvenWindowHillRoom
 
-/-- Pointwise equality of both exact-even invariant families packages into the
-exact window. -/
+/-- Equality of the Hill invariants and of the rooms on `[base, cap)` gives the window of the
+even condition. -/
 theorem of_eq
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {base cap : Ordinal.{0}} {E : AddSubgroup G} {F : AddSubgroup H}

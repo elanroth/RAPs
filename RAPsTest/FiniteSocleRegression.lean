@@ -1,18 +1,24 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.PGroups.FiniteSocle
 
 /-!
-# Finite-socle regressions
+# Finite socles
 
-These type-level checks pin the two classical interfaces used by the even
-window's long branch, separately from the room and back-and-forth assembly.
+This file pins the hypotheses of the two facts about finite socles used in the even case:
+a reduced `p`-group with finite socle is finite, and consequently `P_β` is infinite whenever
+`β + ω ≤ λ_G`. Neither needs countability. The test fails if either statement acquires a
+hypothesis (countability, finiteness of the group) or changes its conclusion.
 -/
 
 open Ordinal
 
 universe u
 
-/-- The compactness theorem has exactly the reduced-primary and finite-socle
-hypotheses; countability is not needed. -/
+/-- A reduced `p`-group with finite socle is finite; countability is not assumed. -/
 example {p : ℕ} [Fact p.Prime]
     {G : Type u} [AddCommGroup G]
     (hG : IsReducedPGroup p G)
@@ -20,8 +26,8 @@ example {p : ℕ} [Fact p.Prime]
     Finite G :=
   finite_of_finite_pSocle p hG hP
 
-/-- Its Ulm-tail consequence is the precise omega-boundary statement consumed
-by `EvenToOdd.lean`. -/
+/-- If `β + ω ≤ λ_G` then `P_β` is infinite: otherwise `p^β G` would be finite and the
+length would end before `β + ω`. -/
 example {p : ℕ} [Fact p.Prime]
     {G : Type u} [AddCommGroup G]
     (hG : IsReducedPGroup p G) (β : Ordinal.{0})

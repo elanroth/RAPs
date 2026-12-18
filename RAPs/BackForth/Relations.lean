@@ -1,30 +1,65 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import Mathlib.Tactic.NormNum.Ordinal
 import RAPs.Scott.Tuples
 
 /-!
-# Back-and-forth relations for abelian p-groups
+# Back-and-forth relations between tuples in abelian groups
 
-We formalize the back-and-forth relations from Alvir–Csima–MacLean (ACM),
-which characterize when two tuples in reduced abelian p-groups are
-ordinal-indexed back-and-forth equivalent.
+For abelian groups `G`, `H` and tuples `ā = (a₁, …, aₖ)` in `G` and `b̄ = (b₁, …, bₖ)` in `H` of
+the same length, this file defines the back-and-forth relations `(G, ā) ≤_γ (H, b̄)`, indexed by
+countable ordinals `γ`, by recursion on `γ`:
 
-## The back-and-forth relations
+* `(G, ā) ≤_0 (H, b̄)` when `ā` and `b̄` satisfy the same quantifier-free formulas, that is, when
+  `aᵢ ↦ bᵢ` extends to an isomorphism `⟨ā⟩ ≅ ⟨b̄⟩` of the generated subgroups;
+* `(G, ā) ≤_{γ+1} (H, b̄)` when for every finite tuple `d̄` in `H` there is a tuple `c̄` in `G` of
+  the same length with `(H, b̄d̄) ≤_γ (G, āc̄)`: the challenge is posed in the right-hand group,
+  answered in the left-hand group, and the two groups change places;
+* at a nonzero limit `γ`, `(G, ā) ≤_γ (H, b̄)` when `(G, ā) ≤_β (H, b̄)` for every `β < γ`.
 
-Fix countable reduced abelian p-groups G and H.
-For tuples ā = (a₁,…,aₖ) in G and b̄ = (b₁,…,bₖ) in H:
+For `γ > 0` this agrees with the definition of Alvir, Csima and MacLean, which asks for an answer
+`c̄` at every rank `γ' < γ` at once (`bfRel_positive_iff`). For abelian `p`-groups and `γ ≥ 1`
+they are the back-and-forth relations of Ash and Knight, under which `(G, ā) ≤_γ (H, b̄)` says
+that every infinitary `Σ_γ` formula true of `b̄` in `H` is true of `ā` in `G`; no logic is
+formalized here. The relations need no hypothesis on the groups. Their algebraic
+characterization for countable reduced abelian `p`-groups is
+`RAPs.BackForth.Characterization`.
 
-  (G, ā) ≤_α (H, b̄)  ("ā is α-back-and-forth below b̄")
+## Main definitions
 
-is defined by ordinal recursion:
-- (G, ā) ≤_0 (H, b̄) iff the map aᵢ ↦ bᵢ extends to an isomorphism
-  of generated subgroups (equivalently, the tuples have the same atomic diagram).
-- (G, ā) ≤_{α+1} (H, b̄) iff for every finite tuple c̄ from H there is a
-  matching tuple d̄ from G with (H, b̄c̄) ≤_α (G, ād̄). The structures reverse
-  at every successor.
-- At a nonzero limit λ, the relation holds iff it holds at every α < λ.
+* `BFBase k a b`: the rank-zero relation, an isomorphism `⟨ā⟩ ≅ ⟨b̄⟩` with `aᵢ ↦ bᵢ`.
+* `BFRel γ k a b`: the relation `(G, ā) ≤_γ (H, b̄)` between `k`-tuples.
+* `BFRelReverse γ k b a`: the relation `(H, b̄) ≤_γ (G, ā)` built in the same recursion; it agrees
+  with `BFRel` for the swapped groups (`bfRelReverse_iff_bfRel_swap`).
+
+## Main statements
+
+* `bfRel_zero`, `bfRel_succ`, `bfRel_limit`: the three defining equations.
+* `bfRel_positive_iff`: the relation at a positive rank in the form of Alvir, Csima and MacLean.
+* `bfRel_antitone`: `≤_γ` implies `≤_β` for `β ≤ γ`.
+* `bfRel_reindex`: the relations pass to any selection of coordinates.
+* `bfRel_symm_of_isSuccLimit`: at a nonzero limit rank the relation is symmetric.
+* `tupleIsoMap_of_bfRel`: every relation yields the isomorphism `⟨b̄⟩ ≅ ⟨ā⟩`.
+* `Ordinal.zero_odd_even_limit_cases`: every ordinal is `0`, `2α + 1`, `2α + 2` or a nonzero
+  limit, the case split of the characterization.
+
+## Implementation notes
+
+A `k`-tuple is a function `Fin k → G`, and `Fin.append` concatenates tuples. Since a successor
+step consults the relation of the previous rank with the groups swapped, the relation and its
+mirror image are defined together, as a pair, by `Ordinal.limitRecOn`. Ranks live in
+`Ordinal.{0}`, which contains every countable ordinal. `2 * α` is the ordinal product with `2` on
+the left, so `2 * α = α` when `α` is a limit (`Ordinal.two_mul_eq_self_of_isSuccLimit`).
 
 ## References
-- Alvir–Csima–MacLean, "Scott complexity of countable reduced abelian p-groups"
+
+* R. Alvir, B. F. Csima and L. MacLean, *Scott complexity of reduced abelian `p`-groups*,
+  Ann. Pure Appl. Logic 177 (2026).
+* C. J. Ash and J. F. Knight, *Computable Structures and the Hyperarithmetical Hierarchy*,
+  Elsevier, 2000, Section 15.1.
 -/
 
 open Ordinal
@@ -38,21 +73,22 @@ variable {H : Type u} [AddCommGroup H]
 
 /-! ### Base relation -/
 
-/-- The base back-and-forth relation: the tuples have the same atomic diagram,
-equivalently the map `aᵢ ↦ bᵢ` extends to an isomorphism of their generated
-subgroups. Ambient heights are not atomic data and enter only at later stages. -/
+/-- The rank-zero back-and-forth relation: the map `aᵢ ↦ bᵢ` extends to an isomorphism
+`⟨ā⟩ ≅ ⟨b̄⟩` of the generated subgroups, equivalently `ā` and `b̄` satisfy the same
+quantifier-free formulas. Heights in the ambient groups play no role at rank zero. -/
 def BFBase (k : ℕ) (a : Fin k → G) (b : Fin k → H) : Prop :=
   ∃ φ : AddSubgroup.closure (Set.range a) ≃+ AddSubgroup.closure (Set.range b),
     ∀ i : Fin k,
       φ ⟨a i, AddSubgroup.subset_closure (Set.mem_range_self i)⟩ =
         ⟨b i, AddSubgroup.subset_closure (Set.mem_range_self i)⟩
 
-/-- The atomic-diagram relation is symmetric. -/
+/-- The rank-zero relation is symmetric. -/
 theorem BFBase.symm {k : ℕ} {a : Fin k → G} {b : Fin k → H} :
     BFBase k a b → BFBase k b a :=
   fun ⟨φ, hφ⟩ ↦ ⟨φ.symm, fun i ↦ φ.symm_apply_eq.2 (hφ i).symm⟩
 
-/-- Atomic diagrams restrict to any selected list of tuple coordinates. -/
+/-- The rank-zero relation passes to any selection of coordinates `i ↦ e i`, repetitions
+allowed. -/
 theorem BFBase.reindex
     {n m : ℕ} {a : Fin n → G} {b : Fin n → H}
     (e : Fin m → Fin n) :
@@ -65,8 +101,8 @@ theorem BFBase.reindex
 private abbrev BFRelation (G H : Type u) :=
   (k : ℕ) → (Fin k → G) → (Fin k → H) → Prop
 
-/-- The two orientations are defined together so that a successor can reverse them.
-The first component is `G → H`; the second is `H → G`. -/
+/-- The relations `≤_α` from `G` to `H` (first component) and from `H` to `G` (second component),
+defined together because a successor step of each consults the other. -/
 private noncomputable def bfRelPair :
     (α : Ordinal.{0}) → BFRelation G H × BFRelation H G :=
   fun α =>
@@ -84,17 +120,21 @@ private noncomputable def bfRelPair :
         ⟨(fun k a b => ∀ β (hβ : β < α), (prev β hβ).1 k a b),
           (fun k b a => ∀ β (hβ : β < α), (prev β hβ).2 k b a)⟩)
 
-/-- The ordinal-indexed directional back-and-forth preorder on tuples.
-At successors the structures reverse; at nonzero limits it is the intersection
-of all earlier relations in the same orientation. -/
+/-- The **back-and-forth relation** `(G, ā) ≤_α (H, b̄)`, written `BFRel α k a b` for `k`-tuples
+`a` in `G` and `b` in `H`. At rank `0` it is `BFBase`; at `α + 1` every finite challenge `d̄` in
+`H` has an answer `c̄` in `G` with `(H, b̄d̄) ≤_α (G, āc̄)`; at a nonzero limit it is the
+conjunction of all lower ranks. -/
 noncomputable def BFRel (α : Ordinal.{0}) : BFRelation G H :=
   (bfRelPair (G := G) (H := H) α).1
 
-/-- The reverse orientation paired with `BFRel`. It is exposed so the successor
-equation states, and regression-tests, the required structure reversal directly. -/
+/-- The relation `(H, b̄) ≤_α (G, ā)` in the opposite direction, the second component of the
+simultaneous recursion that defines `BFRel`. It is equivalent to `BFRel` for the swapped groups
+(`bfRelReverse_iff_bfRel_swap`), and it appears on the right of the successor equation
+`bfRel_succ`. -/
 noncomputable def BFRelReverse (α : Ordinal.{0}) : BFRelation H G :=
   (bfRelPair (G := G) (H := H) α).2
 
+/-- At rank zero the relation is the isomorphism of generated subgroups. -/
 @[simp] theorem bfRel_zero (k : ℕ) (a : Fin k → G) (b : Fin k → H) :
     BFRel 0 k a b ↔ BFBase k a b := by
   simp [BFRel, bfRelPair]
@@ -103,6 +143,8 @@ noncomputable def BFRelReverse (α : Ordinal.{0}) : BFRelation H G :=
     BFRelReverse 0 k b a ↔ BFBase k b a := by
   simp [BFRelReverse, bfRelPair]
 
+/-- The successor equation: `(G, ā) ≤_{α+1} (H, b̄)` iff every challenge `c̄` in `H` has an
+answer `d̄` in `G` with `(H, b̄c̄) ≤_α (G, ād̄)`. -/
 @[simp] theorem bfRel_succ
     (α : Ordinal.{0}) (k : ℕ) (a : Fin k → G) (b : Fin k → H) :
     BFRel (Order.succ α) k a b ↔
@@ -111,6 +153,7 @@ noncomputable def BFRelReverse (α : Ordinal.{0}) : BFRelation H G :=
   unfold BFRel BFRelReverse bfRelPair
   rw [Order.succ_eq_add_one, Ordinal.limitRecOn_add_one]
 
+/-- The successor equation for the reverse relation, with the roles of the groups exchanged. -/
 @[simp] theorem bfRelReverse_succ
     (α : Ordinal.{0}) (k : ℕ) (b : Fin k → H) (a : Fin k → G) :
     BFRelReverse (Order.succ α) k b a ↔
@@ -119,6 +162,7 @@ noncomputable def BFRelReverse (α : Ordinal.{0}) : BFRelation H G :=
   unfold BFRel BFRelReverse bfRelPair
   rw [Order.succ_eq_add_one, Ordinal.limitRecOn_add_one]
 
+/-- At a nonzero limit `o`, `(G, ā) ≤_o (H, b̄)` iff `(G, ā) ≤_β (H, b̄)` for every `β < o`. -/
 @[simp] theorem bfRel_limit
     (o : Ordinal.{0}) (ho : Order.IsSuccLimit o)
     (k : ℕ) (a : Fin k → G) (b : Fin k → H) :
@@ -126,6 +170,7 @@ noncomputable def BFRelReverse (α : Ordinal.{0}) : BFRelation H G :=
   unfold BFRel bfRelPair
   rw [Ordinal.limitRecOn_limit _ _ _ _ ho]
 
+/-- The limit equation for the reverse relation. -/
 @[simp] theorem bfRelReverse_limit
     (o : Ordinal.{0}) (ho : Order.IsSuccLimit o)
     (k : ℕ) (b : Fin k → H) (a : Fin k → G) :
@@ -133,10 +178,8 @@ noncomputable def BFRelReverse (α : Ordinal.{0}) : BFRelation H G :=
   unfold BFRelReverse bfRelPair
   rw [Ordinal.limitRecOn_limit _ _ _ _ ho]
 
-/-- The second component of the mutually recursive definition is extensionally
-the ordinary relation with the ambient types swapped.  This is deliberately an
-explicit theorem, rather than a definitional reduction: successor recursion
-uses the opposite component of the pair. -/
+/-- `BFRelReverse` is `BFRel` for the swapped groups: `(H, b̄) ≤_α (G, ā)` in either reading.
+This is a theorem rather than a definitional unfolding, proved by induction on `α`. -/
 theorem bfRelReverse_iff_bfRel_swap (α : Ordinal.{0}) :
     ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H]
       (k : ℕ) (b : Fin k → H) (a : Fin k → G),
@@ -153,10 +196,9 @@ theorem bfRelReverse_iff_bfRel_swap (α : Ordinal.{0}) :
       rw [bfRelReverse_limit o ho, bfRel_limit o ho]
       exact forall₂_congr fun β hβ ↦ ih β hβ k b a
 
-/-- Back-and-forth relations weaken along any selection of tuple coordinates.
-
-This is the formal operation used to discard challenge coordinates.  The
-selector need not be injective. -/
+/-- The back-and-forth relations pass to any selection of coordinates: if
+`(G, ā) ≤_α (H, b̄)` then `(G, ā ∘ e) ≤_α (H, b̄ ∘ e)` for every `e : Fin m → Fin n`, injective
+or not. In particular coordinates of an answered challenge can be discarded. -/
 theorem bfRel_reindex (α : Ordinal.{0}) :
     ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H]
       {n m : ℕ} (a : Fin n → G) (b : Fin n → H) (e : Fin m → Fin n),
@@ -173,8 +215,7 @@ theorem bfRel_reindex (α : Ordinal.{0}) :
       intro r c
       have key : ∀ {X : Type u} (f : Fin n → X) (g : Fin r → X),
           Fin.append f g ∘ Fin.append (fun i ↦ (e i).castAdd r) (Fin.natAdd n) =
-            Fin.append (f ∘ e) g := by
-        intro X f g
+            Fin.append (f ∘ e) g := fun f g ↦ by
         ext i
         cases i using Fin.addCases <;> simp
       exact (h r c).imp fun d hd ↦ key b c ▸ key a d ▸ ih _ _ _ hd
@@ -184,11 +225,10 @@ theorem bfRel_reindex (α : Ordinal.{0}) :
       intro β hβ
       exact ih β hβ a b e (h β hβ)
 
-/-- One successor rank implies the preceding rank in the same orientation.
+/-- `(G, ā) ≤_{α+1} (H, b̄)` implies `(G, ā) ≤_α (H, b̄)`.
 
-This is not definitional for the directional relation: the successor response
-is oriented backwards.  The proof descends through that response and, at a
-limit predecessor, reconstructs every lower rank. -/
+This is not immediate from the definition, since the successor step is stated with the groups
+swapped. The proof is by induction on `α`, through the answers to the challenges. -/
 theorem bfRel_succ_self (α : Ordinal.{0}) :
     ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H]
       {n : ℕ} (a : Fin n → G) (b : Fin n → H),
@@ -213,7 +253,8 @@ theorem bfRel_succ_self (α : Ordinal.{0}) :
       simp only [bfRel_succ, bfRelReverse_iff_bfRel_swap]
       exact fun m c ↦ (h m c).imp fun d hd ↦ hd β hβ
 
-/-- Higher ranks imply lower ranks in the same orientation. -/
+/-- The relations decrease with the rank: `(G, ā) ≤_α (H, b̄)` implies `(G, ā) ≤_β (H, b̄)` for
+every `β ≤ α`. -/
 theorem bfRel_antitone :
     ∀ {α β : Ordinal.{0}}, β ≤ α →
       ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H]
@@ -235,12 +276,10 @@ theorem bfRel_antitone :
       · exact h
       · exact (bfRel_limit o ho ..).1 h β hβlt
 
-/-- At a nonzero limit rank the directional relation is symmetric.
+/-- At a nonzero limit rank `α`, `(G, ā) ≤_α (H, b̄)` implies `(H, b̄) ≤_α (G, ā)`.
 
-For each lower rank `β`, use the original limit relation at `succ β` and
-answer the empty challenge.  The successor reversal supplies the desired
-opposite orientation at `β`, and the limit equation reassembles those lower
-ranks. -/
+For each `β < α` the relation holds at `β + 1 < α`, and the answer to the empty challenge there
+is `(H, b̄) ≤_β (G, ā)`. -/
 theorem bfRel_symm_of_isSuccLimit
     {α : Ordinal.{0}} (hα : Order.IsSuccLimit α)
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
@@ -253,12 +292,9 @@ theorem bfRel_symm_of_isSuccLimit
   obtain rfl := Subsingleton.elim d Fin.elim0
   exact (bfRelReverse_iff_bfRel_swap β n b a).mp (by simpa using hd)
 
-/-- The recursive relation agrees with the paper's positive-rank definition.
-
-For every `α > 0`, `(G,a) ≤_α (H,b)` holds exactly when every finite tuple
-challenge from `H` can be answered at every rank `β < α` in the reversed
-orientation.  This is the induction interface used in ACM Definition 1.1 and
-in the proof of the limit case of Theorem 4.4. -/
+/-- **The relations at positive rank, in the form of Alvir, Csima and MacLean.** For `α > 0`,
+`(G, ā) ≤_α (H, b̄)` iff for every `β < α` and every finite tuple `c̄` in `H` there is `d̄` in `G`
+with `(H, b̄c̄) ≤_β (G, ād̄)`. -/
 theorem bfRel_positive_iff
     (α : Ordinal.{0}) (hα : α ≠ 0)
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
@@ -273,10 +309,8 @@ theorem bfRel_positive_iff
   · exact (bfRel_succ ..).2 (h β (Order.lt_succ β))
   · exact (bfRel_limit α hlimit ..).2 fun β hβ ↦ bfRel_succ_self β a b ((bfRel_succ ..).2 (h β hβ))
 
-/-- Every back-and-forth relation carries the current atomic tuple map.
-
-This is the common necessity proof of the tuple-isomorphism clause in all
-three algebraic packages. -/
+/-- If `(G, ā) ≤_α (H, b̄)` at any rank, then `bᵢ ↦ aᵢ` extends to an isomorphism
+`⟨b̄⟩ ≅ ⟨ā⟩`. This is the necessity of clause (a) of all three algebraic conditions. -/
 theorem tupleIsoMap_of_bfRel
     (α : Ordinal.{0})
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
@@ -285,9 +319,9 @@ theorem tupleIsoMap_of_bfRel
   let ⟨φ, hφ⟩ := (bfRel_zero ..).1 (bfRel_antitone (zero_le (a := α)) a b h)
   ⟨.ofBase φ hφ⟩
 
-/-- A positive-rank relation answers an arbitrary finite challenge already at
-atomic rank, producing one concrete isomorphism of the enlarged generated
-subgroups.  This is the finite local object used by algebraic necessity. -/
+/-- If `(G, ā) ≤_α (H, b̄)` with `α > 0`, every finite tuple `d̄` in `H` has an answer `c̄` in `G`
+such that `bᵢ ↦ aᵢ`, `dⱼ ↦ cⱼ` extends to an isomorphism `⟨b̄d̄⟩ ≅ ⟨āc̄⟩`. The necessity proofs
+start from this isomorphism. -/
 theorem exists_finiteTuple_baseResponse_of_bfRel
     {α : Ordinal.{0}} (hα : α ≠ 0)
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
@@ -304,17 +338,14 @@ end BFRelDef
 
 namespace Ordinal
 
-/-- Multiplication on the left by `2` fixes every nonzero limit ordinal.
-
-This is the ordinal-arithmetic normalization behind the limit-parameter odd
-case: if `α` is a limit then the predecessor of rank `2 * α + 1` is literally
-rank `α`. -/
+/-- `2 * α = α` for every nonzero limit ordinal `α` (ordinal product, `2` on the left). So when
+`α` is a limit, the rank just below `2 * α + 1` is `α` itself. -/
 theorem two_mul_eq_self_of_isSuccLimit {α : Ordinal.{0}}
     (hα : Order.IsSuccLimit α) : 2 * α = α :=
   mul_omega0_dvd (by norm_num) (natCast_lt_omega0 2)
     (isSuccPrelimit_iff_omega0_dvd.mp hα.isSuccPrelimit)
 
-/-- A successor parameter lies below its associated odd relation rank. -/
+/-- `α + 1 ≤ 2 * α + 1`. -/
 theorem succ_le_two_mul_add_one (α : Ordinal.{0}) :
     Order.succ α ≤ 2 * α + 1 :=
   Order.succ_le_succ (le_mul_right α (by norm_num))
@@ -323,10 +354,9 @@ theorem succ_le_two_mul_add_one (α : Ordinal.{0}) :
 theorem lt_two_cases {r : Ordinal.{0}} (hr : r < 2) : r = 0 ∨ r = 1 :=
   Order.le_one_iff.1 (Order.lt_two_iff.1 hr)
 
-/-- Every relation rank is zero, odd, positive even, or a nonzero limit.
-
-This is the exhaustive partition used in the ACM induction.  Ordinal division
-is on the left: `2 * (γ / 2) + γ % 2 = γ`. -/
+/-- Every ordinal `γ` is `0`, `2 * α + 1`, `2 * α + 2`, or a nonzero limit. These are the cases
+of the characterization of `≤_γ`. The proof divides by `2` on the left:
+`2 * (γ / 2) + γ % 2 = γ`. -/
 theorem zero_odd_even_limit_cases (γ : Ordinal.{0}) :
     γ = 0 ∨
       (∃ α : Ordinal.{0}, γ = 2 * α + 1) ∨

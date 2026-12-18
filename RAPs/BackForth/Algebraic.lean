@@ -1,42 +1,85 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.EvenWindow
 import RAPs.BackForth.JumpMap
 import RAPs.BackForth.MarkedGradedTransfer
 import RAPs.BackForth.Relations
 
 /-!
-# Algebraic reformulation of the back-and-forth relations
+# The algebraic conditions characterizing the back-and-forth relations
 
-We formalize the algebraic characterization of n-back-and-forth equivalence
-for tuples in countable reduced abelian p-groups, following Theorem 1.2 of
-the ACM algebraic characterization (Updated Alg 4/10).
+Let `G` and `H` be countable reduced abelian `p`-groups, `ā` and `b̄` tuples of the same length in
+`G` and `H`, and `g : ⟨b̄⟩ → ⟨ā⟩` the isomorphism with `g(bᵢ) = aᵢ`, when there is one. The main
+theorem of the paper characterizes `(G, ā) ≤_γ (H, b̄)` by conditions on the Ulm lengths, on the
+Ulm invariants below `ω·α`, on invariants of the marked subgroups `⟨ā⟩` and `⟨b̄⟩` in the window
+`[ω·α, ω·α + ω)`, and on the heights of `x ∈ ⟨b̄⟩` against those of `g x`. Every rank `γ` is
+`2α + 1`, `2α + 2`, or `α` with `α` a limit or zero (`Ordinal.zero_odd_even_limit_cases`). This
+file states the three conditions; the theorem is in `RAPs.BackForth.Characterization`.
 
-## Key definitions
+* `AlgBFOddCond α` (`γ = 2α + 1`), clauses (a)–(e): the isomorphism, the lengths, Ulm equality
+  below `ω·α`, the room–kernel inequality in the window, and a directional height condition up to
+  `ω·α + ω`.
+* `AlgBFEvenCond α` (`γ = 2α + 2`), clauses (a)–(e): the isomorphism, the lengths, Ulm equality
+  below `ω·α`, Hill domination and a room inequality in the window, and exact heights below
+  `ω·α + ω`.
+* `AlgBFLimitCond α` (`γ = α` a limit or zero), clauses (a)–(d): the isomorphism, the lengths,
+  Ulm equality below `ω·α`, and exact heights below `ω·α`. There is no window clause.
 
-- `markedGradedInvariant p F β` : the marked-graded invariant used in the
-  Updated Alg 4/10 draft =
-    dim_{ℤ/pℤ} [ P_β A / (P_{β+1} A + (F ∩ P_β A)) ]
-  When F = ⊥, this reduces to the ordinary Ulm invariant f_A(β). It is
-  distinct from the standard Fuchs/Walker Hill invariant for general F.
+Each condition is `Nonempty` of a structure (`AlgBFOddCondData`, …) whose first field is the
+isomorphism `g` itself, so that the later clauses speak about that one `g`. The clause letters
+are those of the paper.
 
-## Exact algebraic packages
+The file also states `AlgBFEvenStrongCond`, a stronger form of the even condition whose window
+compares Ulm invariants and marked-graded invariants. It implies `≤_{2α+2}`
+(`bf_even_of_strong_algebraic`) and is used in the proof of the main theorem, but it is not
+necessary. For `H = ⊕_ℕ ℤ/p²` and `G = H ⊕ ℤ/p` with empty tuples, `G ≤_2 H` holds, since
+the extra element of order `p` can always be sent to `p` times an unused coordinate; but the
+marked-graded clause fails at height `0`, where the Ulm invariant is `1` for `G` and `0` for `H`
+(see the remark in `RAPs.BackForth.Necessity`).
 
-The three exact packages have the following shapes:
-- **Odd** (γ = 2α+1): Ulm equality below ω·α, tuple isomorphism, height/length
-  conditions with subcases by length and finiteness of P^A_{ω·α+k}.
-- **Even** (γ = 2α+2): Ulm equality below ω·α, marked-graded invariant ordering
-  from ω·α to ω·α+ω, height matching below ω·α+ω.
-- **Limit/zero** (γ limit or 0): Ulm equality below ω·α, height matching
-  below ω·α.
+## Notation
 
-All three packages are proved necessary and sufficient.  The exact even
-package uses forward standard-Hill domination and reverse cumulative-room
-domination.  The older crossed marked/ambient window remains available only
-as a stronger sufficient interface: the infinite-reserve counterexample in
-`Necessity.lean` refutes its necessity already at parameter zero.
+The paper's groups `A` and `B` are `G` and `H` here: `ā` and the left-hand side of `≤_γ` live in
+`G`, the challenges are posed in `H`.
+
+* `G_β = p^β G` and `P_β = G[p] ∩ G_β` (`ulmSubgroup`, `pSocleAt`); `h(x)` is the height
+  (`ulmHeight`, with `h(0) = ∞`).
+* `λ_G` is the Ulm length (`ulmLength`) and `f_β(G) = dim P_β / P_{β+1}` the Ulm invariant
+  (`ulmInvariant`).
+* For a subgroup `E ≤ G`: the room `R_β(G, E) = P_β / (E ∩ P_β)` (`room`, dimension
+  `roomInvariant`); the jump space `S_β(G, E) = (pE ∩ G_{β+1}) / p(E ∩ G_β)` (`jumpSpace`); the
+  Hill invariant `f_β(G, E) = dim P_β / (P_β ∩ (E + G_{β+1}))` (`hillInvariant`); the
+  marked-graded invariant `dim P_β / (P_{β+1} + (E ∩ P_β))` (`markedGradedInvariant`).
+* If `g` does not lower heights up to `β + 1`, the jump map `ḡ_β : S_β(H, ⟨b̄⟩) → S_β(G, ⟨ā⟩)`
+  is `[c] ↦ [g c]` (`jumpLinearMap`); `dim ker ḡ_β` is `jumpKernelInvariant`.
+
+All dimensions are over `ℤ/p` and are cardinals.
+
+## Main definitions
+
+* `AlgBFOddCondData`, `AlgBFOddCond`: the odd condition.
+* `AlgBFEvenCondData`, `AlgBFEvenCond`: the even condition.
+* `AlgBFLimitCondData`, `AlgBFLimitCond`: the condition at limits and zero.
+* `AlgBFEvenStrongCondData`, `AlgBFEvenStrongCond`: the stronger, sufficient even condition.
+* `GeneratedHeightsDirectional`: the directional height condition as a standalone predicate.
+
+## Main statements
+
+* `bf_limit_iff_algebraic_zero`: the characterization at rank `0`.
+* `heightFloorAt_of_heights`: the odd height clause makes the jump maps `ḡ_β` well defined for
+  `β < ω·α + ω`.
+* `heightsMatchBelow_of_heightPresBelowOn`: for `θ` zero or a limit, a map that preserves the
+  filtration below `θ` preserves heights below `θ`.
 
 ## References
-- Alvir–Csima–MacLean, "Scott complexity of countable reduced abelian p-groups"
-- Barker, "Back and forth relations for reduced abelian p-groups"
+
+* R. Alvir, B. F. Csima and L. MacLean, *Scott complexity of reduced abelian `p`-groups*,
+  Ann. Pure Appl. Logic 177 (2026).
+* E. J. Barker, *Back and forth relations for reduced abelian `p`-groups*, Ann. Pure Appl.
+  Logic 75 (1995), 223–249.
 -/
 
 open Ordinal Cardinal
@@ -49,19 +92,16 @@ section Lengths
 
 variable {G : Type u} [AddCommGroup G]
 
-/- The Ulm length `λ_A` of a reduced p-group: least ordinal α with p^α·G = 0. -/
--- (Already defined in PGroups.UlmInvariants as ulmLength; we use it here.)
-
-/-- The filtered `p`-socle `P_(ω·α+k)` is infinite. -/
+/-- The filtered socle `P_{ω·α+k}` of `G` is infinite. -/
 def InfiniteAtLevel (α : Ordinal) (k : ℕ) : Prop :=
   Set.Infinite (pSocleAt p (ω * α + k) (G := G) : Set G)
 
-/-- The filtered `p`-socle `P_(ω·α+k)` is finite. -/
+/-- The filtered socle `P_{ω·α+k}` of `G` is finite. -/
 def FiniteAtLevel (α : Ordinal) (k : ℕ) : Prop :=
   Set.Finite (pSocleAt p (ω * α + k) (G := G) : Set G)
 
-/-- The critical index: the least k such that P^A_{ω·α+k+1} is finite,
-    or ⊤ if no such k exists. Used in the odd-case subcases (iii)(A)/(B)/(C). -/
+/-- The least `k` such that `P_{ω·α+k+1}` is finite, or `⊤` if every `P_{ω·α+k+1}` is
+infinite. -/
 noncomputable def criticalIndex (α : Ordinal) : ℕ∞ :=
   by
     classical
@@ -79,15 +119,14 @@ variable {n : ℕ}
 
 /-! ### Height conditions on generated subgroups -/
 
-/-- Heights agree for every element under a tuple-induced generated-subgroup
-isomorphism. -/
+/-- The isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` with `g(bᵢ) = aᵢ` exists and preserves heights:
+`h(x) = h(g x)` for every `x ∈ ⟨b̄⟩`. -/
 def GeneratedHeightsExact (a : Fin n → G) (b : Fin n → H) : Prop :=
   ∃ g : TupleIsoMap a b, ∀ x : tupleSubgroup b,
       ulmHeight p (x : H) = ulmHeight p (g.equiv x : G)
 
-/-- Heights agree below `θ`; above `θ`, both corresponding elements have height
-at least `θ`. This is imposed on every element of the generated subgroup, not
-only on the displayed tuple coordinates. -/
+/-- The isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` with `g(bᵢ) = aᵢ` exists and preserves heights below `θ`:
+for every `x ∈ ⟨b̄⟩` (not only the generators), `h(x) = h(g x) < θ` or `h(x), h(g x) ≥ θ`. -/
 def GeneratedHeightsMatchBelow
     (θ : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Prop :=
   ∃ g : TupleIsoMap a b, ∀ x : tupleSubgroup b,
@@ -95,9 +134,10 @@ def GeneratedHeightsMatchBelow
         ulmHeight p (x : H) < θ) ∨
       (θ ≤ ulmHeight p (x : H) ∧ θ ≤ ulmHeight p (g.equiv x : G))
 
-/-- The directional high-tail condition from Updated Alg 4/10:
-below `base` heights agree; above it, the image in `G` reaches at least the
-minimum of the source height and `cap`. -/
+/-- The directional height condition: the isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` with `g(bᵢ) = aᵢ` exists,
+and for every `x ∈ ⟨b̄⟩`, `h(x) = h(g x) < base`, or `h(x) ≥ base` and
+`h(g x) ≥ min {h(x), cap}`. With `base = ω·α` and `cap = ω·α + ω` this is clause (e) of the odd
+condition. -/
 def GeneratedHeightsDirectional
     (base cap : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Prop :=
   ∃ g : TupleIsoMap a b, ∀ x : tupleSubgroup b,
@@ -107,7 +147,9 @@ def GeneratedHeightsDirectional
         min (ulmHeight p (x : H)) (cap : WithTop Ordinal.{0}) ≤
           ulmHeight p (g.equiv x : G))
 
-/-- The three-band directional condition in odd subcase (iii)(B). -/
+/-- A three-band height condition: the isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` with `g(bᵢ) = aᵢ` exists, and
+for every `x ∈ ⟨b̄⟩`, either `h(x) = h(g x) < base`, or `base ≤ h(x) ≤ h(g x) ≤ cap`, or
+`h(x) = h(g x) > cap`. -/
 def GeneratedHeightsThreeBand
     (base cap : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Prop :=
   ∃ g : TupleIsoMap a b, ∀ x : tupleSubgroup b,
@@ -119,86 +161,84 @@ def GeneratedHeightsThreeBand
       (ulmHeight p (x : H) = ulmHeight p (g.equiv x : G) ∧
         cap < ulmHeight p (x : H))
 
-/-! ### The tuple isomorphism condition -/
+/-! ### The even condition and its strong form
 
--- `TupleIsoMap a b` is defined in Scott/Tuples.lean: it is the chosen map
--- `⟨b̄⟩ ≃+ ⟨ā⟩` used by all directional conditions below.
+Clause (a) of every condition is a `TupleIsoMap a b`: an isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` with
+`g(bᵢ) = aᵢ`, kept as data so that the height clause speaks about this `g`. -/
 
-/-! ### Odd case conditions (Theorem 1.2, part 1) -/
-
-/-! ### Strong even case -/
-
-/-- **The crossed-window strengthening of the even condition.**  It is sufficient
-for the even relation but not necessary; the proof uses it internally.
-
-This keeps the source-facing crossed window package: absolute Ulm domination
-runs from the right ambient group to the left, while marked-graded domination
-runs from the left marked pair to the right.  Under finite marks and exact
-marked heights this can be repackaged as standard-Hill equality; one-sided
-standard-Hill domination is not an equivalent replacement.
-
-The isomorphism is shared.  Previously `tuple_iso` and `heights` each
-  existentially bound their own map, so nothing forced the heights condition to
-  be about the isomorphism clause (a) provides.  The paper says "`g` extends to
-  an isomorphism" and then "for every `b ∈ ⟨b̄⟩` and `a = g(b)`" — one `g`.
-
-No jump map appears here, so unlike the odd case this carries no injectivity
-clause; the data is nonetheless kept as data so that clause (e) can name `iso`. -/
+/-- **The strong even condition** at `α`, a sufficient condition for `(G, ā) ≤_{2α+2} (H, b̄)`
+used inside the proof of the main theorem. It is the even condition `AlgBFEvenCondData` with the
+window clause (d) replaced by two comparisons in opposite directions, of the Ulm invariants of the
+ambient groups and of the marked-graded invariants of the marked subgroups. Its converse fails
+for some countable groups (see the module docstring). -/
 structure AlgBFEvenStrongCondData
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Type u where
-  /-- (a) `g` extends to an isomorphism `⟨b̄⟩ → ⟨ā⟩`. -/
+  /-- (a) The isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` with `g(bᵢ) = aᵢ`. -/
   iso : TupleIsoMap a b
-  /-- (b) the length condition, at the cap `ω·α + ω`. -/
+  /-- (b) `λ_G = λ_H < ω·α + ω`, or `λ_G ≥ ω·α + ω` and `λ_H ≥ ω·α + ω`. -/
   lengths :
     ((ulmLength p (G := G) hG : Ordinal.{0}) = (ulmLength p (G := H) hH : Ordinal.{0}) ∧
       (ulmLength p (G := G) hG : Ordinal.{0}) < ω * α + ω) ∨
     (ω * α + ω ≤ (ulmLength p (G := G) hG : Ordinal.{0}) ∧
       ω * α + ω ≤ (ulmLength p (G := H) hH : Ordinal.{0}))
-  /-- (c) the absolute Ulm invariants agree below the base. -/
+  /-- (c) `f_β(H) = f_β(G)` for every `β < ω·α`. -/
   ulm_below : ∀ β : Ordinal.{0}, β < ω * α →
     ulmInvariant p β (G := H) = ulmInvariant p β (G := G)
-  /-- (d) the two oppositely oriented comparisons across the active window. -/
+  /-- (d) For every `β ∈ [ω·α, ω·α + ω)`: `f_β(H) ≤ f_β(G)`, and the marked-graded invariants
+  satisfy `dim P_β(G) / (P_{β+1}(G) + (⟨ā⟩ ∩ P_β(G))) ≤ dim P_β(H) / (P_{β+1}(H) + (⟨b̄⟩ ∩ P_β(H)))`
+  (`EvenWindowCrossed`). -/
   window : EvenWindowCrossed p (ω * α) (ω * α + ω)
     (tupleSubgroup a) (tupleSubgroup b)
-  /-- (e) heights agree below the cap; above it both are at least the cap. -/
+  /-- (e) For every `x ∈ ⟨b̄⟩`: `h(x) = h(g x) < ω·α + ω`, or `h(x) ≥ ω·α + ω` and
+  `h(g x) ≥ ω·α + ω`. -/
   heights : ∀ x : tupleSubgroup b,
     (ulmHeight p (x : H) = ulmHeight p (iso.equiv x : G) ∧
       ulmHeight p (x : H) < ((ω * α + ω : Ordinal.{0}) : WithTop Ordinal.{0})) ∨
     (((ω * α + ω : Ordinal.{0}) : WithTop Ordinal.{0}) ≤ ulmHeight p (x : H) ∧
       ((ω * α + ω : Ordinal.{0}) : WithTop Ordinal.{0}) ≤ ulmHeight p (iso.equiv x : G))
 
-/-- Proposition form of the crossed-window strengthening `AlgBFEvenStrongCondData`;
-the even condition of the characterization theorem is `AlgBFEvenCond`. -/
+/-- The strong even condition at `α` holds: `AlgBFEvenStrongCondData` is nonempty. It implies
+`(G, ā) ≤_{2α+2} (H, b̄)` (`bf_even_of_strong_algebraic`) but is not implied by it; the
+characterizing condition is `AlgBFEvenCond`. -/
 def AlgBFEvenStrongCond
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Prop :=
   Nonempty (AlgBFEvenStrongCondData p hG hH α a b)
 
-/-- The even condition of the characterization theorem.  It deliberately duplicates the
-non-window fields of `AlgBFEvenStrongCondData` while replacing only its crossed
-marked/ambient window by `EvenWindowHillRoom`.  The strong data remains the input
-to the established sufficiency development. -/
+/-- **The even condition** at `α`, clauses (a)–(e), which characterizes
+`(G, ā) ≤_{2α+2} (H, b̄)` (`bf_even_iff_algebraic`). Everything is measured up to the cap
+`ω·α + ω`: the lengths, exact heights below the cap, and in the window `[ω·α, ω·α + ω)` Hill
+domination and one room inequality. Clauses (a), (b), (c) and (e) are those of
+`AlgBFEvenStrongCondData`; only the window clause (d) differs. -/
 structure AlgBFEvenCondData
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Type u where
+  /-- (a) The isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` with `g(bᵢ) = aᵢ`. -/
   iso : TupleIsoMap a b
+  /-- (b) `λ_G = λ_H < ω·α + ω`, or `λ_G ≥ ω·α + ω` and `λ_H ≥ ω·α + ω`. -/
   lengths :
     ((ulmLength p (G := G) hG : Ordinal.{0}) = (ulmLength p (G := H) hH : Ordinal.{0}) ∧
       (ulmLength p (G := G) hG : Ordinal.{0}) < ω * α + ω) ∨
     (ω * α + ω ≤ (ulmLength p (G := G) hG : Ordinal.{0}) ∧
       ω * α + ω ≤ (ulmLength p (G := H) hH : Ordinal.{0}))
+  /-- (c) `f_β(H) = f_β(G)` for every `β < ω·α`. -/
   ulm_below : ∀ β : Ordinal.{0}, β < ω * α →
     ulmInvariant p β (G := H) = ulmInvariant p β (G := G)
+  /-- (d) For every `β ∈ [ω·α, ω·α + ω)`: Hill domination `f_β(H, ⟨b̄⟩) ≤ f_β(G, ⟨ā⟩)` and the
+  room inequality `dim R_β(G, ⟨ā⟩) ≤ dim R_β(H, ⟨b̄⟩)` (`EvenWindowHillRoom`). -/
   window : EvenWindowHillRoom p (ω * α) (ω * α + ω)
     (tupleSubgroup a) (tupleSubgroup b)
+  /-- (e) For every `x ∈ ⟨b̄⟩`: `h(x) = h(g x) < ω·α + ω`, or `h(x) ≥ ω·α + ω` and
+  `h(g x) ≥ ω·α + ω`. -/
   heights : ∀ x : tupleSubgroup b,
     (ulmHeight p (x : H) = ulmHeight p (iso.equiv x : G) ∧
       ulmHeight p (x : H) < ((ω * α + ω : Ordinal.{0}) : WithTop Ordinal.{0})) ∨
     (((ω * α + ω : Ordinal.{0}) : WithTop Ordinal.{0}) ≤ ulmHeight p (x : H) ∧
       ((ω * α + ω : Ordinal.{0}) : WithTop Ordinal.{0}) ≤ ulmHeight p (iso.equiv x : G))
 
-/-- Proposition form of the exact-even condition. -/
+/-- The even condition at `α` holds: `AlgBFEvenCondData` is nonempty. By
+`bf_even_iff_algebraic` this is equivalent to `(G, ā) ≤_{2α+2} (H, b̄)` for countable `G`, `H`. -/
 def AlgBFEvenCond
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Prop :=
@@ -206,7 +246,8 @@ def AlgBFEvenCond
 
 namespace AlgBFEvenCondData
 
-/-- Exact-even height data gives filtration equivalence below the cap. -/
+/-- Clause (e) of the even condition says that `g` preserves the filtration below the cap:
+`x ∈ H_γ ↔ g x ∈ G_γ` for every `x ∈ ⟨b̄⟩` and every `γ < ω·α + ω`. -/
 theorem isHeightPresBelowOn_cap
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -223,10 +264,10 @@ end AlgBFEvenCondData
 
 namespace AlgBFEvenStrongCondData
 
-/-- Convert the established crossed data to exact-even data once the two
-window equalities have been supplied.  This deliberately makes the missing
-overhang theorem an explicit hypothesis: `window_eq` alone is only
-marked-graded equality and is insufficient for `hill_eq`. -/
+/-- Strong even data gives even data when the Hill invariants `f_β(H, ⟨b̄⟩) = f_β(G, ⟨ā⟩)` and
+the rooms `dim R_β(G, ⟨ā⟩) = dim R_β(H, ⟨b̄⟩)` agree for all `β ∈ [ω·α, ω·α + ω)`. Clauses
+(a), (b), (c), (e) are copied; the window of `C` is not used, since the marked-graded comparisons
+do not determine the Hill invariants. -/
 noncomputable def toEvenCondData_of_windowEq
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -244,52 +285,45 @@ noncomputable def toEvenCondData_of_windowEq
 
 end AlgBFEvenStrongCondData
 
-/-! ### Limit/zero case (Theorem 1.2, part 3) -/
+/-! ### The condition at limits and zero -/
 
-/-- **The limit/zero condition, clauses (a)-(d) of the theorem of record.**
-
-This is `latex/main_july_29.tex` part 3.  There is no window at a limit, so there
-is neither a domination clause nor an injectivity clause: everything is measured
-at the base `ω·α`.  The isomorphism is shared, as in the other two cases. -/
+/-- **The condition at limits and zero** at `α`, clauses (a)–(d), which characterizes
+`(G, ā) ≤_α (H, b̄)` when `α` is a limit or zero (`bf_limit_iff_algebraic`). Everything is
+measured at `ω·α`; there is no window, so the height clause is (d). -/
 structure AlgBFLimitCondData
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Type u where
-  /-- (a) `g` extends to an isomorphism `⟨b̄⟩ → ⟨ā⟩`. -/
+  /-- (a) The isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` with `g(bᵢ) = aᵢ`. -/
   iso : TupleIsoMap a b
-  /-- (b) the length condition, at the base. -/
+  /-- (b) `λ_G = λ_H < ω·α`, or `λ_G ≥ ω·α` and `λ_H ≥ ω·α`. -/
   lengths :
     ((ulmLength p (G := G) hG : Ordinal.{0}) = (ulmLength p (G := H) hH : Ordinal.{0}) ∧
       (ulmLength p (G := G) hG : Ordinal.{0}) < ω * α) ∨
     (ω * α ≤ (ulmLength p (G := G) hG : Ordinal.{0}) ∧
       ω * α ≤ (ulmLength p (G := H) hH : Ordinal.{0}))
-  /-- (c) the absolute Ulm invariants agree below the base. -/
+  /-- (c) `f_β(H) = f_β(G)` for every `β < ω·α`. -/
   ulm_below : ∀ β : Ordinal.{0}, β < ω * α →
     ulmInvariant p β (G := H) = ulmInvariant p β (G := G)
-  /-- (d) heights agree below the base; above it both are at least the base. -/
+  /-- (d) For every `x ∈ ⟨b̄⟩`: `h(x) = h(g x) < ω·α`, or `h(x) ≥ ω·α` and `h(g x) ≥ ω·α`. -/
   heights : ∀ x : tupleSubgroup b,
     (ulmHeight p (x : H) = ulmHeight p (iso.equiv x : G) ∧
       ulmHeight p (x : H) < ((ω * α : Ordinal.{0}) : WithTop Ordinal.{0})) ∨
     (((ω * α : Ordinal.{0}) : WithTop Ordinal.{0}) ≤ ulmHeight p (x : H) ∧
       ((ω * α : Ordinal.{0}) : WithTop Ordinal.{0}) ≤ ulmHeight p (iso.equiv x : G))
 
-/-- The limit/zero condition as a proposition. -/
+/-- The condition at limits and zero holds at `α`: `AlgBFLimitCondData` is nonempty. By
+`bf_limit_iff_algebraic` it is equivalent to `(G, ā) ≤_α (H, b̄)` when `α` is a limit or zero and
+`G`, `H` are countable. -/
 def AlgBFLimitCond
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Prop :=
   Nonempty (AlgBFLimitCondData p hG hH α a b)
 
-/-! ### Odd case assembled (Theorem 1.2, part 1) -/
+/-! ### The odd condition -/
 
-/-- **Clause (e) implies the height floor across the window.**
-
-The directional height condition is stated with `ulmHeight`, but the jump-space
-construction consumes filtration membership.  `mem_ulmSubgroup_iff_le_ulmHeight`
-is what connects them.
-
-The cap matters: clause (e) gives the floor only up to `ω·α + ω`, because above
-the cap the `min` stops tracking the source height.  That is exactly enough,
-since the jump space at a window level `β` mentions only `β` and `succ β`, both
-of which stay inside the window. -/
+/-- The odd height clause (e) makes `g` a height floor at every `γ ≤ ω·α + ω`: if `x ∈ ⟨b̄⟩` lies
+in `H_γ` then `g x ∈ G_γ`. At a window level `β < ω·α + ω` the jump map `ḡ_β` needs this at `β`
+and `β + 1`, both at most `ω·α + ω`; above the cap, (e) gives only `h(g x) ≥ ω·α + ω`. -/
 lemma heightFloorAt_of_heights {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (g : TupleIsoMap a b)
     (hh : ∀ x : tupleSubgroup b,
@@ -306,10 +340,8 @@ lemma heightFloorAt_of_heights {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n �
   · exact heq ▸ hx
   · exact (le_min hx (WithTop.coe_le_coe.mpr hγ)).trans hmin
 
-/-- Clause (e) of the odd condition preserves the filtration in both
-directions strictly below its base.  Unlike `heightFloorAt_of_heights`, this
-uses the exact low-height disjunct and intentionally says nothing at or above
-the base. -/
+/-- The odd height clause (e) makes `g` preserve the filtration below `ω·α`:
+`x ∈ H_γ ↔ g x ∈ G_γ` for every `x ∈ ⟨b̄⟩` and every `γ < ω·α`. -/
 lemma heightPresBelowOn_of_heights
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (g : TupleIsoMap a b)
@@ -343,13 +375,12 @@ private lemma ulmHeight_eq_of_lt_of_iff {A B : Type u} [AddCommGroup A] [AddComm
   exact (ulmHeight_eq_of_mem_not_mem_succ p z β ((hiff β hβθ).mp hβ)
     (mt (hiff _ (hθ.succ_lt hβθ)).mpr hβs)).symm
 
-/-- Filtration equivalence below a successor-prelimit cutoff is exactly the
-elementwise height disjunction used in the ACM even/limit clauses.
+/-- Let `θ` be zero or a limit, and let `g : ⟨b̄⟩ → ⟨ā⟩` preserve the filtration below `θ`
+(`x ∈ H_γ ↔ g x ∈ G_γ` for `γ < θ`). Then for every `x ∈ ⟨b̄⟩`, `h(x) = h(g x) < θ` or
+`h(x), h(g x) ≥ θ`: the height clause of the even and limit conditions.
 
-Successor-prelimitness is the point that makes this conversion exact: if an
-element has height `β < θ`, then both levels `β` and `succ β` still lie
-strictly below `θ`, so filtration equivalence detects both membership at
-`β` and nonmembership at `succ β`. -/
+The hypothesis on `θ` is what makes this work: an element of height `β < θ` has `β + 1 < θ`, so
+the filtration at `β` and `β + 1` detects its exact height on both sides. -/
 lemma heightsMatchBelow_of_heightPresBelowOn
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {θ : Ordinal.{0}} (hθ : Order.IsSuccPrelimit θ)
@@ -367,8 +398,8 @@ lemma heightsMatchBelow_of_heightPresBelowOn
   · refine .inr ⟨le_of_not_gt hx, le_of_not_gt fun hg => hx ?_⟩
     rwa [← ulmHeight_eq_of_lt_of_iff p hG hθ hg fun γ hγ => (hpres γ hγ x).symm]
 
-/-- Package `heightsMatchBelow_of_heightPresBelowOn` as the tuple-level ACM
-height predicate, keeping the same chosen tuple isomorphism. -/
+/-- `heightsMatchBelow_of_heightPresBelowOn` stated as `GeneratedHeightsMatchBelow`, with the
+same isomorphism `g`. -/
 lemma generatedHeightsMatchBelow_of_heightPresBelowOn
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {θ : Ordinal.{0}} (hθ : Order.IsSuccPrelimit θ)
@@ -378,47 +409,39 @@ lemma generatedHeightsMatchBelow_of_heightPresBelowOn
     GeneratedHeightsMatchBelow p θ a b :=
   ⟨g, heightsMatchBelow_of_heightPresBelowOn p hG hH hθ g hpres⟩
 
-/-- **The odd condition, clauses (a)-(e) of the theorem of record.**
+/-- **The odd condition** at `α`, clauses (a)–(e), which characterizes `(G, ā) ≤_{2α+1} (H, b̄)`
+(`bf_odd_iff_algebraic`). The lengths and heights are compared directionally up to the cap
+`ω·α + ω`, and in the window `[ω·α, ω·α + ω)` the room of `⟨b̄⟩` in `H` together with the kernel
+of the jump map must fit into the room of `⟨ā⟩` in `G`.
 
-This is the corrected D-23 form of the odd condition.  Clause (d) is the single
-room--kernel inequality
-
-`R_{H,F}(β) + dim ker(ḡ_β) ≤ R_{G,E}(β)`.
-
-It replaces the strictly weaker pair consisting of room domination and a
-zero-target-room injectivity guard.  The arithmetic is stated inline here so
-the characterization layer depends only on the group-theoretic jump map,
-not on the finite Rado implementation which consumes the same inequality.
-
-There are no extra floor fields in the package.  The proof arguments needed to
-form `g_bar_beta` are derived from clause (e) at the two levels mentioned by the
-jump space, using `mem_ulmSubgroup_iff_le_ulmHeight`. -/
+The height clause (e) is a field before (d), because (d) is stated with the jump maps `ḡ_β`, which
+are defined only for a map that does not lower heights up to `β + 1`; (e) supplies this
+(`heightFloorAt_of_heights`). -/
 structure AlgBFOddCondData
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Type u where
-  /-- (a) `g` extends to an isomorphism `⟨b̄⟩ → ⟨ā⟩`. -/
+  /-- (a) The isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` with `g(bᵢ) = aᵢ`. -/
   iso : TupleIsoMap a b
-  /-- (b) the length condition. -/
+  /-- (b) `λ_G = λ_H < ω·α`, or `λ_H ≥ ω·α` and `λ_G ≥ min {λ_H, ω·α + ω}`. -/
   lengths :
     ((ulmLength p (G := G) hG : Ordinal.{0}) = (ulmLength p (G := H) hH : Ordinal.{0}) ∧
       (ulmLength p (G := G) hG : Ordinal.{0}) < ω * α) ∨
     (ω * α ≤ (ulmLength p (G := H) hH : Ordinal.{0}) ∧
       min (ulmLength p (G := H) hH : Ordinal.{0}) (ω * α + ω) ≤
         (ulmLength p (G := G) hG : Ordinal.{0}))
-  /-- (c) the absolute Ulm invariants agree below the base. -/
+  /-- (c) `f_β(H) = f_β(G)` for every `β < ω·α`. -/
   ulm_below : ∀ β : Ordinal.{0}, β < ω * α →
     ulmInvariant p β (G := H) = ulmInvariant p β (G := G)
-  /-- (e) the directional height condition. -/
+  /-- (e) For every `x ∈ ⟨b̄⟩`: `h(x) = h(g x) < ω·α`, or `h(x) ≥ ω·α` and
+  `h(g x) ≥ min {h(x), ω·α + ω}`. -/
   heights : ∀ x : tupleSubgroup b,
     (ulmHeight p (x : H) = ulmHeight p (iso.equiv x : G) ∧
       ulmHeight p (x : H) < ω * α) ∨
     (ω * α ≤ ulmHeight p (x : H) ∧
       min (ulmHeight p (x : H)) ((ω * α + ω : Ordinal.{0}) : WithTop Ordinal.{0}) ≤
         ulmHeight p (iso.equiv x : G))
-  /-- (d): the exact `K_β` room--kernel budget throughout the active window.
-
-  The two height-floor arguments are derived from clause (e); no global height
-  floor is smuggled into the algebraic characterization. -/
+  /-- (d) For every `β ∈ [ω·α, ω·α + ω)`: `dim R_β(H, ⟨b̄⟩) + dim ker ḡ_β ≤ dim R_β(G, ⟨ā⟩)`,
+  where `ḡ_β : S_β(H, ⟨b̄⟩) → S_β(G, ⟨ā⟩)` is the jump map of `g`, defined thanks to (e). -/
   kernel_room :
     ∀ (β : Ordinal.{0}) (_hβ : ω * α ≤ β) (hβ' : β < ω * α + ω),
       roomInvariant p (tupleSubgroup b) β +
@@ -428,11 +451,8 @@ structure AlgBFOddCondData
           (heightFloorAt_of_heights p iso heights β (le_of_lt hβ')) ≤
         roomInvariant p (tupleSubgroup a) β
 
-/-- The odd condition as a proposition: the data of clauses (a)-(e) exists.
-
-Carrying the isomorphism as data is forced — clause (d) is a statement *about*
-`g_bar_beta`, which is built from that isomorphism.  This mirrors
-`TuplesIso = Nonempty (TupleIsoMap a b)`. -/
+/-- The odd condition holds at `α`: `AlgBFOddCondData` is nonempty. By `bf_odd_iff_algebraic`
+this is equivalent to `(G, ā) ≤_{2α+1} (H, b̄)` for countable `G`, `H`. -/
 def AlgBFOddCond
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Prop :=
@@ -446,14 +466,12 @@ variable {G : Type u} [AddCommGroup G]
 variable {H : Type u} [AddCommGroup H]
 variable {n : ℕ}
 
-/-! ### The proved level-zero characterization -/
+/-! ### Rank zero -/
 
-/-- **The level-`0` case, proved.**
-
-At `α = 0` every clause of the limit condition except (a) is degenerate: the
-length disjunction's second branch and the height disjunction's second branch are
-both trivially satisfied, and the Ulm clause quantifies over no `β`.  What is left
-is exactly the base relation, in the opposite orientation. -/
+/-- **The characterization at rank `0`.** `(G, ā) ≤_0 (H, b̄)` iff the condition at limits and
+zero holds for `α = 0`. At `α = 0` clauses (b), (c), (d) hold trivially, since every length and
+every height is at least `ω·0 = 0`, so only the isomorphism (a) remains, which is the rank-zero
+relation read in the opposite direction. -/
 theorem bf_limit_iff_algebraic_zero
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (a : Fin n → G) (b : Fin n → H) :

@@ -1,10 +1,20 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.Characterization
 
 /-!
-# Characterization-induction regressions
+# The induction behind the characterization
 
-These type-level checks pin the transfinite construction architecture and the
-exact global biconditionals.
+This file pins the statements that the proof of the characterization theorems is assembled
+from: the recursive clause of `BFRel`, the case split of ordinals into zero, odd, even and
+limit, the passage from odd data to data one level down in each case, the well-founded
+induction that proves sufficiency at every rank without further hypotheses, the first
+necessity facts at ranks one and two, and the characterization theorems themselves. The
+test fails if one of these steps acquires a hypothesis (countability, finiteness), loses a
+case, or changes orientation.
 -/
 
 open Ordinal
@@ -12,8 +22,8 @@ open AlgebraicBFConditions
 
 universe u
 
-/-- The recursive relation exposes exactly the all-smaller-challenges clause
-used in the paper at every positive rank. -/
+/-- At a positive rank `α`, `(G, ā) ≤_α (H, b̄)` iff every finite challenge from `H` has a
+response from `G` at every smaller rank, in the reverse orientation. -/
 noncomputable example {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (α : Ordinal.{0}) (hα : α ≠ 0)
     (a : Fin n → G) (b : Fin n → H) :
@@ -23,8 +33,7 @@ noncomputable example {G H : Type u} [AddCommGroup G] [AddCommGroup H]
           BFRelReverse β (n + m) (Fin.append b c) (Fin.append a d) :=
   bfRel_positive_iff α hα a b
 
-/-- Every literal relation rank has one of the four shapes used by the
-well-founded characterization induction. -/
+/-- Every ordinal is `0`, `2α + 1`, `2α + 2`, or a limit. -/
 example (γ : Ordinal.{0}) :
     γ = 0 ∨
       (∃ α : Ordinal.{0}, γ = 2 * α + 1) ∨
@@ -32,13 +41,12 @@ example (γ : Ordinal.{0}) :
       Order.IsSuccLimit γ :=
   Ordinal.zero_odd_even_limit_cases γ
 
-/-- At a nonzero limit parameter, the predecessor of the associated odd rank
-is literally the limit parameter itself. -/
+/-- At a limit `α`, `2α = α`, so the odd rank `2α + 1` sits directly above the limit rank
+`α`. -/
 example {α : Ordinal.{0}} (hα : Order.IsSuccLimit α) : 2 * α = α :=
   Ordinal.two_mul_eq_self_of_isSuccLimit hα
 
-/-- Limit data at a larger cutoff supplies the complete even package at every
-smaller successor cutoff. -/
+/-- Limit data at `α` gives strong even data at every `δ` with `δ + 1 ≤ α`. -/
 noncomputable example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -49,8 +57,8 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     AlgBFEvenStrongCondData p hG hH δ a b :=
   C.toEvenStrong p hG hH hδα
 
-/-- The bounded odd response at a limit parameter produces the reversed
-limit predecessor package before any relation-level induction is invoked. -/
+/-- When `λ_G < ω·α + ω`, odd data at `α` answers every finite challenge from `H` with limit
+data at `α` in the reverse orientation; no relation-level induction is used. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -64,8 +72,9 @@ example {p : ℕ} [Fact p.Prime]
   exists_finiteTuple_limitPredecessorData_of_oddData_of_boundedTarget
     p hG hH C hGcap d
 
-/-- The corrected long-target construction embeds any finite challenged
-subgroup with the exact predecessor invariant needed by the outer induction. -/
+/-- When `ω·α + ω ≤ λ_G`, the countdown embeds any finite subgroup `D ⊇ ⟨b̄⟩` of `H` into
+`G`, extending the tuple isomorphism, preserving heights below `ω·α`, and with the height
+floor at `ω·α`. -/
 noncomputable example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -84,8 +93,9 @@ noncomputable example {p : ℕ} [Fact p.Prime]
   AlgebraicBFConditions.OddLongCountdown.finite_countdown_within
     p hG hH C hlong D hD hmarkD
 
-/-- The zero/successor/limit split closes the long odd branch from the same
-strictly lower claims used by the bounded branch. -/
+/-- Odd sufficiency in the case `ω·α + ω ≤ λ_G` follows from strong even sufficiency at the
+predecessor of `α` (if `α` is a successor) and limit sufficiency at `α` (if `α` is a
+limit). -/
 example {p : ℕ} [Fact p.Prime]
     {α : Ordinal.{0}}
     (hSucc : ∀ δ : Ordinal.{0}, α = Order.succ δ →
@@ -95,15 +105,15 @@ example {p : ℕ} [Fact p.Prime]
     AlgBFOddLongSufficiencyAt.{u} p α :=
   AlgBFOddLongSufficiencyAt.of_parameter_cases p hSucc hLimit
 
-/-- The older parameterized induction seam remains available: supplying a
-long-target theorem at every parameter yields the complete rank package. -/
+/-- Odd sufficiency in the case `ω·α + ω ≤ λ_G` at every `α` gives sufficiency at every
+rank. -/
 example {p : ℕ} [Fact p.Prime]
     (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
     (γ : Ordinal.{0}) : AlgBFSufficiencyAtRank.{u} p γ :=
   algBFSufficiencyAtRank_of_oddLong p hLong γ
 
-/-- The induction output plugs directly into each of the three algebraic
-sufficiency directions. -/
+/-- The same hypothesis gives the odd, strong even and limit sufficiency statements at
+each `α`. -/
 example {p : ℕ} [Fact p.Prime]
     (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
     (α : Ordinal.{0}) :
@@ -114,14 +124,12 @@ example {p : ℕ} [Fact p.Prime]
     algBFEvenStrongSufficiencyAt_of_oddLong p hLong α,
     algBFLimitSufficiencyAt_of_oddLong p hLong α⟩
 
-/-- With the long countdown proved locally, the literal-rank induction has no
-external hypotheses. -/
+/-- Sufficiency holds at every rank, with no hypotheses. -/
 example {p : ℕ} [Fact p.Prime] (γ : Ordinal.{0}) :
     AlgBFSufficiencyAtRank.{u} p γ :=
   algBFSufficiencyAtRank p γ
 
-/-- The unconditional induction plugs directly into all three algebraic
-sufficiency directions. -/
+/-- Odd, strong even and limit sufficiency hold at every `α`. -/
 example {p : ℕ} [Fact p.Prime] (α : Ordinal.{0}) :
     AlgBFOddSufficiencyAt.{u} p α ∧
       AlgBFEvenStrongSufficiencyAt.{u} p α ∧
@@ -130,8 +138,8 @@ example {p : ℕ} [Fact p.Prime] (α : Ordinal.{0}) :
     algBFEvenStrongSufficiencyAt p α,
     algBFLimitSufficiencyAt p α⟩
 
-/-- A positive relation answers an arbitrary finite challenge already at
-atomic rank, producing a concrete enlarged tuple isomorphism. -/
+/-- At a positive rank, every finite challenge from `H` has a response `c` from `G` such that
+the enlarged tuples generate isomorphic subgroups. -/
 noncomputable example {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} {α : Ordinal.{0}} (hα : α ≠ 0)
     {a : Fin n → G} {b : Fin n → H}
@@ -140,8 +148,8 @@ noncomputable example {G H : Type u} [AddCommGroup G] [AddCommGroup H]
       Nonempty (TupleIsoMap (Fin.append a c) (Fin.append b d)) :=
   exists_finiteTuple_baseResponse_of_bfRel hα h d
 
-/-- Rank one already forces every natural Ulm-height floor for the marked
-tuple map, without any finiteness assumption on the ambient groups. -/
+/-- `≤_1` gives a tuple isomorphism satisfying the height floor at every finite level, in
+arbitrary groups. -/
 noncomputable example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -151,8 +159,8 @@ noncomputable example {p : ℕ} [Fact p.Prime]
         IsHeightFloorAt p C.equiv.toAddMonoidHom (k : Ordinal.{0}) :=
   AlgBFNecessity.exists_tupleIsoMap_natFloor_of_bfRel_one p h
 
-/-- Consequently the complete directional height clause at odd parameter
-zero holds in arbitrary ambient groups. -/
+/-- Hence `≤_1` gives the height clause of the odd condition at `α = 0`, in arbitrary
+groups. -/
 noncomputable example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -160,8 +168,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     GeneratedHeightsDirectional p 0 ω a b :=
   AlgBFNecessity.generatedHeightsDirectional_zero_of_bfRel_one p h
 
-/-- Rank one also forces the capped Ulm-length inequality required by the
-odd algebraic condition at parameter zero in arbitrary reduced groups. -/
+/-- `≤_1` gives `min(λ_H, ω) ≤ λ_G`, the length clause of the odd condition at `α = 0`. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -171,8 +178,8 @@ example {p : ℕ} [Fact p.Prime]
       (ulmLength p (G := G) hG : Ordinal.{0}) :=
   AlgBFNecessity.length_min_omega_le_of_bfRel_one p hG hH h
 
-/-- At an infinite target-socle level, the room--kernel part of necessity is
-automatic; only finite target-socle levels require a finite witness. -/
+/-- When `P_β(G)` is infinite, the room–kernel budget at `β` holds for any tuple
+isomorphism with the height floor; only finite `P_β(G)` needs an argument. -/
 noncomputable example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -186,8 +193,8 @@ noncomputable example {p : ℕ} [Fact p.Prime]
   AlgBFNecessity.kernelRoomBudgetAt_of_infinite_targetSocle
     p hG hH C β hsucc hβ hinfinite
 
-/-- In finite ambient groups, rank one forces the exact room--kernel budget
-for one marked tuple map at every ordinal. -/
+/-- For finite groups, `≤_1` gives a tuple isomorphism satisfying the height floor and the
+room–kernel budget at every height. -/
 noncomputable example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Fintype G] [Fintype H]
@@ -200,8 +207,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
           (hfloor (Order.succ β)) (hfloor β) :=
   AlgBFNecessity.exists_kernelRoomBudget_of_finite_bfRel_one p hH h
 
-/-- The odd biconditional is completely closed at parameter zero for finite
-ambient groups. -/
+/-- The odd characterization at `α = 0`, for finite groups. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Fintype G] [Fintype H]
@@ -210,8 +216,7 @@ example {p : ℕ} [Fact p.Prime]
     BFRel 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
   bf_one_iff_algebraic_odd_zero_finite p hG hH a b
 
-/-- The finite selector-kernel challenge closes the odd base biconditional in
-arbitrary countable reduced ambient groups, not only finite ones. -/
+/-- The odd characterization at `α = 0`, for countable groups. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -220,8 +225,7 @@ example {p : ℕ} [Fact p.Prime]
     BFRel 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
   bf_one_iff_algebraic_odd_zero p hG hH a b
 
-/-- The forward-Hill/reverse-room package is the exact even characterization
-at every ordinal block, including countable groups with infinite reserve. -/
+/-- **The even characterization.** -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -231,8 +235,8 @@ example {p : ℕ} [Fact p.Prime]
       AlgBFEvenCond p hG hH α a b :=
   bf_even_iff_algebraic p hG hH α a b
 
-/-- Rank two transfers every finite independent family in a natural Ulm
-quotient from the challenged ambient group to the response ambient group. -/
+/-- `≤_2` transfers every finite linearly independent family in the Ulm quotient at a
+finite level `k` from `H` to `G`. -/
 noncomputable example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n m k : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -243,8 +247,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
       LinearIndependent (ZMod p) w :=
   AlgBFNecessity.exists_ulmQuotient_linearIndependent_response_nat p h v hv
 
-/-- Countability upgrades the finite-family transfer to the genuine absolute
-half of the first even window. -/
+/-- For countable groups, `≤_2` gives `f_k(H) ≤ f_k(G)` for every finite `k`. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -254,8 +257,8 @@ example {p : ℕ} [Fact p.Prime]
       ulmInvariant p (k : Ordinal.{0}) (G := G) :=
   AlgBFNecessity.ulmInvariant_nat_le_of_bfRel_two p h k
 
-/-- The crossed even package remains a proved sufficient strengthening under
-an explicitly strong compatibility name. -/
+/-- The strong even condition is sufficient for `≤_{2α+2}`. It is not necessary, which is
+why it is separate from `AlgBFEvenCond`. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
@@ -264,13 +267,12 @@ example {p : ℕ} [Fact p.Prime]
     AlgBFEvenStrongCond p hG hH α a b → BFRel (2 * α + 2) n a b :=
   bf_even_of_strong_algebraic p hG hH α a b
 
-/-- The literal-rank assembly exposes the three exact public biconditionals
-through one downstream interface. -/
+/-- The three characterization theorems at every rank, as one statement. -/
 example {p : ℕ} [Fact p.Prime] (γ : Ordinal.{0}) :
     AlgBFCharacterizationAtRank p γ :=
   algBFCharacterizationAtRank p γ
 
-/-- Necessity has a parallel exact literal-rank interface. -/
+/-- Necessity at every rank, as one statement. -/
 example {p : ℕ} [Fact p.Prime] (γ : Ordinal.{0}) :
     AlgBFNecessityAtRank p γ :=
   algBFNecessityAtRank p γ

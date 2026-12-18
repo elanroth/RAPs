@@ -1,20 +1,50 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.Algebraic
 import RAPs.BackForth.OverhangTransfer
 import RAPs.BackForth.RoomTail
 import RAPs.PGroups.FiniteSocle
 
 /-!
-# The kernel-free part of the even-to-odd reduction
+# Consequences of the strong even condition
 
-This file separates the local steps which a large parity biconditional can
-easily conflate.  The even height clause makes the jump map injective
-throughout the capped window, so its kernel term is zero.  The one-step room
-sequence handles the bounded tail, while the finite-socle theorem handles the
-long tail.  Consequently corrected even data restricts to odd data, in either
-orientation, without an additional room or map-sensitive hypothesis.
+Let `G` and `H` be countable reduced abelian `p`-groups with tuples `ā` and `b̄`, and suppose the
+strong even condition `AlgBFEvenStrongCondData` holds at `α`: an isomorphism
+`g : ⟨b̄⟩ → ⟨ā⟩` matching the tuples that preserves heights below `ωα + ω` (elements of height at
+least `ωα + ω` go to such elements), the even length clause, equal Ulm invariants below `ωα`, and
+on the window `[ωα, ωα + ω)` the crossed inequalities `f_β(H) ≤ f_β(G)` between Ulm invariants
+and `dim M_β(G, ⟨ā⟩) ≤ dim M_β(H, ⟨b̄⟩)` between the marked-graded spaces
+`M_β(G, E) = P_β / (P_{β+1} + (E ∩ P_β))`. This file derives from these data the conditions that
+the rest of the argument needs.
 
-This is a restriction theorem for the existing tuple.  It does not construct
-or preserve odd data after adjoining a new challenge response.
+* Since `g` preserves heights below `ωα + ω`, its jump maps `ḡ_β` are injective for
+  `β < ωα + ω` (the jump kernels vanish).
+* For finite subgroups, the crossed inequalities are equalities on the window (`window_eq`).
+* On the window the rooms `R_β(G, ⟨ā⟩)` and `R_β(H, ⟨b̄⟩)` have the same dimension. If the common
+  length is below `ωα + ω`, the room sequence telescopes down to a level where both groups
+  vanish; otherwise `P_β` is infinite in both groups and both rooms are `ℵ₀`.
+
+Consequently the strong even condition implies the odd condition at `α` in both orientations
+(`toOddData`, `toOddDataSymm`), an algebraic counterpart of `≤_{2α+2} ⟹ ≤_{2α+1}`, and implies the
+even condition in its Hill and room form (`toEvenCondData`), using the transfer of overhangs in
+`RAPs.BackForth.OverhangTransfer`. These statements concern the given tuples; answers to
+challenges are constructed in `RAPs.BackForth.EvenFiniteExtension`.
+
+## Main definitions
+
+* `AlgBFEvenStrongCondData.symm`: the strong even data with the two groups exchanged.
+* `AlgBFEvenStrongCondData.toOddData`, `AlgBFEvenStrongCondData.toOddDataSymm`: the odd data at
+  `α`, in either orientation.
+* `AlgBFEvenStrongCondData.toEvenCondData`: the even data in Hill and room form.
+
+## Main statements
+
+* `AlgBFEvenStrongCondData.isHeightPresBelowOn_cap`: `g` preserves heights below `ωα + ω`.
+* `AlgBFEvenStrongCondData.window_eq`: the crossed inequalities are equalities on the window.
+* `AlgBFEvenStrongCondData.roomDomination`: `dim R_β(H, ⟨b̄⟩) ≤ dim R_β(G, ⟨ā⟩)` on the window.
 -/
 
 open Ordinal Cardinal
@@ -27,7 +57,8 @@ variable {n : ℕ}
 
 namespace AlgBFEvenStrongCondData
 
-/-- The even height clause is exactly filtration preservation below its cap. -/
+/-- The height clause of the strong even condition says that `g` preserves heights below
+`ωα + ω`. -/
 theorem isHeightPresBelowOn_cap
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -41,7 +72,7 @@ theorem isHeightPresBelowOn_cap
   · have hγcap := WithTop.coe_le_coe.mpr hγ.le
     exact iff_of_true (hγcap.trans hhigh.1) (hγcap.trans hhigh.2)
 
-/-- Every jump map named by even data has zero kernel below the cap. -/
+/-- For `β < ωα + ω`, the jump map `ḡ_β` of the strong even data has zero kernel. -/
 theorem jumpKernelInvariant_eq_zero_belowCap
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -56,9 +87,9 @@ theorem jumpKernelInvariant_eq_zero_belowCap
     ((Ordinal.isSuccLimit_add (ω * α) Ordinal.isSuccLimit_omega0).succ_lt hβ)
     (C.isHeightPresBelowOn_cap p hG hH)
 
-/-- The crossed inequalities in even data are equalities throughout the active
-window.  Finite generation of the marked subgroups supplies the finite
-correction needed for cardinal cancellation. -/
+/-- On the window `[ωα, ωα + ω)`, the crossed inequalities of the strong even data are
+equalities: `f_β(G) = f_β(H)` and `dim M_β(G, ⟨ā⟩) = dim M_β(H, ⟨b̄⟩)`. The two invariants differ
+by a correction term that `g` transfers and that is finite because `⟨ā⟩` is finite. -/
 theorem window_eq
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -83,12 +114,8 @@ theorem window_eq
     C.iso.equiv.symm (ω * α + ω) hsymm β hcap
     (C.window.absolute β hbase hcap) (C.window.marked β hbase hcap)
 
-/-- Even data gives ordinary Ulm equality at every level strictly below its
-cap.  Below the base this is a field of the package; in the active window it
-is the equality extracted from the crossed absolute/marked comparisons.
-
-The orientation is source `H` to target `G`, matching the finite extension
-arguments used in the even response. -/
+/-- The strong even data gives `f_β(H) = f_β(G)` for every `β < ωα + ω`: below `ωα` this is a
+clause of the condition, and on the window it is `window_eq`. -/
 theorem ulm_eq_belowCap
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -99,9 +126,9 @@ theorem ulm_eq_belowCap
   · exact C.ulm_below β hbase
   · exact (C.window_eq p hG hH β (not_lt.1 hbase) hβ).1.symm
 
-/-- Corrected even data is symmetric for finite tuple marks.  The source-facing
-fields are crossed, but `window_eq` upgrades both of them to equalities before
-the two ambient groups are exchanged. -/
+/-- The strong even condition is symmetric: exchanging `(G, ā)` and `(H, b̄)` and inverting `g`
+gives strong even data again, because by `window_eq` both crossed inequalities are
+equalities. -/
 noncomputable def symm
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -141,8 +168,7 @@ noncomputable def symm
     · intro β hbase hcap
       exact (C.window_eq p hG hH β hbase hcap).2.symm
 
-/-- Every point of the finite tail below `ω * α + ω` has that omega boundary
-as its next omega limit. -/
+/-- If `ωα ≤ β < ωα + ω`, then `β + ω = ωα + ω`. -/
 theorem add_omega_eq_of_mem_window
     {α β : Ordinal.{0}} (hbase : ω * α ≤ β)
     (hcap : β < ω * α + ω) :
@@ -151,10 +177,9 @@ theorem add_omega_eq_of_mem_window
     rwa [← Ordinal.add_sub_cancel_of_le hbase, add_lt_add_iff_left] at hcap
   rw [← Ordinal.add_sub_cancel_of_le hbase, add_assoc, Ordinal.add_omega0 hdiff]
 
-/-- In the short branch of the even length clause, the common Ulm length is a
-finite distance above every active-window level.  The room exact sequence
-therefore telescopes from a common zero endpoint, and pointwise marked-graded
-equality gives room equality. -/
+/-- If `λ_G = λ_H < ωα + ω`, then `dim R_β(H, ⟨b̄⟩) = dim R_β(G, ⟨ā⟩)` for every `β` in the
+window. Both groups vanish at some level `β + N`, so the rooms there are zero, and the room
+sequence telescopes back to `β` along the equal marked-graded invariants. -/
 theorem roomInvariant_eq_of_shortLengths
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -183,8 +208,9 @@ theorem roomInvariant_eq_of_shortLengths
   rw [roomInvariant_eq_zero_of_ulmSubgroup_eq_bot p (tupleSubgroup a) (β + N) hGbot,
     roomInvariant_eq_zero_of_ulmSubgroup_eq_bot p (tupleSubgroup b) (β + N) hHbot]
 
-/-- In the long branch, infinite filtered socles on both sides leave
-countably infinite room after removing the finite tuple marks. -/
+/-- For countable groups, if `P_β(G)` and `P_β(H)` are infinite, then both rooms
+`R_β(G, ⟨ā⟩)` and `R_β(H, ⟨b̄⟩)` have dimension `ℵ₀`, since the tuples generate finite
+subgroups. -/
 theorem roomInvariant_eq_of_infiniteSocles
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -200,8 +226,7 @@ theorem roomInvariant_eq_of_infiniteSocles
       (tupleSubgroup_finite p hG.primary a) β hGinf]
 
 omit [Fact p.Prime] in
-/-- Reaching the right edge of an even window forces every filtered socle in
-that finite tail to be infinite. -/
+/-- If `ωα + ω ≤ λ_G`, then `P_β(G)` is infinite for every `β ∈ [ωα, ωα + ω)`. -/
 theorem infinite_pSocleAt_of_longWindow
     (hG : IsReducedPGroup p G)
     {α β : Ordinal.{0}}
@@ -211,9 +236,9 @@ theorem infinite_pSocleAt_of_longWindow
   infinite_pSocleAt_of_add_omega_le_ulmLength p hG β
     (by rwa [add_omega_eq_of_mem_window hbase hcap])
 
-/-- The crossed even-window package itself implies the ordinary room
-domination required by odd data.  The short branch telescopes to a common zero
-endpoint; the long branch uses the finite-socle theorem. -/
+/-- For countable groups, the strong even data gives `dim R_β(H, ⟨b̄⟩) ≤ dim R_β(G, ⟨ā⟩)` on the
+window `[ωα, ωα + ω)` (in fact equality): by telescoping when the common length is below
+`ωα + ω`, and because both rooms are `ℵ₀` otherwise. -/
 theorem roomDomination
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -229,9 +254,10 @@ theorem roomDomination
       (infinite_pSocleAt_of_longWindow p hG hlong.1 hbase hcap)
       (infinite_pSocleAt_of_longWindow p hH hlong.2 hbase hcap)).le
 
-/-- The established crossed package implies the exact Hill/room candidate.
-The Hill equality uses the mark-only overhang transport; room equality uses
-the same short/long split as the even-to-odd restriction. -/
+/-- For countable groups, the strong even condition implies the even condition (in Hill and room
+form). On the window, the Hill invariants of `⟨ā⟩` and `⟨b̄⟩` are equal because the marked-graded
+invariants are and `g` transfers the overhangs, and the rooms are equal as in
+`roomDomination`. -/
 noncomputable def toEvenCondData
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -263,14 +289,10 @@ noncomputable def toEvenCondData
         (infinite_pSocleAt_of_longWindow p hH hlong.2 hbase hcap)).symm
   exact C.toEvenCondData_of_windowEq p hG hH hhill hroom
 
-/-- The complete room comparison from even data, conditional only on the
-classical Kaplansky consequence used in the long-length branch.
-
-The two hypotheses are deliberately stated as implications from the actual
-length lower bound.  They are discharged by the classical theorem that a
-reduced primary group with finite socle is finite: otherwise a finite
-`P_β` below an omega boundary would make the tail die after finitely many
-successors. -/
+/-- The room comparison of `roomDomination`, with the infinitude of `P_β(G)` and `P_β(H)` for
+`β < ωα + ω` when the lengths are at least `ωα + ω` taken as hypotheses. These hypotheses always
+hold (`infinite_pSocleAt_of_longWindow`), since a reduced `p`-group with finite socle is
+finite. -/
 theorem roomDomination_of_kaplanskyLongSocles
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -291,12 +313,9 @@ theorem roomDomination_of_kaplanskyLongSocles
   · exact (roomInvariant_eq_of_infiniteSocles p hG hH β
       (hGkap hlong.1 β hcap) (hHkap hlong.2 β hcap)).le
 
-/-- Even data becomes odd data at the same index once room domination is
-available on the active window.
-
-This theorem proves that the map-sensitive term in the odd room--kernel budget
-is already zero.  The more specialized `toOddData` below discharges its
-remaining map-free room hypothesis from even data. -/
+/-- Strong even data at `α` gives odd data at `α` for the same tuples, provided
+`dim R_β(H, ⟨b̄⟩) ≤ dim R_β(G, ⟨ā⟩)` on the window. The jump kernels in the room–kernel inequality
+vanish because `g` preserves heights below `ωα + ω`. -/
 noncomputable def toOddData_of_roomDom
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -355,9 +374,8 @@ noncomputable def toOddData_of_roomDom
     rw [hker, add_zero]
     exact hroom β hbase hcap
 
-/-- Even data restricts to odd data once Kaplansky's long-socle theorem is
-supplied.  All tail summation, countability, finite-mark removal, and
-jump-kernel work is internal to the preceding lemmas. -/
+/-- Strong even data at `α` gives odd data at `α`, with the infinitude of the filtered socles in
+the long case taken as hypotheses, as in `roomDomination_of_kaplanskyLongSocles`. -/
 noncomputable def toOddData_of_kaplanskyLongSocles
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -373,9 +391,8 @@ noncomputable def toOddData_of_kaplanskyLongSocles
   C.toOddData_of_roomDom p hG hH
     (C.roomDomination_of_kaplanskyLongSocles p hG hH hGkap hHkap)
 
-/-- **Unconditional even-to-odd conversion.**  Countability, finite tuple
-marks, the one-step room exact sequence, and the finite-socle theorem discharge
-all room and jump-kernel obligations internally. -/
+/-- For countable groups, strong even data at `α` gives odd data at `α` for the same tuples:
+an algebraic counterpart of `(G, ā) ≤_{2α+2} (H, b̄) ⟹ (G, ā) ≤_{2α+1} (H, b̄)`. -/
 noncomputable def toOddData
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -384,7 +401,8 @@ noncomputable def toOddData
     AlgBFOddCondData p hG hH α a b :=
   C.toOddData_of_roomDom p hG hH (C.roomDomination p hG hH)
 
-/-- Existing even data also restricts to odd data in the reversed orientation. -/
+/-- For countable groups, strong even data at `α` also gives odd data at `α` with the two groups
+exchanged, for `(H, b̄)` and `(G, ā)`. -/
 noncomputable def toOddDataSymm
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)

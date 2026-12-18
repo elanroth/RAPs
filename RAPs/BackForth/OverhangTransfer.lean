@@ -1,16 +1,50 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.JumpMap
 
 /-!
-# Mark-only presentation of the overhang
+# The overhang is determined by the marked subgroup
 
-For a marked subgroup `E`, the BCM overhang at `β` has a presentation using
-only the filtered pieces of `E`:
-`(p (E ∩ G_β) ∩ G_(β+2)) / p (E ∩ G_(β+1))`.
+Let `E` be a subgroup of an abelian group `G`, write `G_β = p^β G` and `P_β = G[p] ∩ G_β`. The
+overhang of `E` at `β` is the kernel of the natural surjection from the marked-graded space
+`P_β / (P_{β+1} + (E ∩ P_β))` onto the Hill space `P_β / (P_β ∩ (E + G_{β+1}))`, that is,
+`(P_β ∩ (E + G_{β+1})) / (P_{β+1} + (E ∩ P_β))`. Its dimension is the difference between the
+marked-graded invariant and the Hill invariant (`hillInvariant_add_overhangInvariant`).
 
-This file first exposes that quotient as a typed `ZMod p` vector space.  The
-subsequent equivalence with `overhangSubmodule` is deliberately kept here,
-where its transport along a finite height equivalence can be reviewed without
-touching the even back-and-forth development.
+This file shows that the overhang is isomorphic to
+`(p(E ∩ G_β) ∩ G_{β+2}) / p(E ∩ G_{β+1})`,
+which only involves the intersections of `E` with `G_β`, `G_{β+1}` and `G_{β+2}`. An element
+`s = e + t` of `P_β ∩ (E + G_{β+1})`, with `e ∈ E` and `t ∈ G_{β+1}`, is sent to the class of
+`p e = -p t`. This is a variant, for marked-graded invariants, of the correction-term
+computation in the paper's proof of the Ulm–Hill transfer lemma. Consequently an isomorphism
+between subgroups that preserves heights up to `β + 2` identifies the overhangs, and for finite
+subgroups equal marked-graded invariants give equal Hill invariants. The even case uses this to
+pass from the strong even condition to the even condition.
+
+## Main definitions
+
+* `overhangMarkOnlyNum p E β`, `overhangMarkOnlyDen p E β`: the subgroups
+  `p(E ∩ G_β) ∩ G_{β+2}` and `p(E ∩ G_{β+1})` of `G`.
+* `overhangMarkOnlyQuotient p E β`: their quotient, a vector space over `ℤ/p`.
+* `overhangMarkOnlyEquivOverhang p E β`: its isomorphism with the overhang.
+* `overhangTransport`: the isomorphism of overhangs induced by an isomorphism of subgroups that
+  preserves heights up to `β + 2`.
+
+## Main statements
+
+* `overhangInvariant_eq_of_heightPresBelow`: such an isomorphism preserves the overhang
+  dimension.
+* `overhangInvariant_lt_aleph0`: a finite subgroup has finite overhang.
+* `hillInvariant_eq_of_markedGraded_eq_of_heightPresBelow`: for finite subgroups related by such
+  an isomorphism, equal marked-graded invariants give equal Hill invariants.
+
+## References
+
+* K. Benabdallah, B. Charles, A. Mader, *Vertical subgroups of primary abelian groups*,
+  Canad. J. Math. 43 (1991), 3–18, for the overhang at finite levels.
 -/
 
 open Ordinal Cardinal
@@ -20,42 +54,45 @@ universe u
 variable (p : ℕ) [Fact p.Prime]
 variable {G : Type u} [AddCommGroup G]
 
-/-- The mark-only numerator for the BCM overhang. -/
+/-- The subgroup `p(E ∩ G_β) ∩ G_{β+2}` of `G`. -/
 noncomputable def overhangMarkOnlyNum (E : AddSubgroup G) (β : Ordinal.{0}) :
     AddSubgroup G :=
   pImage p (E ⊓ ulmSubgroup p β) ⊓
     ulmSubgroup p (Order.succ (Order.succ β))
 
-/-- The mark-only denominator for the BCM overhang. -/
+/-- The subgroup `p(E ∩ G_{β+1})` of `G`. -/
 noncomputable def overhangMarkOnlyDen (E : AddSubgroup G) (β : Ordinal.{0}) :
     AddSubgroup G :=
   pImage p (E ⊓ ulmSubgroup p (Order.succ β))
 
 omit [Fact p.Prime] in
+/-- `p(E ∩ G_{β+1}) ≤ p(E ∩ G_β) ∩ G_{β+2}`. -/
 lemma overhangMarkOnlyDen_le_num (E : AddSubgroup G) (β : Ordinal.{0}) :
     overhangMarkOnlyDen p E β ≤ overhangMarkOnlyNum p E β := by
   rintro x ⟨y, hy, rfl⟩
   exact ⟨⟨y, ⟨hy.1, ulmSubgroup_antitone p (Order.le_succ β) hy.2⟩, rfl⟩,
     (mem_ulmSubgroup_succ_iff p _ _).2 ⟨y, hy.2, rfl⟩⟩
 
-/-- The denominator as a subgroup of the mark-only numerator. -/
+/-- `p(E ∩ G_{β+1})` as a subgroup of `p(E ∩ G_β) ∩ G_{β+2}`. -/
 noncomputable def overhangMarkOnlyDenIn (E : AddSubgroup G) (β : Ordinal.{0}) :
     AddSubgroup (overhangMarkOnlyNum p E β) :=
   (overhangMarkOnlyDen p E β).comap (overhangMarkOnlyNum p E β).subtype
 
-/-- The mark-only overhang quotient. -/
+/-- The quotient `(p(E ∩ G_β) ∩ G_{β+2}) / p(E ∩ G_{β+1})`, isomorphic to the overhang of `E`
+at `β` (`overhangMarkOnlyEquivOverhang`). -/
 abbrev overhangMarkOnlyQuotient (E : AddSubgroup G) (β : Ordinal.{0}) : Type u :=
   (overhangMarkOnlyNum p E β) ⧸ overhangMarkOnlyDenIn p E β
 
 omit [Fact p.Prime] in
-/-- Multiplication by `p` lands in the mark-only denominator. -/
+/-- `p` times an element of `p(E ∩ G_β) ∩ G_{β+2}` lies in `p(E ∩ G_{β+1})`. -/
 lemma smul_mem_overhangMarkOnlyDen (E : AddSubgroup G) (β : Ordinal.{0})
     {x : G} (hx : x ∈ overhangMarkOnlyNum p E β) :
     p • x ∈ overhangMarkOnlyDen p E β := by
   obtain ⟨⟨y, hy, rfl⟩, h⟩ := hx
   exact ⟨p • y, ⟨E.nsmul_mem hy.1 p, ulmSubgroup_antitone p (Order.le_succ _) h⟩, rfl⟩
 
-/-- The mark-only quotient is naturally an `F_p`-vector space. -/
+/-- The quotient `(p(E ∩ G_β) ∩ G_{β+2}) / p(E ∩ G_{β+1})` is killed by `p`, so it is a vector
+space over `ℤ/p`. -/
 noncomputable instance overhangMarkOnlyQuotient_module (E : AddSubgroup G)
     (β : Ordinal.{0}) : Module (ZMod p) (overhangMarkOnlyQuotient p E β) := by
   classical
@@ -65,18 +102,19 @@ noncomputable instance overhangMarkOnlyQuotient_module (E : AddSubgroup G)
   change ((p • (x : G) : G)) ∈ overhangMarkOnlyDen p E β
   exact smul_mem_overhangMarkOnlyDen p E β x.property
 
-/-- The canonical map whose range is the already-defined overhang submodule. -/
+/-- The restriction to `P_β ∩ (E + G_{β+1})` of the quotient map onto the marked-graded space
+`P_β / (P_{β+1} + (E ∩ P_β))`; its range is the overhang. -/
 noncomputable def hillDenToMarkedQuotient (E : AddSubgroup G) (β : Ordinal.{0}) :
     hillSubmodule p E β →ₗ[ZMod p] markedGradedQuotient p E β :=
   (markedGradedSubmodule p E β).mkQ.domRestrict (hillSubmodule p E β)
 
-/-- The quotient of the Hill denominator by the marked denominator.  It is
-written as the kernel quotient of its canonical map; the later mark-only
-equivalence identifies this kernel with the displayed marked denominator. -/
+/-- The quotient of `P_β ∩ (E + G_{β+1})` by the kernel of `hillDenToMarkedQuotient`, which is
+`P_{β+1} + (E ∩ P_β)`. -/
 abbrev overhangDenominatorQuotient (E : AddSubgroup G) (β : Ordinal.{0}) : Type u :=
   (hillSubmodule p E β) ⧸ LinearMap.ker (hillDenToMarkedQuotient p E β)
 
-/-- The Hill-denominator quotient is canonically the BCM overhang submodule. -/
+/-- `overhangDenominatorQuotient` is isomorphic to the overhang, by the first isomorphism
+theorem. -/
 noncomputable def overhangDenominatorQuotientEquiv (E : AddSubgroup G)
     (β : Ordinal.{0}) :
     overhangDenominatorQuotient p E β ≃ₗ[ZMod p] overhangSubmodule p E β := by
@@ -86,7 +124,7 @@ noncomputable def overhangDenominatorQuotientEquiv (E : AddSubgroup G)
       simp only [f, hillDenToMarkedQuotient, LinearMap.range_domRestrict,
         overhangSubmodule]))
 
-/-! ### The mark-only boundary map -/
+/-! ### The map `s = e + t ↦ [p e]` -/
 
 /-- A chosen decomposition `s = e + t` of an element of the Hill denominator,
 with `e ∈ E` and `t ∈ G_(β+1)`.  Only its class modulo the marked denominator
@@ -156,7 +194,7 @@ private noncomputable def overhangBoundaryHom (E : AddSubgroup G) (β : Ordinal.
   toFun s := QuotientAddGroup.mk (overhangBoundaryNum p E β s)
   map_zero' := QuotientAddGroup.eq.mpr <| by
     have h := overhangBoundaryNum_spec p E β 0 (zero_mem E) (zero_mem _) (by simp)
-    simp at h ⊢
+    simp only [nsmul_zero, add_zero, neg_mem_iff] at h ⊢
     exact h
   map_add' s r := by
     have h := overhangBoundaryNum_spec p E β (s + r)
@@ -218,9 +256,9 @@ private theorem overhangBoundary_surjective (E : AddSubgroup G) (β : Ordinal.{0
   rw [hpe] at h
   exact ⟨s, QuotientAddGroup.eq.mpr h⟩
 
-/-- **Lemma 3.1 (mark-only presentation).** The quotient built only from the
-filtered pieces of the mark is linearly equivalent to the Hill denominator
-modulo the marked denominator. -/
+/-- The quotient `(p(E ∩ G_β) ∩ G_{β+2}) / p(E ∩ G_{β+1})` is isomorphic to
+`(P_β ∩ (E + G_{β+1})) / (P_{β+1} + (E ∩ P_β))`, via `s = e + t ↦ [p e]` for `e ∈ E` and
+`t ∈ G_{β+1}`. -/
 noncomputable def overhangMarkOnlyQuotientEquiv (E : AddSubgroup G)
     (β : Ordinal.{0}) :
     overhangMarkOnlyQuotient p E β ≃ₗ[ZMod p]
@@ -232,14 +270,14 @@ noncomputable def overhangMarkOnlyQuotientEquiv (E : AddSubgroup G)
       (LinearMap.ker (hillDenToMarkedQuotient p E β))
       (overhangBoundary_ker p E β))
 
-/-- The mark-only quotient is the existing BCM overhang submodule. -/
+/-- The overhang of `E` at `β` is isomorphic to `(p(E ∩ G_β) ∩ G_{β+2}) / p(E ∩ G_{β+1})`. -/
 noncomputable def overhangMarkOnlyEquivOverhang (E : AddSubgroup G)
     (β : Ordinal.{0}) :
     overhangMarkOnlyQuotient p E β ≃ₗ[ZMod p] overhangSubmodule p E β :=
   (overhangMarkOnlyQuotientEquiv p E β).trans
     (overhangDenominatorQuotientEquiv p E β)
 
-/-! ### Transport through a height equivalence -/
+/-! ### Transport along an isomorphism that preserves heights -/
 
 /-- An additive equivalence of subgroups commutes with `n • ·` on underlying elements. -/
 private lemma val_nsmul_map {A B : Type*} [AddCommGroup A] [AddCommGroup B]
@@ -330,8 +368,9 @@ private theorem overhangMarkOnlyNumEquiv_map_den
     exact (val_nsmul_map φ.symm hv.1 (φ ⟨x, hx⟩).2 hpv).trans
       (congrArg Subtype.val (φ.symm_apply_apply ⟨x, hx⟩))
 
-/-- A height equivalence through `β+2` transports the mark-only overhang
-quotient. -/
+/-- An isomorphism `φ : F → E` of subgroups that preserves heights below some `θ > β + 2`
+induces an isomorphism of the quotients `(p(F ∩ G_β) ∩ G_{β+2}) / p(F ∩ G_{β+1})` and
+`(p(E ∩ H_β) ∩ H_{β+2}) / p(E ∩ H_{β+1})`. -/
 noncomputable def overhangMarkOnlyTransport
     {H : Type u} [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H) (φ : F ≃+ E)
@@ -347,8 +386,8 @@ noncomputable def overhangMarkOnlyTransport
   exact LinearEquiv.ofBijective (eQuot.toAddMonoidHom.toZModLinearMap p)
     eQuot.bijective
 
-/-- Transport of the existing overhang submodules, obtained by passing through
-the mark-only presentation on both sides. -/
+/-- An isomorphism `φ : F → E` of subgroups that preserves heights below some `θ > β + 2`
+induces an isomorphism of the overhangs of `F` and `E` at `β`. -/
 noncomputable def overhangTransport
     {H : Type u} [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H) (φ : F ≃+ E)
@@ -360,7 +399,8 @@ noncomputable def overhangTransport
     ((overhangMarkOnlyTransport p F E φ θ hφ β hβ hβ₂).trans
       (overhangMarkOnlyEquivOverhang p E β))
 
-/-- Height equivalence through `β+2` identifies the overhang ranks. -/
+/-- An isomorphism of subgroups that preserves heights below some `θ > β + 2` preserves the
+dimension of the overhang at `β`. -/
 theorem overhangInvariant_eq_of_heightPresBelow
     {H : Type u} [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H) (φ : F ≃+ E)
@@ -370,20 +410,22 @@ theorem overhangInvariant_eq_of_heightPresBelow
     overhangInvariant p F β = overhangInvariant p E β :=
   (overhangTransport p F E φ θ hφ β hβ hβ₂).rank_eq
 
-/-- A finite mark has finite overhang rank. -/
+/-- A finite subgroup has finite-dimensional overhang. -/
 theorem overhangInvariant_lt_aleph0
     (E : AddSubgroup G) (hE : Set.Finite (E : Set G)) (β : Ordinal.{0}) :
     overhangInvariant p E β < ℵ₀ := by
   rw [overhangInvariant, ← (overhangMarkOnlyEquivOverhang p E β).rank_eq]
   have : Finite (overhangMarkOnlyNum p E β) :=
     (hE.subset fun _ hx ↦ ((pImage_le p (E ⊓ ulmSubgroup p β)) hx.1).1).to_subtype
-  let : Finite (overhangMarkOnlyQuotient p E β) :=
+  have : Finite (overhangMarkOnlyQuotient p E β) :=
     Finite.of_surjective (QuotientAddGroup.mk (s := overhangMarkOnlyDenIn p E β))
       QuotientAddGroup.mk_surjective
   exact Module.rank_lt_aleph0 (ZMod p) (overhangMarkOnlyQuotient p E β)
 
-/-- Finite overhang cancellation converts marked-graded equality into standard
-Hill equality once the mark is height-equivalent through `β+2`. -/
+/-- Let `φ : F → E` be an isomorphism of subgroups that preserves heights below some
+`θ > β + 2`, with `F` finite. If `F` and `E` have the same marked-graded invariant at `β`, they
+have the same Hill invariant at `β`: the marked-graded invariant is the Hill invariant plus the
+overhang, and the overhangs are equal and finite. -/
 theorem hillInvariant_eq_of_markedGraded_eq_of_heightPresBelow
     {H : Type u} [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H) (hF : Set.Finite (F : Set G))

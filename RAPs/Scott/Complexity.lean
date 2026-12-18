@@ -1,76 +1,113 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.Scott.AlgebraicTail
 
 /-!
-# Scott-complexity target templates
+# The case distinction on the tail of the Ulm sequence
 
-This module records the sentence-template targets from the March 18 draft,
-organized around five tail cases for groups of length `ω·γ + n`.
+Let `G` be a countable reduced abelian `p`-group of length `ω·γ + n` with `n < ω`, and call the
+Ulm invariants `f_{ω·γ+k}(G)` with `k < n` the tail of its Ulm sequence. The classification of
+Scott complexities in the paper splits into five cases according to the tail:
 
-It intentionally does not define an "optimal Scott complexity". The current
-library has no infinitary-formula syntax, satisfaction relation, or minimality
-predicate from which such an object could be constructed. The templates remain
-bookkeeping, not asserted upper or lower bounds.
+* `n = 0`;
+* every tail invariant is finite;
+* exactly one tail invariant is infinite, and all earlier ones are zero;
+* exactly one tail invariant is infinite, and some earlier one is nonzero;
+* at least two tail invariants are infinite.
+
+This file records that case distinction: the conditions on the tail that define the cases,
+and for each case a label given as plain data. A label (`ScottSentenceTemplate`) consists of an
+ordinal, one of two flavors, `Π` or `d-Σ`, and a natural number. The library defines no
+infinitary formulas, Scott sentences or Scott complexity, so the labels have no meaning inside
+Lean beyond their fields, and no statement in this file is a bound on Scott complexity. The
+lemmas about the labels hold by definition.
+
+## Main definitions
+
+* `TailAllFinite`, `TailUniqueInfinite`, `TailZeroBelow`, `TailFiniteNonzeroBelow`,
+  `TailAtLeastTwoInfinite`: the conditions on the tail invariants that define the cases.
+* `ScottFlavor`, `ScottSentenceTemplate`: the labels.
+* `scottSentence_limit`, `scottSentence_allFinite`, `scottSentence_uniqueInfinite_zeroBelow`,
+  `scottSentence_uniqueInfinite_finiteBelow`, `scottSentence_twoInfinite`: the label recorded
+  for each case.
+* `scottClassificationTargets γ n`: the five labels in one record.
 -/
-
 open Cardinal Ordinal
 
 universe u
 
 variable (p : ℕ) [hp : Fact p.Prime]
 
-/-- The two Scott-sentence complexity flavors tracked by the draft. -/
+/-- The two flavors a label can have: `Π`, and `d-Σ` (in logic, the class of conjunctions of
+a `Σ` and a `Π` formula). Here they are only names. -/
 inductive ScottFlavor
+  /-- The flavor `Π`. -/
   | pi
+  /-- The flavor `d-Σ`. -/
   | dSigma
   deriving DecidableEq, Repr
 
-/-- A lightweight record for a target sentence class. -/
+/-- A label for a sentence class, as plain data: an ordinal `base`, a flavor and a natural
+number `index`. No formula or satisfaction relation is attached to it, and the record does not
+fix how `base` and `index` combine into a subscript. -/
 structure ScottSentenceTemplate where
+  /-- The ordinal entry of the label. -/
   base : Ordinal
+  /-- The flavor, `Π` or `d-Σ`. -/
   flavor : ScottFlavor
+  /-- The natural-number entry of the label. -/
   index : ℕ
 
-/-- The finite tail below the top nonzero Ulm level is pointwise finite. -/
+/-- Every tail invariant `f_{ω·γ+k}(G)` with `k < n` is finite. This holds vacuously when
+`n = 0`. -/
 def TailAllFinite {G : Type u} [AddCommGroup G] (γ : Ordinal) (n : ℕ) : Prop :=
   ∀ k : Fin n, tailInvariant p (G := G) γ k.1 < ℵ₀
 
-/-- Exactly one tail Ulm invariant is infinite. -/
+/-- Exactly one of the tail invariants `f_{ω·γ+k}(G)` with `k < n` is infinite. -/
 def TailUniqueInfinite {G : Type u} [AddCommGroup G] (γ : Ordinal) (n : ℕ) : Prop :=
   ∃! k : Fin n, ℵ₀ ≤ tailInvariant p (G := G) γ k.1
 
-/-- All tail levels strictly below a chosen index are zero. -/
+/-- `f_{ω·γ+i}(G) = 0` for every `i < k`. This holds vacuously when `k = 0`. -/
 def TailZeroBelow {G : Type u} [AddCommGroup G] (γ : Ordinal) (k : ℕ) : Prop :=
   ∀ i : ℕ, i < k → tailInvariant p (G := G) γ i = 0
 
-/-- All tail levels strictly below a chosen index are finite but not all zero. -/
+/-- Every `f_{ω·γ+i}(G)` with `i < k` is finite, and at least one of them is nonzero. This
+fails when `k = 0`. -/
 def TailFiniteNonzeroBelow {G : Type u} [AddCommGroup G] (γ : Ordinal) (k : ℕ) : Prop :=
   (∀ i : ℕ, i < k → tailInvariant p (G := G) γ i < ℵ₀) ∧
     ∃ i : ℕ, i < k ∧ tailInvariant p (G := G) γ i ≠ 0
 
-/-- At least two tail Ulm invariants are infinite. -/
+/-- At least two of the tail invariants `f_{ω·γ+k}(G)` with `k < n` are infinite. -/
 def TailAtLeastTwoInfinite {G : Type u} [AddCommGroup G] (γ : Ordinal) (n : ℕ) : Prop :=
   ∃ i j : Fin n, i ≠ j ∧ ℵ₀ ≤ tailInvariant p (G := G) γ i.1 ∧
     ℵ₀ ≤ tailInvariant p (G := G) γ j.1
 
-/-- Draft target for the all-finite successor-tail case. -/
+/-- The label recorded for the case in which every tail invariant is finite: base `γ`, flavor
+`d-Σ`, index `2n + 1`. -/
 def scottSentence_allFinite (γ : Ordinal) (n : ℕ) : ScottSentenceTemplate :=
   ⟨γ, ScottFlavor.dSigma, 2 * n + 1⟩
 
-/-- Draft target for the unique-infinite-tail, zeros-below case. -/
+/-- The label recorded for the case in which exactly one tail invariant is infinite and all
+earlier ones are zero: base `γ`, flavor `Π`, index `2n + 2`. -/
 def scottSentence_uniqueInfinite_zeroBelow (γ : Ordinal) (n : ℕ) :
     ScottSentenceTemplate :=
   ⟨γ, ScottFlavor.pi, 2 * n + 2⟩
 
-/-- Draft target for the unique-infinite-tail, finite-nonzero-below case. -/
+/-- The label recorded for the case in which exactly one tail invariant is infinite and some
+earlier one is nonzero: base `γ`, flavor `d-Σ`, index `2n + 2`. -/
 def scottSentence_uniqueInfinite_finiteBelow (γ : Ordinal) (n : ℕ) :
     ScottSentenceTemplate :=
   ⟨γ, ScottFlavor.dSigma, 2 * n + 2⟩
 
-/-- Draft target for the case of at least two infinite tail invariants. -/
+/-- The label recorded for the case in which at least two tail invariants are infinite: base
+`γ`, flavor `Π`, index `2n + 3`. -/
 def scottSentence_twoInfinite (γ : Ordinal) (n : ℕ) : ScottSentenceTemplate :=
   ⟨γ, ScottFlavor.pi, 2 * n + 3⟩
 
-/-- Draft target for the limit-length case. -/
+/-- The label recorded for the case `n = 0`, length `ω·γ`: base `γ`, flavor `Π`, index `1`. -/
 def scottSentence_limit (γ : Ordinal) : ScottSentenceTemplate :=
   ⟨γ, ScottFlavor.pi, 1⟩
 
@@ -104,17 +141,23 @@ def scottSentence_limit (γ : Ordinal) : ScottSentenceTemplate :=
 @[simp] theorem scottSentence_limit_index (γ : Ordinal) :
     (scottSentence_limit γ).index = 1 := rfl
 
-/-- The five syntactic targets tracked by the draft at one block and tail
-length. This is a catalog only: proving that a target is realized and optimal
-requires the future infinitary-formula layer. -/
+/-- One label for each of the five cases of the tail, collected in a record. It is plain data;
+no statement about formulas or Scott sentences is attached to it. -/
 structure ScottClassificationTargets where
+  /-- The label for the case `n = 0`. -/
   limit : ScottSentenceTemplate
+  /-- The label for the case in which every tail invariant is finite. -/
   allFinite : ScottSentenceTemplate
+  /-- The label for the case of one infinite tail invariant, all earlier ones zero. -/
   uniqueInfiniteZeroBelow : ScottSentenceTemplate
+  /-- The label for the case of one infinite tail invariant, some earlier one nonzero. -/
   uniqueInfiniteFiniteBelow : ScottSentenceTemplate
+  /-- The label for the case of at least two infinite tail invariants. -/
   twoInfinite : ScottSentenceTemplate
 
-/-- Assemble the five draft targets without making an optimality claim. -/
+/-- The record of the five labels `scottSentence_limit γ`, `scottSentence_allFinite γ n`,
+`scottSentence_uniqueInfinite_zeroBelow γ n`, `scottSentence_uniqueInfinite_finiteBelow γ n`
+and `scottSentence_twoInfinite γ n`. -/
 def scottClassificationTargets (γ : Ordinal) (n : ℕ) :
     ScottClassificationTargets where
   limit := scottSentence_limit γ

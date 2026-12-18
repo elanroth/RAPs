@@ -1,29 +1,34 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.JumpMap
 
 /-!
-# The D-5 Example, machine-checked
+# A jump map with nonzero kernel between jump spaces of equal dimension
 
-`AUTHORITATIVE.md` D-5 records the configuration that forces the injectivity half
-of odd clause (d) to exist at all:
+This file guards the odd condition against being weakened to a comparison of dimensions.
+Take `p = 2`, `β = 2` and
 
-* `A = ZMod 4 × ZMod 32` with `ā = (2,4)`;
-* `B = ZMod 4 × ZMod 16` with `b̄ = (1,2)`;
-* the exhausted level `β = 2`.
+* `A = ZMod 4 × ZMod 32` with `ā = (2, 4)` and `E = ⟨ā⟩`;
+* `B = ZMod 4 × ZMod 16` with `b̄ = (1, 2)` and `F = ⟨b̄⟩`.
 
-There every earlier clause holds, the guard `R_{A,⟨ā⟩}(2) = 0` is active, and yet
-`ḡ_2` kills the class of the anchor `c = (0,8)`.  This file checks the two facts
-that make the example decisive, so that a formalization of clause (d) which does
-*not* fail here would be caught.
+Both marked subgroups are cyclic of order 8. The room `R_2(A, E)` is zero
+(`targetRoom_subsingleton`), and both jump spaces `S_2(B, F)` and `S_2(A, E)` have dimension
+one, yet every homomorphism `φ : F → E` with `φ b̄ = ā` satisfying the height floor induces a
+jump map `ḡ_2` that kills the class of `(0, 8)` (`jumpMap_not_injective`). So the room–kernel budget
+`dim R_2(B, F) + dim ker ḡ_2 ≤ dim R_2(A, E)` fails, while the comparisons
+`dim R_2(B, F) ≤ dim R_2(A, E)` (both are zero) and `dim S_2(B, F) ≤ dim S_2(A, E)` hold. The
+test fails if the jump map or the jump spaces are changed so that this kernel disappears.
 
-Both marked subgroups are cyclic of order 8.  Note that the argument never needs
-the isomorphism `⟨b̄⟩ → ⟨ā⟩` to be constructed: `(0,8) = 4·b̄`, so **additivity
-alone** forces its image to be `4·ā = (0,16)`, which is already in the target
-denominator.
+No isomorphism `F → E` has to be constructed: `(0, 8) = 4 • b̄`, so additivity alone forces
+its image to be `4 • ā = (0, 16)`, which lies in the denominator of `S_2(A, E)`.
 -/
 
 open Ordinal
 
-namespace D5Example
+namespace JumpKernelCounterexample
 
 abbrev B := ZMod 4 × ZMod 16
 abbrev A := ZMod 4 × ZMod 32
@@ -42,30 +47,32 @@ instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 private lemma two_eq : ((2 : Ordinal)) = ((2 : ℕ) : Ordinal) := by simp
 
-/-! ### The guard is active: `R_{A,⟨ā⟩}(2) = 0` -/
+/-! ### The target room vanishes: `R_2(A, ⟨ā⟩) = 0` -/
 
-set_option maxRecDepth 8000 in
-/-- `P^A_2 = {(0,0), (0,16)}` lies inside `⟨ā⟩`, so the room vanishes and clause
-(d)'s injectivity demand is switched on at `β = 2`. -/
-theorem guard_active : Subsingleton (room 2 Ea (2 : Ordinal)) := by
+/-- `P_2(A) = {(0,0), (0,16)}` lies inside `⟨ā⟩`, so the room `R_2(A, ⟨ā⟩)` vanishes and
+the room–kernel budget at `β = 2` demands an injective jump map. -/
+theorem targetRoom_subsingleton : Subsingleton (room 2 Ea (2 : Ordinal)) := by
   rw [room_subsingleton_iff]
   rintro _ ⟨hx2, hxU⟩
   rw [two_eq, ulmSubgroup_nat] at hxU
   obtain ⟨y, rfl⟩ := hxU
   have key : ∀ w : A, (2 : ℕ) • (2 ^ 2 : ℕ) • w = 0 →
-      (2 ^ 2 : ℕ) • w = 0 ∨ (2 ^ 2 : ℕ) • w = (0, 16) := by decide
+      (2 ^ 2 : ℕ) • w = 0 ∨ (2 ^ 2 : ℕ) • w = (0, 16) := by decide +kernel
   rcases key y hx2 with h | h
   · exact h ▸ Ea.zero_mem
   · exact ⟨4, by rw [h]; decide⟩
 
 /-! ### The source class is nonzero -/
 
+/-- `(0,8) = 2 • (2,4)` with `(2,4) = 2 • b̄ ∈ ⟨b̄⟩`, and `(0,8) = 8 • (0,1)` has height at
+least `3`. -/
 lemma mem_num : ((0, 8) : B) ∈ jumpNum 2 Fb (2 : Ordinal) := by
   refine ⟨⟨(2, 4), ⟨2, by decide⟩, by decide⟩, ?_⟩
   rw [show Order.succ (2 : Ordinal) = ((3 : ℕ) : Ordinal) by norm_num [Order.succ_eq_add_one],
     ulmSubgroup_nat]
   exact ⟨(0, 1), by decide⟩
 
+/-- `(0,8)` is not `2 • y` for any `y ∈ ⟨b̄⟩ ∩ p^2 B`. -/
 lemma not_mem_den : ((0, 8) : B) ∉ jumpDen 2 Fb (2 : Ordinal) := by
   rintro ⟨_, ⟨⟨k, rfl⟩, hz⟩, hy⟩
   rw [two_eq, ulmSubgroup_nat] at hz
@@ -79,15 +86,11 @@ lemma not_mem_den : ((0, 8) : B) ∉ jumpDen 2 Fb (2 : Ordinal) := by
 
 /-! ### The conclusion -/
 
-/-- **The D-5 Example, machine-checked.**  For every additive `φ : Fb →+ Ea`
-sending `b̄` to `ā` and respecting the height floor, the jump map on jump
-spaces at `β = 2` is **not** injective.
-
-The class of `(0,8)` is nonzero in `S_{B,⟨b̄⟩}(2)` while its image
-`φ(0,8) = 4·ā = (0,16)` lies in the target denominator.  Since the guard
-`R_{A,⟨ā⟩}(2) = 0` is active (`guard_active`), this is exactly the configuration
-clause (d) rules out — and exactly what a dimension comparison cannot see, since
-both jump spaces here are one-dimensional. -/
+/-- For every homomorphism `φ : ⟨b̄⟩ → ⟨ā⟩` sending `b̄` to `ā` and satisfying the height
+floor at `2` and `3`, the jump map `ḡ_2 : S_2(B, ⟨b̄⟩) → S_2(A, ⟨ā⟩)` is not injective: the
+class of `(0,8)` is nonzero, while its image `φ(0,8) = 4 • ā = (0,16)` lies in the target
+denominator. With `R_2(A, ⟨ā⟩) = 0` (`targetRoom_subsingleton`) this violates the room–kernel
+budget. -/
 theorem jumpMap_not_injective
     (φ : Fb →+ Ea)
     (hφb : (φ ⟨bbar, AddSubgroup.mem_zmultiples bbar⟩ : A) = abar)
@@ -96,13 +99,13 @@ theorem jumpMap_not_injective
     ¬ Function.Injective (jumpMap 2 φ hsucc hβ) := by
   rw [jumpMap_injective_iff]
   refine fun h => not_mem_den (h ⟨(0, 8), mem_num⟩ ?_)
-  -- `(0,8) = 4·b̄`, so additivity pins the image at `4·ā = (0,16)`
+  -- `(0,8) = 4 • b̄`, so additivity pins the image at `4 • ā = (0,16)`
   have h4 : (⟨(0, 8), jumpNum_le_self 2 Fb 2 mem_num⟩ : Fb) =
       (4 : ℕ) • ⟨bbar, AddSubgroup.mem_zmultiples bbar⟩ := Subtype.ext (by decide)
   rw [h4, map_nsmul, AddSubgroup.coe_nsmul, hφb]
-  -- `(0,16) = 2·(0,8)` with `(0,8) ∈ ⟨ā⟩ ∩ G^A_2`
+  -- `(0,16) = 2 • (0,8)` with `(0,8) ∈ ⟨ā⟩ ∩ p^2 A`
   refine ⟨(0, 8), ⟨⟨2, by decide⟩, ?_⟩, by decide⟩
   rw [two_eq, ulmSubgroup_nat]
   exact ⟨(0, 2), by decide⟩
 
-end D5Example
+end JumpKernelCounterexample

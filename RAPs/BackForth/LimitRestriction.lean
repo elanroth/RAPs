@@ -1,16 +1,36 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.Algebraic
 
 /-!
-# Restricting limit algebraic data to a smaller cutoff
+# Restricting the limit condition to smaller levels
 
-This module isolates the monotonicity step needed by the limit back-and-forth
-assembly.  Limit data at `α` yields limit data at every `β ≤ α`: the Ulm and
-height clauses restrict directly, while the length dichotomy is re-split at the
-smaller cutoff.
+At a limit level `α`, `(A, ā) ≤_α (B, b̄)` means `(A, ā) ≤_β (B, b̄)` for every `β < α`. To
+prove that the limit condition of the main theorem (at base `ω·α`) is sufficient, one derives
+from it the algebraic condition at each smaller level and applies the induction hypothesis. This
+file does the algebra of that step.
 
-No back-and-forth characterization theorem is used here.
+* The limit condition at `α` implies the limit condition at every `β ≤ α`: the isomorphism and
+  the Ulm and height clauses restrict directly, and the length clause is re-split at the
+  smaller base `ω·β`.
+* If `δ + 1 ≤ α`, the limit condition at `α` implies the strengthened even condition at `δ`.
+  The restriction to `δ + 1` has base `ω·(δ + 1) = ω·δ + ω`, which is the end of the even
+  window `[ω·δ, ω·δ + ω)`; the Ulm invariants agree on the window, and since the heights of the
+  tuples agree below `ω·δ + ω` the marked-graded invariants agree as well, so the window clause
+  holds with equality.
+
+No back-and-forth relation appears in this file.
+
+## Main statements
+
+* `AlgBFLimitCondData.restrict`, `AlgBFLimitCond.antitone`: restriction of the limit
+  condition to a smaller level.
+* `AlgBFLimitCondData.toEvenStrong`, `AlgBFLimitCond.toEvenStrong`: from the limit condition at
+  `α` to the strengthened even condition at `δ` when `δ + 1 ≤ α`.
 -/
-
 open Ordinal Cardinal
 
 universe u
@@ -19,7 +39,8 @@ variable (p : ℕ) [Fact p.Prime]
 variable {G H : Type u} [AddCommGroup G] [AddCommGroup H]
 variable {n : ℕ}
 
-/-- Restrict limit-condition data from `α` to a smaller index `β`. -/
+/-- The limit condition at `α` (base `ω·α`) gives the limit condition at every `β ≤ α`
+(base `ω·β`), with the same isomorphism `⟨b̄⟩ ≅ ⟨ā⟩`. -/
 noncomputable def AlgBFLimitCondData.restrict
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α β : Ordinal.{0}} (hβα : β ≤ α)
@@ -41,7 +62,7 @@ noncomputable def AlgBFLimitCondData.restrict
     · exact (lt_or_ge _ _).imp (⟨h.1, ·⟩) fun hge ↦ ⟨hge, h.1 ▸ hge⟩
     · exact .inr ⟨(WithTop.coe_le_coe.2 hbase).trans h.1, (WithTop.coe_le_coe.2 hbase).trans h.2⟩
 
-/-- Proposition-level monotonicity of the limit algebraic condition. -/
+/-- The limit condition at `α` implies the limit condition at every `β ≤ α`. -/
 theorem AlgBFLimitCond.antitone
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α β : Ordinal.{0}} (hβα : β ≤ α)
@@ -49,13 +70,11 @@ theorem AlgBFLimitCond.antitone
     AlgBFLimitCond p hG hH α a b → AlgBFLimitCond p hG hH β a b :=
   fun ⟨C⟩ ↦ ⟨C.restrict p hG hH hβα⟩
 
-/-- Limit data at `α` restricts to the complete even package at every
-successor cutoff `succ δ ≤ α`.
-
-After restricting the limit cutoff to `succ δ`, its base is
-`ω * succ δ = ω * δ + ω`, exactly the cap in the even condition.  Absolute
-Ulm equality below that cap and the marked height equivalence turn the crossed
-even window into pointwise equality. -/
+/-- If `δ + 1 ≤ α`, the limit condition at `α` gives the strengthened even condition at `δ`,
+with the same isomorphism. Restricted to `δ + 1`, the limit condition has base
+`ω·(δ + 1) = ω·δ + ω`, the end of the even window; on the window the Ulm invariants agree, and
+because the isomorphism preserves heights below `ω·δ + ω` the marked-graded invariants of the
+tuple subgroups agree too. -/
 noncomputable def AlgBFLimitCondData.toEvenStrong
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -90,7 +109,8 @@ noncomputable def AlgBFLimitCondData.toEvenStrong
       · exact .inr ⟨by simpa [hy] using h.2, h.1⟩
   · exact hcut ▸ L.heights
 
-/-- Proposition-level limit-to-even restriction. -/
+/-- If `δ + 1 ≤ α`, the limit condition at `α` implies the strengthened even condition
+`AlgBFEvenStrongCond` at `δ`. -/
 theorem AlgBFLimitCond.toEvenStrong
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)

@@ -1,15 +1,78 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.FilteredBasis
 import RAPs.BackForth.SocleLift
 import Ulm.Extension
 
 /-!
-# The exact finite marked-embedding criterion
+# Finite marked embeddings and the room–kernel inequality
 
-This file assembles the finite-source theorem behind the D-23 room--kernel
-budget.  The finiteness hypotheses here are deliberately hypotheses on the
-ambient source group.  They must not later be reused for a finite subgroup of
-an infinite source, whose intrinsic Ulm filtration need not agree with the
-ambient filtration.
+Let `B` and `A` be abelian `p`-groups, `F ≤ B` and `E ≤ A` subgroups, and `φ : F → E` an
+injective homomorphism that does not lower heights (`φ (F ∩ B_β) ⊆ A_β` for every `β`, where
+`G_β = p^β G`). When does `φ` extend to an injective height-nondecreasing homomorphism
+`B → A`? For finite `B` and `A`, and `E = φ F`, this file proves that the answer is the
+**room–kernel inequality**
+`dim R_β(B, F) + dim ker ḡ_β ≤ dim R_β(A, E)` for every ordinal `β`,
+where `R_β(G, E) = P_β / (E ∩ P_β)` is the room, `P_β = G[p] ∩ G_β`, and
+`ḡ_β : S_β(B, F) → S_β(A, E)` is the jump map induced by `φ` on the jump spaces. This
+inequality is the room-and-kernel clause of the odd case of the main theorem.
+
+The proof of sufficiency is the finite model of the odd middle case of the paper. First the
+whole socle `P(B) = B[p]` is matched at once: a basis of `P(B)/(F ∩ P(B))` adapted to the
+reach filtration (`exists_reachable_basis_compatibleWithReach`) and Rado's theorem on
+independent transversals, applied in `SocleLift`, give a socle map, which glues with `φ` to an
+injective height-nondecreasing map on `F + P(B)`. Then the remaining elements are adjoined one
+at a time as in Kaplansky's proof of Ulm's theorem (the *free climb*): once the domain contains
+`P(B)`, every one-generator extension is automatically injective. Necessity reads a Rado
+transversal off an existing embedding.
+
+The file also collects one-generator extension lemmas in the forms used by the countdown
+constructions of the even and odd long cases, where the map preserves heights only below a
+cutoff `θ` (`IsHeightPresBelowOn`), and Kaplansky's choice of an image under such weaker
+hypotheses, including a form that uses Hill invariants in place of Ulm invariants.
+
+## Main definitions
+
+* `FiniteEmbedding.markedSocleDomain p F`: the subgroup `F + P(B)` on which the socle step
+  defines the map.
+* `FiniteEmbedding.FreeClimbStage`: an injective height-nondecreasing map on a finite subgroup
+  containing `P(B)`, with `FreeClimbStage.Extends` the extension order on such maps.
+* `FiniteEmbedding.ulmStageAtOfInjectiveMap`: an injective map preserving heights below `θ`,
+  seen as the three-level partial isomorphism used by Kaplansky's choice of an image.
+* `FiniteEmbedding.wholeSocleMap`, `FiniteEmbedding.wholeRoomMap`: the socle map and the room
+  map induced by a homomorphism defined on all of `B`.
+
+## Main statements
+
+* `FiniteEmbedding.exists_reachable_basis_compatibleWithReach`: for finite `B`, the room
+  `P(B)/(F ∩ P(B))` has a finite basis adapted to the reach filtration.
+* `FiniteEmbedding.exists_injective_heightFloor_markedSocleExtension`: the socle step.
+* `FiniteEmbedding.exists_kaplanskyTarget_of_heightPresBelow`,
+  `FiniteEmbedding.exists_kaplanskyTarget_of_heightPresBelow_of_hill`: Kaplansky's choice of an
+  image when heights are preserved only below a cutoff.
+* `FiniteEmbedding.socle_extend_build_map_heightFloor`,
+  `FiniteEmbedding.socle_extend_build_map_heightPresBelow` and their variants: the
+  one-generator extension `a + n x ↦ φ a + n w` keeps the relevant height condition.
+* `FiniteEmbedding.finite_free_climb`: the free climb above the full socle.
+* `FiniteEmbedding.finite_embedding_iff_kernelRoomBudget`: **the finite marked-embedding
+  criterion**, with its two directions `exists_finite_embedding_of_kernelRoomBudget` and
+  `kernelRoomBudget_of_finite_embedding`.
+
+## Implementation notes
+
+Heights are recorded by membership in the Ulm subgroups `G_β`. The finiteness hypotheses are
+on the ambient group `B`, because heights are computed there: a finite subgroup of an infinite
+group carries the ambient filtration, not its own, and that situation is treated in
+`RAPs.BackForth.LocalFiniteEmbedding`. Sufficiency also assumes `A` finite, so that the Rado
+selection takes place in the finite-dimensional room `P(A)/(E ∩ P(A))`; the local version
+does without this.
+
+## References
+
+* I. Kaplansky, *Infinite Abelian Groups*, Theorem 14 (Ulm's theorem) and its proof.
 -/
 
 noncomputable section
@@ -24,18 +87,17 @@ namespace FiniteEmbedding
 
 section FiniteFilteredBasis
 
+/-! ### Bases adapted to the reach filtration -/
+
 variable {K : Type u} {V : Type v}
 variable [DivisionRing K] [AddCommGroup V] [Module K V]
 
-/-- A finite-dimensional ordinal filtration which starts at the whole space and
-is zero by a natural stage admits a basis with an exact ordinal reach assigned
-to every basis vector.
+/-- A decreasing ordinal-indexed filtration `X` of a finite-dimensional vector space with
+`X 0 = V` and `X N = 0` for some natural number `N` has a finite basis `b` with a reach `r`
+such that every `X β` is spanned by the basis vectors of reach at least `β`.
 
-This is the wrapper missing from `FilteredBasis`: reverse the finite natural
-part of the antitone filtration, choose a simultaneously adapted basis, and
-label each basis vector by the last natural level at which it occurs.  Levels
-beyond the terminal natural stage are automatically zero.
--/
+The proof applies `FilteredBasis.exists_compatible_basis` to the finite chain
+`X N ≤ ⋯ ≤ X 0` and gives each basis vector, as reach, the last natural level containing it. -/
 theorem exists_basis_compatibleWithReach
     [FiniteDimensional K V]
     (X : Ordinal.{0} → Submodule K V) (hX : Antitone X)
@@ -79,12 +141,10 @@ section FiniteReach
 variable {B : Type u} [AddCommGroup B] [Finite B]
 
 omit hp in
-/-- A finite primary `p`-group is killed by one uniform power of `p`.
+/-- A finite `p`-group `B` has finite exponent: `p^n B = 0` for some natural number `n`.
 
-The proof takes the sum of elementwise primary exponents.  This elementary
-form is more useful here than the abstract finite-group exponent because it
-records directly that the uniform annihilator is a power of the fixed prime.
--/
+The exponent is produced as a power of `p` directly (the sum of the exponents of the
+elements), rather than through the exponent of a finite group. -/
 theorem exists_pPow_eq_bot (hB : IsPrimaryPGroup p B) :
     ∃ n : ℕ, pPow p (G := B) n = ⊥ := by
   classical
@@ -97,15 +157,16 @@ theorem exists_pPow_eq_bot (hB : IsPrimaryPGroup p B) :
   simp [hk, pow_add, mul_smul, he]
 
 omit hp in
-/-- Consequently the transfinite Ulm filtration of a finite primary source is
-already zero at a natural-number stage. -/
+/-- The Ulm filtration of a finite `p`-group reaches zero at a finite stage: `B_n = 0` for
+some natural number `n`. -/
 theorem exists_ulmSubgroup_nat_eq_bot (hB : IsPrimaryPGroup p B) :
     ∃ n : ℕ, ulmSubgroup p (n : Ordinal) (G := B) = ⊥ := by
   obtain ⟨n, hn⟩ := exists_pPow_eq_bot p hB
   exact ⟨n, (ulmSubgroup_nat p n).trans hn⟩
 
 omit [Finite B] in
-/-- At height zero every global socle class is reachable. -/
+/-- At level `0` the reach filtration is everything: every class of the room
+`P(B)/(F ∩ P(B))` has reach at least `0`. -/
 theorem reachableSubspace_zero_eq_top (F : AddSubgroup B) :
     reachableSubspace p F 0 = ⊤ := by
   refine top_unique fun q _ ↦ ?_
@@ -115,8 +176,8 @@ theorem reachableSubspace_zero_eq_top (F : AddSubgroup B) :
   rfl
 
 omit [Finite B] in
-/-- Once the ambient tail lies in the marked subgroup, the corresponding
-reachable subspace of the global room is zero. -/
+/-- If `B_β ≤ F`, then no nonzero class of the room `P(B)/(F ∩ P(B))` has reach at least `β`:
+the level-`β` reach subspace is zero. -/
 theorem reachableSubspace_eq_bot_of_ulmSubgroup_le
     (F : AddSubgroup B) (β : Ordinal.{0})
     (htail : ulmSubgroup p β (G := B) ≤ F) :
@@ -129,16 +190,17 @@ theorem reachableSubspace_eq_bot_of_ulmSubgroup_le
   exact (Submodule.Quotient.mk_eq_zero _).2
     ⟨show (u : B) ∈ F from hez ▸ F.add_mem he (htail hz), u.property.1⟩
 
-/-- The global height-zero room of a finite source is finite-dimensional over
-`ZMod p`. -/
+/-- For finite `B`, the room `R_0(B, F) = P(B)/(F ∩ P(B))` is a finite-dimensional
+`ℤ/p`-vector space. -/
 theorem room_finiteDimensional (F : AddSubgroup B) :
     FiniteDimensional (ZMod p) (room p F 0) := by
   have : Finite (room p F 0) := Finite.of_surjective _ (roomSubmodule p F 0).mkQ_surjective
   exact Module.Finite.of_finite
 
-/-- A finite primary source supplies the exact compatible reach basis required
-by the height--Rado construction; the basis and all reaches refer to the
-ambient finite source filtration. -/
+/-- For a finite `p`-group `B`, the room `P(B)/(F ∩ P(B))` has a finite basis `b` with reaches
+`r` such that, for every `β`, the classes of reach at least `β` (those with a representative
+in `F + B_β`) are spanned by the basis vectors with `r i ≥ β`. This is the input to the Rado
+selection of the socle step. -/
 theorem exists_reachable_basis_compatibleWithReach
     (hB : IsPrimaryPGroup p B) (F : AddSubgroup B) :
     ∃ (s : Set (room p F 0)) (b : Basis s (ZMod p) (room p F 0)),
@@ -154,16 +216,18 @@ end FiniteReach
 
 section MarkedSocleExtension
 
+/-! ### The socle step -/
+
 variable {A B : Type u} [AddCommGroup A] [AddCommGroup B]
 variable {F : AddSubgroup B} {E : AddSubgroup A}
 
-/-- The first domain in the finite climb: the marked source subgroup together
-with the complete source `p`-socle. -/
+/-- The subgroup `F + P(B)` of `B`, where `P(B) = B[p]` is the socle: the domain of the map
+built by the socle step, from which the free climb starts. -/
 abbrev markedSocleDomain (F : AddSubgroup B) : AddSubgroup B :=
   F ⊔ pSocleAt p (0 : Ordinal.{0})
 
-/-- A socle map agreeing with the marked map on `F ∩ P(B)` glues to an
-additive extension on `F + P(B)`. -/
+/-- Gluing: a linear map `Φ : P(B) → P(A)` that agrees with `φ` on `F ∩ P(B)` and `φ` together
+define a homomorphism `F + P(B) → A`, given by `e + x ↦ φ e + Φ x`. -/
 theorem exists_markedSocleExtension
     (φ : F →+ E)
     (Φ : pSocleAt p 0 (G := B) →ₗ[ZMod p] pSocleAt p 0 (G := A))
@@ -203,8 +267,10 @@ theorem exists_markedSocleExtension
   · rw [← show ψ (0, x) = ⟨x, AddSubgroup.mem_sup_right x.2⟩ from Subtype.ext (by simp [ψ])]
     simp [g, χ]
 
-/-- The glued map is injective and height-nondecreasing when the marked map
-and the full-socle map have those properties. -/
+/-- The socle step: if `φ` and the socle map `Φ : P(B) → P(A)` are injective, agree on
+`F ∩ P(B)`, and `Φ` respects the marked height equations (`x - e ∈ B_β` implies
+`Φ x - φ e ∈ A_β` for `x ∈ P(B)`, `e ∈ F`), then the glued map `F + P(B) → A` is injective
+and height-nondecreasing. -/
 theorem exists_injective_heightFloor_markedSocleExtension
     (φ : F →+ E) (hφ : Function.Injective φ)
     (Φ : pSocleAt p 0 (G := B) →ₗ[ZMod p] pSocleAt p 0 (G := A))
@@ -249,10 +315,12 @@ section FreeClimb
 
 variable {A B : Type u} [AddCommGroup A] [AddCommGroup B]
 
-/-- Package an injective finite marked map as the three-level partial
-isomorphism consumed by Kaplansky target selection.  A cutoff-preserving map
-supplies this package whenever `α`, `α+1`, and `α+2` all lie below the
-cutoff. -/
+/-! ### Kaplansky's choice of an image below a cutoff -/
+
+/-- An injective homomorphism `φ` on a finite subgroup `H ≤ B` that preserves heights below `θ`,
+viewed as an isomorphism `H ≅ φ H` preserving membership in `G_α`, `G_{α+1}` and `G_{α+2}`
+(an `UlmStageAt` at `α`), which is what Kaplansky's choice of an image at height `α` needs.
+It requires `α + 2 < θ`. -/
 noncomputable def ulmStageAtOfInjectiveMap
     {H : AddSubgroup B} (hHfinite : Set.Finite (H : Set B))
     (φ : H →+ (⊤ : AddSubgroup A)) (hφinj : Function.Injective φ)
@@ -296,10 +364,11 @@ noncomputable def ulmStageAtOfInjectiveMap
   · intro x
     exact hpres (Order.succ (Order.succ α)) hαsuccSucc x
 
-/-- Kaplansky target selection for an injective finite map that preserves
-heights only below a cutoff.  At a low exact height `α`, the old map is
-packaged as `UlmStageAt`; the Case I/II split therefore uses invariant equality
-only at `α` and no global height-preservation assumption. -/
+/-- Kaplansky's choice of an image, for a map that preserves heights only below a cutoff `θ`.
+Let `φ` be injective on a finite `H ≤ B` and preserve heights below `θ`, and let `x` have
+height exactly `α` with `α + 2 < θ`, `p x ∈ H`, `x` proper over `H` and `h(p x)` maximal among
+proper representatives of `x + H`. If the Ulm invariants of `B` and `A` agree at `α`, there
+is `w` of height exactly `α`, proper over `φ H`, with `p w = φ (p x)`. -/
 theorem exists_kaplanskyTarget_of_heightPresBelow
     {H : AddSubgroup B} (hHfinite : Set.Finite (H : Set B))
     (φ : H →+ (⊤ : AddSubgroup A)) (hφinj : Function.Injective φ)
@@ -324,13 +393,12 @@ theorem exists_kaplanskyTarget_of_heightPresBelow
   · exact exists_kaplanskyTarget_caseII p s hinv hpxH hxα hxSucc hxProper hcaseII
   · exact exists_kaplanskyTarget_caseI p s hpxH hxα hxSucc hxProper hpxMax hcaseII
 
-/-- Kaplansky target selection with standard-Hill supply in place of ambient
-Ulm equality.  The no-gap branch is unchanged.  In the gap branch, subtracting
-a higher root from the normalized source element gives a nonzero source Hill
-class; Hill domination therefore makes the target Hill quotient nontrivial,
-and the exact relative-root lemma supplies the required proper root directly.
-
-This is the selection seam used by the exact-even countdown. -/
+/-- Kaplansky's choice of an image, as in `exists_kaplanskyTarget_of_heightPresBelow`, with the
+hypothesis on Ulm invariants replaced by Hill domination at `α`: the Hill invariant of `H` at
+`α` is at most that of `φ H`. Case I (`p x ∉ B_{α+2}`) is unchanged. In Case II, subtracting
+a root of `p x` in `B_{α+1}` gives an element of `P_α` proper over `H`, so the Hill invariant
+of `H` at `α` is positive; by domination so is that of `φ H`, which yields a proper root of
+`φ (p x)` of height exactly `α`. The even countdown uses this form. -/
 theorem exists_kaplanskyTarget_of_heightPresBelow_of_hill
     {H : AddSubgroup B} (hHfinite : Set.Finite (H : Set B))
     (φ : H →+ (⊤ : AddSubgroup A)) (hφinj : Function.Injective φ)
@@ -381,10 +449,12 @@ theorem exists_kaplanskyTarget_of_heightPresBelow_of_hill
       htargetPos
   · exact exists_kaplanskyTarget_caseI p s hpxH hxα hxSucc hxProper hpxMax hcaseII
 
-/-- The one-sided normal-form height calculation at one specified filtration
-level.  Only the height floor at the queried level is used.  This local form
-is what a finite truncated countdown needs; the all-height wrapper immediately
-below remains the convenient interface for the free climb. -/
+/-! ### One-generator extensions -/
+
+/-- The height calculation for a one-generator extension, one-sided and at a single level `β`.
+Let `x` have height exactly `α`, be proper over `H` with `p x ∈ H`, and let `w ∈ A_α` with
+`p w = φ (p x)`. If `φ` does not lower heights at level `β`, then `a + n x ∈ B_β` implies
+`φ a + n w ∈ A_β`. The countdown constructions use this single-level form. -/
 theorem proper_adjoin_rep_mem_imp_at
     {H : AddSubgroup B} (φ : H →+ (⊤ : AddSubgroup A))
     {x : B} {w : A} {α β : Ordinal.{0}}
@@ -409,9 +479,10 @@ theorem proper_adjoin_rep_mem_imp_at
     · exact (not_mem_succ_add_zsmul_of_proper p hxα hxSucc hxProper hpxH a n hn
         (ulmSubgroup_antitone p (Order.succ_le_of_lt hαβ) hmem)).elim
 
-/-- The one-sided normal-form height calculation used by the finite free
-climb.  Target properness and exact target height are unnecessary: a lower
-bound for the chosen target root is enough. -/
+/-- The one-sided height calculation for a one-generator extension, at every level: if `φ` is
+height-nondecreasing, `x` has height exactly `α` and is proper over `H`, and `w ∈ A_α` with
+`p w = φ (p x)`, then `a + n x ∈ B_β` implies `φ a + n w ∈ A_β`. The image `w` need not have
+height exactly `α` nor be proper. -/
 theorem proper_adjoin_rep_mem_imp
     {H : AddSubgroup B} (φ : H →+ (⊤ : AddSubgroup A))
     (hfloor : IsHeightFloorOn p φ)
@@ -428,10 +499,10 @@ theorem proper_adjoin_rep_mem_imp
   proper_adjoin_rep_mem_imp_at p φ (hfloor β) hxα hxSucc hwα
     hxProper hpxH hpw a n hmem
 
-/-- The two-sided version of `proper_adjoin_rep_mem_imp` below a cutoff.
-Only preservation of the old map at the queried level `β < θ` is used.
-Thus adjoining source and target representatives of the same exact height
-preserves the ACM cutoff invariant without requiring global height equality. -/
+/-- The two-sided height calculation below a cutoff: if `φ` preserves heights below `θ`, and
+`x` and `w` both have height exactly `α`, are proper over `H` and over `φ H`, and
+`p w = φ (p x)`, then for `β < θ`, `a + n x ∈ B_β ↔ φ a + n w ∈ A_β`. Only preservation at
+the level `β` itself is used. -/
 theorem proper_adjoin_rep_mem_iff_of_below
     {H : AddSubgroup B} (φ : H →+ (⊤ : AddSubgroup A))
     {x : B} {w : A} {α β θ : Ordinal.{0}}
@@ -477,7 +548,10 @@ private lemma adjoinElem_apply_eq {H : AddSubgroup B} (φ : H →+ (⊤ : AddSub
   rw [map_add, map_zsmul, AddSubgroup.coe_add, AddSubgroup.coe_zsmul, hφx]
   exact congrArg (· + n • w) (hφH ⟨a, ha⟩)
 
-/-- Build the one-generator extension while preserving only a height floor. -/
+/-- One-generator extension, height-nondecreasing form: if `φ : H → A` does not lower
+heights, `x ∉ H` has height exactly `α`, is proper over `H` and has `p x ∈ H`, and `w ∈ A_α`
+with `p w = φ (p x)`, then `a + n x ↦ φ a + n w` is a height-nondecreasing homomorphism on
+`H + ⟨x⟩`. -/
 theorem socle_extend_build_map_heightFloor
     {H : AddSubgroup B} (φ : H →+ (⊤ : AddSubgroup A))
     (hfloor : IsHeightFloorOn p φ)
@@ -500,13 +574,12 @@ theorem socle_extend_build_map_heightFloor
   rw [hφz]
   exact proper_adjoin_rep_mem_imp p φ hfloor hxα hxSucc hwα hxProper hpxH hpw a n (hz' ▸ hz)
 
-/-- Build a one-generator extension preserving filtration membership below a
-cutoff, without assuming or producing a global height floor.
+/-- One-generator extension, cutoff form: if `φ` preserves heights below `θ`, and `x ∉ H` and
+`w` both have height exactly `α`, are proper over `H` and over `φ H`, with `p x ∈ H` and
+`p w = φ (p x)`, then `a + n x ↦ φ a + n w` preserves heights below `θ` on `H + ⟨x⟩`.
 
-For the even challenge construction the current tuple map is exact below the
-cap but may be directional above it, so a global floor is not available.  The
-quotient-built extension itself only needs matching exact heights and
-properness of the new representatives to retain the below-cutoff equivalence. -/
+Nothing is assumed above `θ`: in the even case the map on tuples preserves heights below the
+cutoff but need not be height-nondecreasing above it. -/
 theorem socle_extend_build_map_heightPresBelow
     {H : AddSubgroup B} (φ : H →+ (⊤ : AddSubgroup A))
     {θ : Ordinal.{0}} (hpres : IsHeightPresBelowOn p φ θ)
@@ -533,14 +606,10 @@ theorem socle_extend_build_map_heightPresBelow
   exact proper_adjoin_rep_mem_iff_of_below p φ hpres hβ
     hxα hxSucc hwα hwSucc hxProper hwProper hpxH hpw a n
 
-/-- Build a one-generator extension below a cutoff when both the new source
-and target representatives already lie in the cutoff subgroup.
-
-At every strictly lower queried level, adding a multiple of either
-representative does not change membership.  Thus the old filtration
-equivalence alone is enough; no exact-height or properness hypothesis enters.
-This is the high branch companion to
-`socle_extend_build_map_heightPresBelow`. -/
+/-- One-generator extension, cutoff form for high elements: if `φ` preserves heights below `θ`
+and `x ∈ B_θ`, `w ∈ A_θ` with `p x ∈ H` and `p w = φ (p x)`, then `a + n x ↦ φ a + n w`
+preserves heights below `θ` on `H + ⟨x⟩`. Adding a multiple of `x` or `w` does not change
+membership in any `G_β` with `β < θ`, so no exact-height or properness hypothesis is needed. -/
 theorem socle_extend_build_map_heightPresBelow_of_mem
     {H : AddSubgroup B} (φ : H →+ (⊤ : AddSubgroup A))
     {θ : Ordinal.{0}} (hpres : IsHeightPresBelowOn p φ θ)
@@ -561,10 +630,10 @@ theorem socle_extend_build_map_heightPresBelow_of_mem
     add_mem_cancel_right (zsmul_mem (ulmSubgroup_antitone p hβ.le hwθ) n)]
   exact hpres β hβ a
 
-/-- Build a one-generator extension that retains both the global height floor
-and exact filtration membership below `θ`.  The new source and target
-representatives must have the same exact height; the old map need only be
-two-sided below `θ`. -/
+/-- One-generator extension keeping both conditions: if `φ` is height-nondecreasing and
+preserves heights below `θ`, and `x ∉ H`, `w` have height exactly `α`, are proper over `H` and
+over `φ H`, with `p w = φ (p x)`, then `a + n x ↦ φ a + n w` is height-nondecreasing and
+preserves heights below `θ`. -/
 theorem socle_extend_build_map_heightFloor_heightPresBelow
     {H : AddSubgroup B} (φ : H →+ (⊤ : AddSubgroup A))
     (hfloor : IsHeightFloorOn p φ)
@@ -592,10 +661,10 @@ theorem socle_extend_build_map_heightFloor_heightPresBelow
   exact proper_adjoin_rep_mem_iff_of_below p φ hpres hβ
     hxα hxSucc hwα hwSucc hxProper hwProper hpxH hpw a n
 
-/-- A cutoff-preserving one-generator extension at a height strictly below
-the cutoff is injective.  In the nontrivial coefficient case, properness makes
-the source normal form leave `G_(α+1)`, while cutoff preservation would force it
-back into that subgroup if its image vanished. -/
+/-- Injectivity of a one-generator extension below the cutoff: if `φ` is injective, `x` has
+height exactly `α` with `α + 1 < θ`, is proper over `H` with `p x ∈ H`, and the extension
+`φ'` of `φ` to `H + ⟨x⟩` preserves heights below `θ`, then `φ'` is injective. When `p ∤ n`,
+properness puts `a + n x` outside `B_{α+1}`, so its image is not `0 ∈ A_{α+1}`. -/
 theorem socle_extend_build_map_injective_of_heightPresBelow
     {H : AddSubgroup B} (φ : H →+ (⊤ : AddSubgroup A))
     (hφinj : Function.Injective φ)
@@ -608,8 +677,7 @@ theorem socle_extend_build_map_injective_of_heightPresBelow
       (φ' ⟨a, le_adjoinElem H x a.property⟩ : A) = (φ a : A))
     (hpres' : IsHeightPresBelowOn p φ' θ)
     (hαsucc : Order.succ α < θ) : Function.Injective φ' := by
-  rw [injective_iff_map_eq_zero]
-  intro z hz
+  refine (injective_iff_map_eq_zero _).2 fun z hz ↦ ?_
   obtain ⟨a, ha, n, hrepr⟩ := mem_adjoinElem_iff.1 z.property
   by_cases hn : (p : ℤ) ∣ n
   · obtain ⟨k, rfl⟩ := hn
@@ -623,15 +691,13 @@ theorem socle_extend_build_map_injective_of_heightPresBelow
     rw [← hrepr]
     exact not_mem_succ_add_zsmul_of_proper p hxα hxSucc hxProper hpxH ⟨a, ha⟩ n hn
 
-/-- The quotient-built one-generator extension is injective when the chosen
-new image lies outside the old range.
+/-- Injectivity of a one-generator extension whose new image avoids the old range: if `φ` is
+injective, `p x ∈ S`, `p w = φ (p x)` and `w ∉ φ S`, then the extension of `φ` to `S + ⟨x⟩`
+sending `x` to `w` is injective. If `n w ∈ φ S` with `p ∤ n`, then `w ∈ φ S` by Bézout,
+since `p w ∈ φ S`.
 
-This is the algebraic injectivity criterion needed by the high countdown
-branch.  There, the new source and target representatives need not have the
-same exact height, so injectivity cannot be recovered from cutoff
-preservation.  Instead the quotient by the old source has order `p`; if a
-prime-to-`p` multiple of the new image lay in the old range, Bezout would put
-the image itself in that range. -/
+The high branches of the countdowns use this form, where `x` and `w` need not have the same
+height. -/
 theorem socle_extend_build_map_injective_of_not_mem_range
     {S : AddSubgroup B} (φ : S →+ (⊤ : AddSubgroup A))
     (hφ : Function.Injective φ)
@@ -645,8 +711,7 @@ theorem socle_extend_build_map_injective_of_not_mem_range
       (φ' ⟨a, le_adjoinElem S x a.property⟩ : A) = (φ a : A))
     (hφx : (φ' ⟨x, mem_adjoinElem_right S x⟩ : A) = w) :
     Function.Injective φ' := by
-  rw [injective_iff_map_eq_zero]
-  intro z hz
+  refine (injective_iff_map_eq_zero _).2 fun z hz ↦ ?_
   obtain ⟨a, n, hzrepr, hmap⟩ := adjoinElem_apply_eq φ φ' hφS hφx z
   rw [hz, ZeroMemClass.coe_zero, eq_comm, add_eq_zero_iff_neg_eq] at hmap
   by_cases hn : (p : ℤ) ∣ n
@@ -661,10 +726,9 @@ theorem socle_extend_build_map_injective_of_not_mem_range
       ⟨-a, by simp [hmap]⟩) hn
 
 omit hp in
-/-- Full source-socle containment makes the one-generator height-floor map
-injective.  If an extended element dies, its `p`-multiple dies in the old
-domain; injectivity there puts the element itself in the full socle, hence back
-in the old domain. -/
+/-- Injectivity above the full socle: if `P(B) ≤ H` and `φ` is injective on `H`, then every
+extension of `φ` to `H + ⟨x⟩` with `p x ∈ H` is injective. If `z` is in the kernel then
+`p z ∈ H` lies in the kernel of `φ`, so `p z = 0`, hence `z ∈ P(B) ≤ H` and `z = 0`. -/
 theorem socle_extend_build_map_injective
     {H : AddSubgroup B} (hSocle : pSocleAt p 0 (G := B) ≤ H)
     (φ : H →+ (⊤ : AddSubgroup A)) (hφ : Function.Injective φ)
@@ -673,8 +737,7 @@ theorem socle_extend_build_map_injective
     (hφH : ∀ a : H,
       (φ' ⟨a, le_adjoinElem H x a.property⟩ : A) = (φ a : A)) :
     Function.Injective φ' := by
-  rw [injective_iff_map_eq_zero]
-  intro z hz
+  refine (injective_iff_map_eq_zero _).2 fun z hz ↦ ?_
   obtain ⟨a, ha, n, hrepr⟩ := mem_adjoinElem_iff.1 z.property
   have hpzH : p • (z : B) ∈ H := by
     rw [← hrepr, nsmul_add, smul_comm p n x]
@@ -690,8 +753,10 @@ theorem socle_extend_build_map_injective
     exact congrArg Subtype.val hz))
   exact Subtype.ext (by simpa using congrArg Subtype.val hz0)
 
-/-- A finite free-climb stage retains precisely the data needed by the
-one-sided construction. -/
+/-! ### The free climb -/
+
+/-- A stage of the free climb: an injective height-nondecreasing homomorphism from a finite
+subgroup of `B` containing the socle `P(B)` into `A`. -/
 structure FreeClimbStage (p : ℕ) [Fact p.Prime]
     (B A : Type u) [AddCommGroup B] [AddCommGroup A] where
   source : AddSubgroup B
@@ -701,7 +766,8 @@ structure FreeClimbStage (p : ℕ) [Fact p.Prime]
   floor : IsHeightFloorOn p map
   socle_le : pSocleAt p (0 : Ordinal.{0}) (G := B) ≤ source
 
-/-- Extension of free-climb stages, including literal agreement of the maps. -/
+/-- The stage `t` extends the stage `s`: its domain contains that of `s` and its map restricts
+to the map of `s`. -/
 structure FreeClimbStage.Extends
     (s t : FreeClimbStage p B A) : Prop where
   source_le : s.source ≤ t.source
@@ -721,8 +787,9 @@ theorem trans {s t u : FreeClimbStage p B A}
 
 end FreeClimbStage.Extends
 
-/-- One free-climb step when the prescribed element has its `p`-multiple in
-the current domain. -/
+/-- One step of the free climb: if `p g` lies in the domain of a stage `s`, then `s` extends to a
+stage whose domain contains `g`. Following Kaplansky, `g` is replaced by a proper
+representative `x` of `g + H` of height `α`, and `x` is sent to a root `w ∈ A_α` of `φ (p x)`. -/
 theorem FreeClimbStage.extend_one
     (hB : IsReducedPGroup p B)
     (s : FreeClimbStage p B A) (g : B)
@@ -750,8 +817,8 @@ theorem FreeClimbStage.extend_one
     s.socle_le.trans (le_adjoinElem s.source x)⟩, ⟨le_adjoinElem s.source x, hφH⟩, ?_⟩
   simpa using sub_mem (mem_adjoinElem_right s.source x) (le_adjoinElem s.source x hxg)
 
-/-- Primaryness reduces an arbitrary prescribed element to repeated one-step
-extensions along its finite `p`-power chain. -/
+/-- Every stage extends to one whose domain contains a prescribed `g ∈ B`, by adjoining
+`p^{n-1} g, …, p g, g` in turn, where `p^n g = 0`. -/
 theorem FreeClimbStage.extend_to_mem
     (hB : IsReducedPGroup p B)
     (s : FreeClimbStage p B A) (g : B) :
@@ -771,8 +838,7 @@ theorem FreeClimbStage.extend_to_mem
       obtain ⟨t₂, ht₁t₂, hg₂⟩ := ih t₁ hy₁
       exact ⟨t₂, htt₁.trans p ht₁t₂, hg₂⟩
 
-/-- Absorb every member of a finite list while retaining agreement with the
-initial stage. -/
+/-- Every stage extends to one whose domain contains every element of a given finite list. -/
 theorem FreeClimbStage.extend_list
     (hB : IsReducedPGroup p B)
     (s : FreeClimbStage p B A) (l : List B) :
@@ -787,10 +853,9 @@ theorem FreeClimbStage.extend_list
       refine ⟨t₂, hst₁.trans p ht₁t₂, ?_⟩
       simpa using ⟨ht₁t₂.source_le hg₁, hlt₂⟩
 
-/-- **Finite free climb above a full source socle.**  An injective
-height-nondecreasing homomorphism whose domain contains `P(B)` extends to an
-injective height-nondecreasing homomorphism on all of a finite reduced primary
-source group. -/
+/-- The free climb: for a finite `p`-group `B`, an injective height-nondecreasing
+homomorphism `H → A` whose domain contains the socle `P(B)` extends to an injective
+height-nondecreasing homomorphism `B → A`. -/
 theorem finite_free_climb
     [Finite B] (hB : IsReducedPGroup p B)
     (H : AddSubgroup B)
@@ -814,13 +879,16 @@ end FreeClimb
 
 section ReverseSocleSelector
 
+/-! ### The socle and room maps of an embedding, for necessity -/
+
 variable {A B : Type u} [AddCommGroup A] [AddCommGroup B]
 variable {F : AddSubgroup B} {E : AddSubgroup A}
 
-/-- A height-compatible socle map inducing `L` on the room quotient is already
-a legal point of every affine height cell.  This is the reverse bridge needed
-for finite necessity: it extracts a Rado realization from an existing group
-embedding instead of constructing the socle map from a Rado realization. -/
+/-- A socle map `Φ : P(B) → P(A)` that respects the marked height equations and induces `L` on
+the rooms `P(B)/(F ∩ P(B)) → P(A)/(E ∩ P(A))` sends each basis vector `b i` of reach `r i`
+into its admissible affine set: `L (b i)` differs from the base map at `b i` by an element of
+the image of `R_{r i}(A, E)`. This is the converse of the Rado selection and is used for
+necessity: an existing embedding yields a transversal of the admissible sets. -/
 theorem affineAccess_of_heightCompatible_socle_map
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     {I : Type v}
@@ -867,7 +935,8 @@ theorem affineAccess_of_heightCompatible_socle_map
   simpa [map_sub, hqroom, q₀, HeightCell.heightCellBaseMap_basis] using
     hdiffroom
 
-/-- Restrict a homomorphism on the whole source to the source `p`-socle. -/
+/-- The restriction `P(B) → P(A)` of a homomorphism `f : B → A` to the socles, as a
+`ℤ/p`-linear map. -/
 noncomputable def wholeSocleMap
     (f : (⊤ : AddSubgroup B) →+ (⊤ : AddSubgroup A)) :
     pSocleAt p (0 : Ordinal.{0}) (G := B) →ₗ[ZMod p]
@@ -904,13 +973,14 @@ noncomputable def wholeSocleMap
     (x : pSocleAt p (0 : Ordinal.{0}) (G := B)) :
     (wholeSocleMap p f x : A) = (f ⟨(x : B), trivial⟩ : A) := rfl
 
+/-- The socle restriction of an injective homomorphism is injective. -/
 theorem wholeSocleMap_injective
     (f : (⊤ : AddSubgroup B) →+ (⊤ : AddSubgroup A))
     (hf : Function.Injective f) : Function.Injective (wholeSocleMap p f) :=
   fun _ _ hxy ↦ Subtype.ext congr($(hf (Subtype.ext congr($hxy.1))).1)
 
-/-- An extension with a height floor satisfies all marked socle height
-equations. -/
+/-- If `f : B → A` is height-nondecreasing and extends `φ`, its socle restriction respects the
+marked height equations: `x - e ∈ B_β` implies `f x - φ e ∈ A_β` for `x ∈ P(B)`, `e ∈ F`. -/
 theorem wholeSocleMap_isMarkedHeightFloor
     (φ : F →+ E)
     (f : (⊤ : AddSubgroup B) →+ (⊤ : AddSubgroup A))
@@ -921,7 +991,8 @@ theorem wholeSocleMap_isMarkedHeightFloor
   rw [wholeSocleMap_coe, ← hext e]
   simpa using hffloor β (⟨x, trivial⟩ - ⟨e, trivial⟩) (by simpa using hxe)
 
-/-- The room-quotient map induced by a whole-group extension. -/
+/-- The linear map `P(B)/(F ∩ P(B)) → P(A)/(E ∩ P(A))` induced on the rooms at level `0` by a
+homomorphism `f : B → A` extending `φ : F → E`. -/
 noncomputable def wholeRoomMap
     (φ : F →+ E)
     (f : (⊤ : AddSubgroup B) →+ (⊤ : AddSubgroup A))
@@ -937,6 +1008,8 @@ noncomputable def wholeRoomMap
         exact (φ e).property
       · exact (wholeSocleMap p f x).property)
 
+/-- `wholeRoomMap` is induced by `wholeSocleMap`: the square with the two quotient maps
+commutes. -/
 theorem wholeRoomMap_quotient
     (φ : F →+ E)
     (f : (⊤ : AddSubgroup B) →+ (⊤ : AddSubgroup A))
@@ -945,18 +1018,15 @@ theorem wholeRoomMap_quotient
       (wholeRoomMap p φ f hext).comp (roomSubmodule p F 0).mkQ :=
   (Submodule.mapQ_mkQ _ _ _).symm
 
-/-- If the marked target subgroup is exactly the image of the marked source,
-then an injective whole-group extension induces an injective room map.  This
-surjectivity condition is essential for necessity: enlarging `E` artificially
-shrinks target room. -/
+/-- If `E = φ F`, the room map induced by an injective extension `f : B → A` of `φ` is
+injective. The hypothesis `E = φ F` matters: a larger `E` makes the target room smaller. -/
 theorem wholeRoomMap_injective
     (φ : F →+ E) (hφsurj : Function.Surjective φ)
     (f : (⊤ : AddSubgroup B) →+ (⊤ : AddSubgroup A))
     (hf : Function.Injective f)
     (hext : ∀ e : F, (f ⟨(e : B), trivial⟩ : A) = (φ e : A)) :
     Function.Injective (wholeRoomMap p φ f hext) := by
-  rw [injective_iff_map_eq_zero]
-  intro q hq
+  refine (injective_iff_map_eq_zero _).2 fun q hq ↦ ?_
   refine Quotient.inductionOn q (fun x hx ↦ ?_) hq
   change wholeRoomMap p φ f hext ((roomSubmodule p F 0).mkQ x) = 0 at hx
   rw [← LinearMap.comp_apply, ← wholeRoomMap_quotient, LinearMap.comp_apply,
@@ -970,16 +1040,19 @@ end ReverseSocleSelector
 
 section FiniteSufficiency
 
+/-! ### The criterion -/
+
 variable {A B : Type u} [AddCommGroup A] [AddCommGroup B]
 
-/-- **Finite D-23 sufficiency.**  For finite reduced `p`-primary source and
-finite target groups, the room--kernel budget constructs an injective
-height-nondecreasing homomorphism on the whole source, extending the marked
-map literally.
+/-- Sufficiency of the room–kernel inequality: let `B` be a finite `p`-group and `A` a finite
+abelian group. If `φ : F → E` is injective and height-nondecreasing and
+`dim R_β(B, F) + dim ker ḡ_β ≤ dim R_β(A, E)` for every `β`, then `φ` extends to an injective
+height-nondecreasing homomorphism `B → A`.
 
-The target-finiteness hypothesis is explicit because the current finite Rado
-selector API asks for finite-dimensional target room.  Removing that
-implementation restriction is a separate step from this theorem. -/
+The proof is the socle step followed by the free climb. Finiteness of `A` makes the target
+room finite-dimensional, as the Rado selection used here requires; see
+`LocalFiniteEmbedding.exists_finiteChallenge_embedding_of_kernelRoomBudget` for a version with
+arbitrary `A`. -/
 theorem exists_finite_embedding_of_kernelRoomBudget
     [Finite A] [Finite B]
     (hB : IsReducedPGroup p B)
@@ -1006,9 +1079,9 @@ theorem exists_finite_embedding_of_kernelRoomBudget
   exact ⟨f, hfinj, hffloor,
     fun x ↦ (hfD ⟨x, AddSubgroup.mem_sup_left x.property⟩).trans (hgF x)⟩
 
-/-- **Finite D-23 necessity.**  If the marked target `E` is exactly the image
-of `F`, every injective height-nondecreasing whole-group extension forces the
-room--kernel budget at every height. -/
+/-- Necessity of the room–kernel inequality: for finite `B` and `A` and `E = φ F`, if `φ`
+extends to an injective height-nondecreasing homomorphism `B → A`, then
+`dim R_β(B, F) + dim ker ḡ_β ≤ dim R_β(A, E)` for every `β`. -/
 theorem kernelRoomBudget_of_finite_embedding
     [Finite A] [Finite B]
     (hB : IsReducedPGroup p B)
@@ -1039,10 +1112,11 @@ theorem kernelRoomBudget_of_finite_embedding
     ← roomSubspace_rank, ← Module.finrank_eq_rank, ← Module.finrank_eq_rank]
   exact_mod_cast hfin β
 
-/-- **Exact finite marked-embedding criterion (finite target form).**  When
-`E` is precisely the image of the marked subgroup, a full injective
-height-nondecreasing extension exists exactly when D-23 holds at every
-ordinal. -/
+/-- The finite marked-embedding criterion: for a finite `p`-group `B`, a finite abelian group
+`A`, and an injective
+height-nondecreasing `φ : F → E` with `E = φ F`, `φ` extends to an injective
+height-nondecreasing homomorphism `B → A` if and only if the room–kernel inequality
+`dim R_β(B, F) + dim ker ḡ_β ≤ dim R_β(A, E)` holds at every ordinal `β`. -/
 theorem finite_embedding_iff_kernelRoomBudget
     [Finite A] [Finite B]
     (hB : IsReducedPGroup p B)

@@ -1,11 +1,20 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.OddFiniteExtension
 
 /-!
-# Ambient-height finite challenge regression tests
+# Finite challenges in arbitrary groups
 
-These compile-time checks pin the local sufficiency theorem with arbitrary
-ambient source and target groups, plus the exact active-window bridge from the
-corrected odd algebraic condition.
+This file pins the finite embedding theorem for a finite subgroup `D` of an arbitrary
+reduced group, with heights computed in the ambient groups, and the way the odd condition
+feeds it: the odd condition supplies the room–kernel budget on its window, and when
+`λ_G < ω·α + ω` it answers every finite challenge with a tuple isomorphism that satisfies
+the height floor and preserves heights below `ω·α`. The test fails if any of these
+statements acquires a finiteness hypothesis on the ambient groups, or if its height
+conclusion is weakened.
 -/
 
 noncomputable section
@@ -17,7 +26,9 @@ universe u
 variable (p : ℕ) [Fact p.Prime]
 variable {A B : Type u} [AddCommGroup A] [AddCommGroup B]
 
-/-- A finite challenge uses ambient heights and needs no ambient finiteness. -/
+/-- A finite subgroup `D ⊇ F` of an arbitrary reduced group `B` embeds in `A`, extending
+`φ` with the height floor, when the room–kernel budget holds; heights are those of `B` and
+`A`, which need not be finite. -/
 example (hB : IsReducedPGroup p B)
     (F D : AddSubgroup B) (hFD : F ≤ D)
     (hD : Set.Finite (D : Set B))
@@ -38,7 +49,8 @@ namespace AlgebraicBFConditions
 variable {G H : Type u} [AddCommGroup G] [AddCommGroup H]
 variable {n : ℕ}
 
-/-- Corrected odd clause (d) is literally `K_β` inside its window. -/
+/-- The room–kernel clause of the odd condition is the budget `KernelRoomBudgetAt` at every
+`β` in the window. -/
 example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b)
@@ -50,14 +62,13 @@ example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
         (le_of_lt hβ.2)) :=
   AlgBFOddCondData.kernelRoomBudgetAt p hG hH C β hβ
 
-/-- A finite tuple really does generate a finite challenge subgroup in an
-arbitrary ambient primary group. -/
+/-- A finite tuple generates a finite subgroup of any `p`-group. -/
 example (hH : IsReducedPGroup p H) {m : ℕ} (d : Fin m → H) :
     Set.Finite (tupleSubgroup d : Set H) :=
   tupleSubgroup_finite p hH.primary d
 
-/-- In the bounded-target branch the odd length clause kills the source tail
-at the cap and upgrades the capped marked floor to a global floor. -/
+/-- If `λ_G < ω·α + ω`, the length clause gives `p^(ω·α + ω) H = 0`, and the height clause
+then gives the height floor at every level. -/
 example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b)
@@ -67,8 +78,8 @@ example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
   ⟨AlgBFOddCondData.sourceTail_eq_bot_of_targetLength_lt_cap p hG hH C hGcap,
     AlgBFOddCondData.heightFloorOn_of_targetLength_lt_cap p hG hH C hGcap⟩
 
-/-- The bounded-tail integration consumes only the below-base budgets and
-returns a response to an arbitrary finite tuple challenge. -/
+/-- If `λ_G < ω·α + ω` and the room–kernel budget holds below `ω·α`, every finite challenge
+from `H` has a response with a tuple isomorphism satisfying the height floor. -/
 example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b)
@@ -84,9 +95,8 @@ example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
   exists_finiteTuple_heightFloorResponse_of_oddData_of_boundedTarget
     p hG hH C hGcap hbelow d
 
-/-- The completed bounded Case 1(c) construction needs no below-base
-room--kernel hypothesis: the odd clauses alone answer every finite tuple
-challenge with filtration equivalence below the predecessor cutoff. -/
+/-- If `λ_G < ω·α + ω`, the odd condition alone answers every finite challenge, with the
+height floor and heights preserved below `ω·α`. -/
 example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b)
@@ -99,8 +109,8 @@ example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
   exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget_from_odd
     p hG hH C hGcap d
 
-/-- The map-level cutoff conclusion converts to the literal elementwise
-height disjunction in ACM's even/limit predecessor clauses. -/
+/-- The same response in the form of the height clause of the even and limit conditions:
+heights agree below `ω·α`, and above it both are at least `ω·α`. -/
 example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b)
@@ -117,9 +127,8 @@ example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
   exists_finiteTuple_predecessorHeightResponse_of_oddData_of_boundedTarget
     p hG hH C hGcap d
 
-/-- At `alpha = 0`, the bounded response reaches Lean's actual successor
-relation because its predecessor obligation is just the base tuple
-isomorphism. -/
+/-- At `α = 0` with `λ_G < ω`, odd data gives `≤_1`, since the relation one level down is
+`BFBase`. -/
 example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH 0 a b)

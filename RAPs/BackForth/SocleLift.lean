@@ -1,20 +1,64 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import Mathlib.Algebra.Module.StablyFree.Basic
 import RAPs.BackForth.HeightCell
 
 /-!
-# Lifting room maps to the actual socles
+# Lifting a room map to the socles
 
-The affine Height--Rado selector lives on the room quotients
+Let `B` and `A` be abelian `p`-groups, `F ≤ B` and `E ≤ A` subgroups, and `φ : F → E` a
+homomorphism that does not lower heights. Write `P(B) = B[p]` for the socle and
+`R_{B,F}(0) = P(B)/(F ∩ P(B))` for the room of `F` at level `0`. In Step 1 of the odd middle
+case of the main theorem, the new elements of order `p` are matched all at once: the
+Height–Rado selection (`RAPs.BackForth.HeightRado`, `RAPs.BackForth.HeightCell`) produces an
+injective linear map `L : R_{B,F}(0) → R_{A,E}(0)` whose value on each basis vector `b i` lies
+in an affine access set `Φ₀(b i) + Z_{r i}`. Here `r i` is the reach of `b i` (the basis is
+chosen so that the classes with a representative in `F + B_β` are spanned by the `b i` with
+`β ≤ r i`), `Z_β ≤ R_{A,E}(0)` is the image of the room `R_{A,E}(β)`, and `Φ₀` is the base
+map of `RAPs.BackForth.HeightCell`. This file turns such an `L` into a `ℤ/p`-linear map
+`Φ : P(B) → P(A)` that
 
-`P(B)/(F ∩ P(B)) → P(A)/(E ∩ P(A))`.
+* agrees with `φ` on `F ∩ P(B)`,
+* induces `L` on the rooms,
+* satisfies every marked height equation: `x - e ∈ B_β` with `x ∈ P(B)`, `e ∈ F` implies
+  `Φ x - φ e ∈ A_β`, so that `x + e ↦ Φ x + φ e` does not lower heights on `F + P(B)`,
+* is injective when `φ` and `L` are.
 
-This file isolates the purely linear bridge back to the actual `p`-socles.  A
-map on the source marked socle is first extended to the whole source socle. A
-linear section of the target quotient then corrects that extension so that the
-prescribed quotient map commutes exactly. The stronger construction chooses
-coherent source and target representatives along a compatible filtration
-basis. Its main theorem lifts the affine Rado selector injectively while
-preserving every marked height equation.
+The construction fixes a basis of the source room compatible with the reach filtration. For
+each basis vector it chooses a source representative `x_i ∈ P(B)` with an anchor `e_i ∈ F` such
+that `x_i - e_i ∈ B_{r i}`, and a target representative `y_i ∈ P(A)` in the class `L(b i)` with
+`y_i - φ e_i ∈ A_{r i}`. Such a `y_i` exists because the target class has the jump residue
+forced by `φ` (`exists_heightValid_representative`). Extending `x_i` and `y_i` linearly gives
+sections `S` and `T` of the two rooms, and `Φ = G + T ∘ q - G ∘ S ∘ q`, where `q` is the room
+quotient map and `G` is any linear extension of `φ` from `F ∩ P(B)` to `P(B)`.
+
+## Main definitions
+
+* `markedSocleMap p φ`: the restriction of `φ` to `F ∩ P(B)`, as a linear map to `P(A)`.
+* `sourceSocleSection`, `targetSocleSection`: the source and target sections built from a
+  reach-compatible basis.
+* `IsMarkedHeightFloor p φ Φ`: `Φ` satisfies every marked height equation relative to `φ`.
+
+## Main statements
+
+* `exists_compatible_quotient_lift`: a linear map on a subspace and a linear map on the
+  quotients have a common lift.
+* `exists_heightValid_representative`: a target class with the forced jump residue has a
+  socle representative satisfying the height equation.
+* `exists_heightCompatible_socle_lift`: the lift `Φ` of an affine selector `L`, satisfying all
+  marked height equations.
+* `socleLift_injective`: the lift is injective when `φ` and `L` are.
+* `exists_injective_heightCompatible_socle_lift_of_budget`: from the room–kernel budget at
+  every height, an injective selector and an injective, height-compatible lift.
+
+## Implementation notes
+
+`B` is the challenger's group and `A` the responder's. Socle elements are elements of
+`pSocleAt p 0`, which is a `ZMod p`-module. Heights are expressed through membership in the
+Ulm subgroups `B_β = p^β B`.
 -/
 
 noncomputable section
@@ -32,9 +76,9 @@ variable [DivisionRing K]
 variable [AddCommGroup V] [Module K V]
 variable [AddCommGroup W] [Module K W]
 
-/-- A linear map on a subspace and an arbitrary map on the corresponding
-quotients admit one common lift to the ambient spaces, provided the prescribed
-subspace map lands in the target denominator. -/
+/-- Let `U ≤ V` and `T ≤ W` be subspaces. A linear map `g : U → W` with values in `T` and a
+linear map `L : V/U → W/T` have a common lift: a linear `Φ : V → W` that restricts to `g` on
+`U` and induces `L` on the quotients. -/
 theorem exists_compatible_quotient_lift
     (U : Submodule K V) (T : Submodule K W)
     (g : U →ₗ[K] W) (hg : ∀ u, g u ∈ T)
@@ -61,8 +105,7 @@ variable (p : ℕ) [hp : Fact p.Prime]
 variable {A B : Type u} [AddCommGroup A] [AddCommGroup B]
 variable {F : AddSubgroup B} {E : AddSubgroup A}
 
-/-- The partial homomorphism restricted to `F ∩ P(B)`, with codomain the
-actual target `p`-socle. -/
+/-- The value of `φ` at an element of `F ∩ P(B)`, as an element of the target socle `P(A)`. -/
 noncomputable def markedSocleValue (φ : F →+ E)
     (x : roomSubmodule p F 0) : pSocleAt p 0 (G := A) := by
   let xf : F :=
@@ -85,6 +128,8 @@ noncomputable def markedSocleValue (φ : F →+ E)
       (φ ⟨((x : pSocleAt p 0 (G := B)) : B), x.property.1⟩ : A) :=
   rfl
 
+/-- The **marked socle map**: the restriction of `φ` to `F ∩ P(B)`, as a `ℤ/p`-linear map
+`F ∩ P(B) → P(A)`. -/
 noncomputable def markedSocleMap (φ : F →+ E) :
     roomSubmodule p F 0 →ₗ[ZMod p] pSocleAt p 0 (G := A) :=
   ({
@@ -115,15 +160,15 @@ noncomputable def markedSocleMap (φ : F →+ E) :
       rfl
   } : roomSubmodule p F 0 →+ pSocleAt p 0 (G := A)).toZModLinearMap p
 
-/-- The marked socle map lands in the target room denominator. -/
+/-- The marked socle map takes values in `E ∩ P(A)`, the denominator of the target room. -/
 theorem markedSocleMap_mem_roomSubmodule (φ : F →+ E)
     (x : roomSubmodule p F 0) :
     markedSocleMap p φ x ∈ roomSubmodule p E 0 :=
   ⟨(φ ⟨_, x.property.1⟩).property, (markedSocleMap p φ x).property⟩
 
-/-- **Room-to-socle lifting.**  Every prescribed room map has a lift on the
-actual source and target `p`-socles which agrees with the partial homomorphism
-on the marked source socle and induces exactly the prescribed room map. -/
+/-- **Room-to-socle lifting.** Every linear map `L : R_{B,F}(0) → R_{A,E}(0)` lifts to a linear
+map `Φ : P(B) → P(A)` that agrees with `φ` on `F ∩ P(B)` and induces `L` on the rooms. Heights
+are not controlled here; see `exists_heightCompatible_socle_lift`. -/
 theorem exists_socle_lift (φ : F →+ E)
     (L : room p F 0 →ₗ[ZMod p] room p E 0) :
     ∃ Φ : pSocleAt p 0 (G := B) →ₗ[ZMod p] pSocleAt p 0 (G := A),
@@ -134,10 +179,13 @@ theorem exists_socle_lift (φ : F →+ E)
 
 /-! ### Height-valid representatives -/
 
-/-- A target reachable class with the forced jump residue has an actual
-`p`-socle representative satisfying the corresponding marked height
-equation.  The correction term extracted from the jump denominator is what
-makes the representative simultaneously `p`-torsion and height-valid. -/
+/-- **Height-valid representatives.** Let `x ∈ P(B)` be reachable at `β` through the anchor
+`e ∈ F`, that is, `x - e ∈ B_β`. If a target class `q`, reachable at `β`, has the jump residue
+forced by `φ`, namely the image under the jump map `ḡ_β` of the residue `[p e]` of `x`, then
+`q` has a representative `y ∈ P(A)` with `y - φ e ∈ A_β`.
+
+If `u` represents `q` with anchor `e' ∈ E` (so `u - e' ∈ A_β`), the residue condition gives
+`t ∈ E ∩ A_β` with `p t = p (e' - φ e)`, and `y = u - e' + φ e + t` works. -/
 theorem exists_heightValid_representative
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (β : Ordinal.{0}) (x : reachableNum p F 0 β) (e : F)
@@ -191,8 +239,8 @@ theorem exists_heightValid_representative
 
 variable {ι : Type v}
 
-/-- A numerator representative of the canonical reachable class of a source
-basis vector at its own reach. -/
+/-- For a source basis vector `b i` of reach `r i`, a chosen element of `P(B) ∩ (F + B_{r i})`
+representing `b i`. -/
 noncomputable def sourceBasisNum
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
     (hcompat : HeightRado.CompatibleWithReach b r (reachableSubspace p F))
@@ -201,6 +249,7 @@ noncomputable def sourceBasisNum
     ((reachableDenSubmodule p F 0 (r i)).mkQ_surjective
       (HeightCell.sourceAtReach p b r hcompat i))
 
+/-- `sourceBasisNum` represents the class of `b i` in the reachable space at its reach. -/
 theorem sourceBasisNum_mk
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
     (hcompat : HeightRado.CompatibleWithReach b r (reachableSubspace p F))
@@ -212,7 +261,7 @@ theorem sourceBasisNum_mk
     ((reachableDenSubmodule p F 0 (r i)).mkQ_surjective
       (HeightCell.sourceAtReach p b r hcompat i))
 
-/-- The actual source-socle lift of one quotient basis vector. -/
+/-- The representative `x_i ∈ P(B)` of the source basis vector `b i`. -/
 noncomputable def sourceBasisSocle
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
     (hcompat : HeightRado.CompatibleWithReach b r (reachableSubspace p F))
@@ -227,7 +276,7 @@ noncomputable def sourceBasisSocle
   rw [sourceBasisSocle, ← reachableToRoomZeroLinearMap_mk,
     sourceBasisNum_mk, HeightCell.sourceAtReach_toRoom]
 
-/-- A marked anchor for the chosen source numerator. -/
+/-- An anchor `e_i ∈ F` of `x_i`, with `x_i - e_i ∈ B_{r i}`. -/
 noncomputable def sourceBasisAnchor
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
     (hcompat : HeightRado.CompatibleWithReach b r (reachableSubspace p F))
@@ -235,6 +284,7 @@ noncomputable def sourceBasisAnchor
   ⟨reachableAnchor p F (r i) (sourceBasisNum p b r hcompat i),
     reachableAnchor_mem p F (r i) (sourceBasisNum p b r hcompat i)⟩
 
+/-- The source representative and its anchor differ by an element of `B_{r i}`. -/
 theorem sourceBasisSocle_sub_anchor_mem
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
     (hcompat : HeightRado.CompatibleWithReach b r (reachableSubspace p F))
@@ -243,7 +293,8 @@ theorem sourceBasisSocle_sub_anchor_mem
         (sourceBasisAnchor p b r hcompat i : B) ∈ ulmSubgroup p (r i) :=
   reachableResidual_mem p F (r i) (sourceBasisNum p b r hcompat i)
 
-/-- The room-direction correction selected by an affine access witness. -/
+/-- `L(b i)` lies in the access set `Φ₀(b i) + Z_{r i}`; this is a chosen element of the room
+`R_{A,E}(r i)` whose image in `R_{A,E}(0)` is `L(b i) - Φ₀(b i)`. -/
 noncomputable def accessRoomWitness
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
@@ -269,8 +320,8 @@ theorem accessRoomWitness_toRoomZero
       L (b i) - HeightCell.heightCellBaseMap p φ hfloor b r hcompat (b i) :=
   Classical.choose_spec (haccess i)
 
-/-- The target reachable class obtained by adding the selected room direction
-to the canonical forced-residue lift. -/
+/-- The target class for `b i` in the reachable space at level `r i`: the lift of the forced
+jump residue used by the base map `Φ₀`, corrected by the room element `accessRoomWitness`. -/
 noncomputable def targetBasisReach
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
@@ -284,6 +335,7 @@ noncomputable def targetBasisReach
     roomToReachableLinearMap p E (r i)
       (accessRoomWitness p φ hfloor b r hcompat L haccess i)
 
+/-- The target class for `b i` maps to `L(b i)` in `R_{A,E}(0)`. -/
 theorem targetBasisReach_toRoomZero
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
@@ -299,6 +351,8 @@ theorem targetBasisReach_toRoomZero
   exact (congrArg (_ + ·) (accessRoomWitness_toRoomZero p φ hfloor b r hcompat L haccess i)).trans
     (add_sub_cancel _ _)
 
+/-- The target class for `b i` has the jump residue forced by `φ`: the image under `ḡ_{r i}` of
+the jump residue of the source representative. -/
 theorem targetBasisReach_residue
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
@@ -318,8 +372,7 @@ theorem targetBasisReach_residue
     sourceBasisNum_mk]
   exact HeightCell.targetAtReach_residue p φ hfloor b r hcompat i
 
-/-- A height-valid actual target-socle representative of the selected room
-value on one source basis vector. -/
+/-- The target representative `y_i ∈ P(A)` of `L(b i)`, chosen with `y_i - φ e_i ∈ A_{r i}`. -/
 noncomputable def targetBasisSocle
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
@@ -335,6 +388,7 @@ noncomputable def targetBasisSocle
     (targetBasisReach p φ hfloor b r hcompat L haccess i)
     (targetBasisReach_residue p φ hfloor b r hcompat L haccess i))
 
+/-- `y_i` lies in the class `L(b i)` and satisfies `y_i - φ e_i ∈ A_{r i}`. -/
 theorem targetBasisSocle_spec
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
@@ -354,8 +408,7 @@ theorem targetBasisSocle_spec
     (targetBasisReach_residue p φ hfloor b r hcompat L haccess i))).imp_left
     (·.trans (targetBasisReach_toRoomZero p φ hfloor b r hcompat L haccess i))
 
-/-- A linear section of the source room quotient whose basis representatives
-come with canonical reach witnesses. -/
+/-- The source section `S : R_{B,F}(0) → P(B)`, the linear map sending `b i` to `x_i`. -/
 noncomputable def sourceSocleSection
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
     (hcompat : HeightRado.CompatibleWithReach b r (reachableSubspace p F)) :
@@ -369,6 +422,7 @@ noncomputable def sourceSocleSection
     sourceSocleSection p b r hcompat (b i) = sourceBasisSocle p b r hcompat i :=
   b.constr_basis (ZMod p) _ i
 
+/-- `S` is a section of the quotient map `P(B) → R_{B,F}(0)`. -/
 theorem sourceSocleSection_rightInverse
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
     (hcompat : HeightRado.CompatibleWithReach b r (reachableSubspace p F)) :
@@ -376,8 +430,7 @@ theorem sourceSocleSection_rightInverse
       LinearMap.id :=
   b.ext fun i => by simpa using sourceBasisSocle_mkQ p b r hcompat i
 
-/-- The corresponding height-valid target values, extended linearly from the
-same quotient basis. -/
+/-- The target section `T : R_{B,F}(0) → P(A)`, the linear map sending `b i` to `y_i`. -/
 noncomputable def targetSocleSection
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
@@ -402,6 +455,7 @@ noncomputable def targetSocleSection
       targetBasisSocle p φ hfloor b r hcompat L haccess i :=
   b.constr_basis (ZMod p) _ i
 
+/-- Composed with the quotient map `P(A) → R_{A,E}(0)`, the target section is `L`. -/
 theorem targetSocleSection_quotient
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
@@ -415,9 +469,10 @@ theorem targetSocleSection_quotient
   b.ext fun i => by
     simpa using (targetBasisSocle_spec p φ hfloor b r hcompat L haccess i).1
 
-/-- On every reachable source quotient vector, the paired source and target
-sections admit one marked anchor and satisfy the two height equations at the
-same level. -/
+/-- If the room class `q` is reachable at `β`, there is one anchor `e ∈ F` with
+`S q - e ∈ B_β` and `T q - φ e ∈ A_β`. For a basis vector this is the choice of `x_i` and
+`y_i`; the general case follows by linearity, since the reach-compatible basis spans each
+reachable subspace by the basis vectors of reach at least `β`. -/
 theorem exists_pairedAnchor_on_reach
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
@@ -464,15 +519,18 @@ theorem exists_pairedAnchor_on_reach
 
 /-! ### The height-compatible socle lift -/
 
-/-- Every marked height equation relating a source socle element to the
-partial domain is preserved by the socle map. -/
+/-- `Φ : P(B) → P(A)` satisfies every **marked height equation** relative to `φ`: whenever
+`x ∈ P(B)`, `e ∈ F` and `x - e ∈ B_β`, also `Φ x - φ e ∈ A_β`. When `Φ` agrees with `φ` on
+`F ∩ P(B)`, this says that `x + e ↦ Φ x + φ e` is a map on `F + P(B)` that does not lower
+heights. -/
 def IsMarkedHeightFloor (φ : F →+ E)
     (Φ : pSocleAt p 0 (G := B) →ₗ[ZMod p] pSocleAt p 0 (G := A)) : Prop :=
   ∀ (β : Ordinal.{0}) (x : pSocleAt p 0 (G := B)) (e : F),
     (x : B) - (e : B) ∈ ulmSubgroup p β →
       (Φ x : A) - (φ e : A) ∈ ulmSubgroup p β
 
-/-- Additive form of the marked height equations used in the paper. -/
+/-- The marked height equations in additive form: `x + e ∈ B_β` implies
+`Φ x + φ e ∈ A_β`. -/
 theorem IsMarkedHeightFloor.add_mem
     {φ : F →+ E}
     {Φ : pSocleAt p 0 (G := B) →ₗ[ZMod p] pSocleAt p 0 (G := A)}
@@ -482,10 +540,10 @@ theorem IsMarkedHeightFloor.add_mem
     (Φ x : A) + (φ e : A) ∈ ulmSubgroup p β := by
   simpa using h β x (-e) (by simpa using hxe)
 
-/-- **Height-compatible quotient-to-socle lifting.**  An affine selector on
-the room quotient satisfying the basis access sets has a lift to the actual
-`p`-socles which agrees with the marked map, induces the selector exactly,
-and preserves every marked height equation. -/
+/-- **Height-compatible socle lifting.** Let `L : R_{B,F}(0) → R_{A,E}(0)` take each basis
+vector `b i` into its access set `Φ₀(b i) + Z_{r i}`. Then `L` lifts to a linear
+`Φ : P(B) → P(A)` that agrees with `φ` on `F ∩ P(B)`, induces `L`, and satisfies every marked
+height equation. -/
 theorem exists_heightCompatible_socle_lift
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     (b : Basis ι (ZMod p) (room p F 0)) (r : ι → Ordinal.{0})
@@ -505,57 +563,42 @@ theorem exists_heightCompatible_socle_lift
   let qB := (roomSubmodule p F 0).mkQ
   let Φ : pSocleAt p 0 (G := B) →ₗ[ZMod p] pSocleAt p 0 (G := A) :=
     G + T.comp qB - G.comp (S.comp qB)
-  have hS : qB.comp S = LinearMap.id :=
-    sourceSocleSection_rightInverse p b r hcompat
-  have hT : (roomSubmodule p E 0).mkQ.comp T = L :=
-    targetSocleSection_quotient p φ hfloor b r hcompat L haccess
-  have key : ∀ x, ∃ d : roomSubmodule p F 0, (d : pSocleAt p 0 (G := B)) = x - S (qB x) ∧
-      Φ x = T (qB x) + markedSocleMap p φ d := fun x => by
-    have hqs : qB (S (qB x)) = qB x := LinearMap.congr_fun hS _
-    have hd : x - S (qB x) ∈ roomSubmodule p F 0 := by
-      apply (Submodule.Quotient.mk_eq_zero _).mp
-      change qB (x - S (qB x)) = 0
-      rw [map_sub, hqs]
-      exact sub_self _
-    have hGd : G (x - S (qB x)) = markedSocleMap p φ ⟨_, hd⟩ := LinearMap.congr_fun hG ⟨_, hd⟩
-    refine ⟨⟨_, hd⟩, rfl, ?_⟩
-    rw [← hGd, map_sub]
-    simp only [Φ, LinearMap.sub_apply, LinearMap.add_apply, LinearMap.comp_apply]
+  -- `x - S (q x)` lies in `F ∩ P(B)`, where `G` is `φ`; so `Φ x = T (q x) + φ (x - S (q x))`.
+  have hd x : x - S (qB x) ∈ roomSubmodule p F 0 :=
+    (Submodule.Quotient.mk_eq_zero _).mp <| show qB (x - S (qB x)) = 0 by
+      rw [map_sub, sub_eq_zero]
+      exact (LinearMap.congr_fun (sourceSocleSection_rightInverse p b r hcompat) _).symm
+  have hGd x : G (x - S (qB x)) = markedSocleMap p φ ⟨_, hd x⟩ :=
+    LinearMap.congr_fun hG ⟨_, hd x⟩
+  have hΦ x : Φ x = T (qB x) + G (x - S (qB x)) := by
+    simp only [Φ, LinearMap.sub_apply, LinearMap.add_apply, LinearMap.comp_apply, map_sub]
     abel
-  have hmark : Φ.comp (roomSubmodule p F 0).subtype = markedSocleMap p φ :=
-    LinearMap.ext fun u => by
-      have hq : qB u = 0 := (Submodule.Quotient.mk_eq_zero _).mpr u.property
-      have hGu : G u = markedSocleMap p φ u := LinearMap.congr_fun hG u
-      simp [Φ, hq, hGu]
-  have hquot : (roomSubmodule p E 0).mkQ.comp Φ =
-      L.comp (roomSubmodule p F 0).mkQ := LinearMap.ext fun x => by
-    obtain ⟨d, -, hd⟩ := key x
-    have hTq : Submodule.Quotient.mk (p := roomSubmodule p E 0) (T (qB x)) = L (qB x) :=
-      LinearMap.congr_fun hT _
-    change Submodule.Quotient.mk (Φ x) = L (qB x)
-    rw [hd, Submodule.Quotient.mk_add, hTq, (Submodule.Quotient.mk_eq_zero _).mpr
-      (markedSocleMap_mem_roomSubmodule p φ d), add_zero]
-  refine ⟨Φ, hmark, hquot, fun β x e hxe => ?_⟩
+  refine ⟨Φ, LinearMap.ext fun u ↦ ?_, LinearMap.ext fun x ↦ ?_, fun β x e hxe ↦ ?_⟩
+  · have hq : qB u = 0 := (Submodule.Quotient.mk_eq_zero _).mpr u.property
+    simpa [Φ, hq] using LinearMap.congr_fun hG u
+  · rw [LinearMap.comp_apply, hΦ, map_add, Submodule.mkQ_apply _ (G _),
+      (Submodule.Quotient.mk_eq_zero _).mpr
+        (hGd x ▸ markedSocleMap_mem_roomSubmodule p φ _), add_zero]
+    exact LinearMap.congr_fun (targetSocleSection_quotient p φ hfloor b r hcompat L haccess) _
+  -- Height equations: `x - e ∈ B_β` makes `q x` reachable at `β`; take a common anchor `a`
+  -- for `S (q x)` and `T (q x)` and apply the height floor of `φ` to `(x - S (q x)) + a - e`.
   let xn : reachableNum p F 0 β :=
-    ⟨(x : B), ⟨x.property,
-      (AddSubgroup.mem_sup).2
-        ⟨(e : B), e.property, (x : B) - (e : B), hxe, by abel⟩⟩⟩
+    ⟨(x : B), x.property, AddSubgroup.mem_sup.2 ⟨e, e.property, (x : B) - (e : B), hxe, by abel⟩⟩
   obtain ⟨a, hSa, hTa⟩ := exists_pairedAnchor_on_reach
     p φ hfloor b r hcompat L haccess β (qB x) ⟨(reachableDenSubmodule p F 0 β).mkQ xn, rfl⟩
-  obtain ⟨d, hdc, hd⟩ := key x
-  let de : F := ⟨((d : pSocleAt p 0 (G := B)) : B), d.property.1⟩
+  let de : F := ⟨_, (hd x).1⟩
   have hdea : (de : B) + (a : B) - (e : B) ∈ ulmSubgroup p β := by
     convert (ulmSubgroup p β).sub_mem hxe hSa using 1
-    simp [de, hdc]
+    simp only [de, AddSubgroup.subtype_apply, AddSubgroup.coe_sub]
     abel
   convert (ulmSubgroup p β).add_mem hTa (hfloor β (de + a - e) hdea) using 1
-  rw [hd, map_sub, map_add]
-  change (T (qB x) : A) + (φ de : A) - (φ e : A) =
-    (T (qB x) : A) - (φ a : A) + ((φ de : A) + (φ a : A) - (φ e : A))
+  rw [hΦ, hGd]
+  change (T (qB x) : A) + (φ de : A) - (φ e : A) = _
+  simp only [map_sub, map_add, AddSubgroup.coe_sub, AddSubgroup.coe_add]
   abel
 
-/-- Injectivity on the room quotient reflects target-denominator membership
-back to the source denominator. -/
+/-- If `Φ` induces an injective map `L` on the rooms and `Φ x ∈ E ∩ P(A)`, then
+`x ∈ F ∩ P(B)`. -/
 theorem source_mem_of_socleLift_mem
     (L : room p F 0 →ₗ[ZMod p] room p E 0)
     (hL : Function.Injective L)
@@ -569,8 +612,8 @@ theorem source_mem_of_socleLift_mem
     simpa using (LinearMap.congr_fun hquot x).symm.trans
       ((Submodule.Quotient.mk_eq_zero _).mpr hx)
 
-/-- Marked injectivity and quotient injectivity together imply injectivity of
-any compatible map on the full source socle. -/
+/-- A lift `Φ : P(B) → P(A)` that agrees with an injective `φ` on `F ∩ P(B)` and induces an
+injective map on the rooms is injective. -/
 theorem socleLift_injective
     (φ : F →+ E) (hφ : Function.Injective φ)
     (L : room p F 0 →ₗ[ZMod p] room p E 0)
@@ -587,9 +630,8 @@ theorem socleLift_injective
     (congrArg Subtype.val (LinearMap.congr_fun hmark ⟨x, hxU⟩)).symm.trans (by simp [hx])
   exact Subtype.ext (congrArg Subtype.val ((injective_iff_map_eq_zero φ).1 hφ _ h) :)
 
-/-- **Injective room selectors lift algebraically to injective socle maps.**
-If the marked homomorphism and the prescribed room map are injective, the
-compatible lift can be chosen injective on the full source `p`-socle. -/
+/-- If `φ` and `L` are injective, `L` has an injective lift `Φ : P(B) → P(A)` agreeing with `φ`
+on `F ∩ P(B)`. Heights are not controlled. -/
 theorem exists_injective_socle_lift
     (φ : F →+ E) (hφ : Function.Injective φ)
     (L : room p F 0 →ₗ[ZMod p] room p E 0)
@@ -602,8 +644,8 @@ theorem exists_injective_socle_lift
   obtain ⟨Φ, hmark, hquot⟩ := exists_socle_lift p φ L
   exact ⟨Φ, socleLift_injective p φ hφ L hL Φ hmark hquot, hmark, hquot⟩
 
-/-- An injective affine selector has an injective lift satisfying every marked
-height equation, not merely an algebraically compatible lift. -/
+/-- If `φ` is injective and `L` is an injective selector from the access sets, the lift of
+`exists_heightCompatible_socle_lift` is injective. -/
 theorem exists_injective_heightCompatible_socle_lift
     (φ : F →+ E) (hφ : Function.Injective φ)
     (hfloor : IsHeightFloorOn p φ)
@@ -624,13 +666,10 @@ theorem exists_injective_heightCompatible_socle_lift
     exists_heightCompatible_socle_lift p φ hfloor b r hcompat L haccess
   exact ⟨Φ, socleLift_injective p φ hφ L hL Φ hmark hquot, hmark, hquot, h⟩
 
-/-- **D-23 produces an injective algebraic socle lift.**  From a compatible
-reach basis and the room--kernel budgets, first choose the injective affine
-room selector and then lift it to an injective map on the actual source
-`p`-socle which agrees with the marked homomorphism on `F ∩ P(B)`.
-
-The returned access-set condition retains precisely the data needed for the
-remaining height-equation proof. -/
+/-- From the room–kernel budget at every height, there are an injective selector `L` taking
+each `b i` into its access set and an injective lift `Φ : P(B) → P(A)` of `L` agreeing with `φ`
+on `F ∩ P(B)`. The height equations are not asserted; see
+`exists_injective_heightCompatible_socle_lift_of_budget`. -/
 theorem exists_injective_socle_lift_of_budget
     (φ : F →+ E) (hφ : Function.Injective φ)
     (hfloor : IsHeightFloorOn p φ)
@@ -659,10 +698,12 @@ theorem exists_injective_socle_lift_of_budget
   obtain ⟨Φ, h⟩ := exists_injective_socle_lift p φ hφ L hL
   exact ⟨L, Φ, hL, haccess, h⟩
 
-/-- **D-23 produces an injective, height-compatible socle lift.**  This is
-the complete quotient-to-socle bridge: the room--kernel budget chooses the
-injective affine selector, and the coherent representative construction lifts
-it to the actual source socle while preserving every marked height equation. -/
+/-- **Matching the socle under the room–kernel budget.** Suppose `φ` is injective, does not
+lower heights, and satisfies the room–kernel inequality
+`dim R_{B,F}(β) + dim ker ḡ_β ≤ dim R_{A,E}(β)` at every `β`. Then Height–Rado selection gives
+an injective `L : R_{B,F}(0) → R_{A,E}(0)` taking each basis vector into its access set, and `L`
+lifts to an injective `Φ : P(B) → P(A)` that agrees with `φ` on `F ∩ P(B)`, induces `L`, and
+satisfies every marked height equation. -/
 theorem exists_injective_heightCompatible_socle_lift_of_budget
     (φ : F →+ E) (hφ : Function.Injective φ)
     (hfloor : IsHeightFloorOn p φ)

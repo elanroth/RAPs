@@ -1,18 +1,53 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.EvenToOdd
 import RAPs.BackForth.FiniteEmbedding
 
 /-!
-# The cap-truncated finite countdown for the long odd response
+# The finite countdown in the odd long case
 
-The printed long odd construction asks the target to follow the full source
-height.  The corrected odd condition only supplies a height floor through
-`ω * α + ω`, so that step is not available.  The finite challenge needs less:
-reserve one finite unit of height for every remaining root extension, decrease
-that reserve after each extension, and finish with a floor at `ω * α`.
+In the odd case `γ = 2α + 1` of the main theorem, write `H` for the source group with tuple `b̄`
+and `G` for the target group with tuple `ā`, and let `g : ⟨b̄⟩ → ⟨ā⟩` be the marked
+isomorphism. To show that the odd condition implies the back-and-forth relation, every finite
+challenge subgroup `D ≥ ⟨b̄⟩` of `H` must embed in `G` by an extension of `g` that preserves
+heights below `ω * α`. This file does this in the odd long case, where `G` has length at least
+`ω * α + ω`, one element of `D` at a time, as in Kaplansky's proof of Ulm's theorem.
 
-Throughout the countdown the map preserves filtration membership exactly
-below `ω * α`.  This is the predecessor invariant consumed by the outer
-transfinite induction.
+The odd condition says only that `g` does not lower heights up to `ω * α + ω`, so the target
+cannot in general follow the source heights above `ω * α`. The extension counts down instead: a
+stage with fuel `N` preserves heights below `ω * α` and does not lower heights up to
+`ω * α + N`. To adjoin a Kaplansky-normalized element `x` of height `ρ` (with `p x` already in the
+domain and `x` proper):
+
+* if `ρ < ω * α`, the image has height `ρ`, by Kaplansky's selection using equality of the Ulm
+  invariants below `ω * α`;
+* if `ρ ≥ ω * α`, the image is a root of the image of `p x` of height at least
+  `min(ρ, ω * α + N)`, chosen outside the old range, using that `P_β(G)` is infinite for
+  `ω * α ≤ β < ω * α + ω`; this costs one unit of fuel.
+
+Starting with fuel `k |D|`, where `p^k` kills `D`, every element of `D` is adjoined, and the
+final map preserves heights below `ω * α` and does not lower them at `ω * α`.
+
+## Main definitions
+
+* `AlgebraicBFConditions.OddLongCountdown.Stage`: a stage of the countdown with fuel `N`.
+
+## Main statements
+
+* `AlgebraicBFConditions.OddLongCountdown.exists_target_root_outside_range`: the root used in the
+  second branch.
+* `AlgebraicBFConditions.OddLongCountdown.Stage.extend_one`: one step of the countdown.
+* `AlgebraicBFConditions.OddLongCountdown.finite_countdown_within`: the embedding of a finite
+  challenge subgroup.
+
+## References
+
+* I. Kaplansky, *Infinite Abelian Groups*, Theorem 14 and its proof.
+* E. J. Barker, *Back and forth relations for reduced abelian p-groups*, Ann. Pure Appl. Logic 75
+  (1995), 223–249.
 -/
 
 noncomputable section
@@ -28,28 +63,35 @@ namespace AlgebraicBFConditions.OddLongCountdown
 variable {G H : Type u} [AddCommGroup G] [AddCommGroup H]
 variable {n : ℕ}
 
-/-- A finite stage of the corrected long odd countdown.  At fuel `N`, the
-current map has a height floor through `ω * α + N`; only the fixed base is
-preserved in both directions. -/
+/-- A stage of the countdown inside the challenge subgroup `D`, with fuel `N`: an injective
+homomorphism from a finite subgroup of `D` containing `⟨b̄⟩` into `G`, extending the marked
+isomorphism, that preserves heights below `ω * α` and maps `H_β` into `G_β` for every
+`β ≤ ω * α + N`. -/
 structure Stage
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b)
     (D : AddSubgroup H) (N : ℕ) : Type u where
+  /-- The domain of the current map. -/
   source : AddSubgroup H
   source_le : source ≤ D
   source_finite : Set.Finite (source : Set H)
+  /-- The current map into `G`. -/
   map : source →+ (⊤ : AddSubgroup G)
   map_injective : Function.Injective map
+  /-- Heights are preserved below `ω * α`. -/
   presBelow : IsHeightPresBelowOn p map (ω * α)
+  /-- Heights are not lowered up to `ω * α + N`. -/
   floorThrough : ∀ β : Ordinal.{0}, β ≤ ω * α + N →
     IsHeightFloorAt p map β
   mark_le : tupleSubgroup b ≤ source
+  /-- The map extends the marked isomorphism. -/
   mark : ∀ x : tupleSubgroup b,
     (map ⟨(x : H), mark_le x.property⟩ : G) =
       (C.iso.equiv x : G)
 
-/-- Literal extension of countdown stages. -/
+/-- The stage `t` extends the stage `s`: its domain contains that of `s` and its map agrees with
+that of `s` there. The fuel of the two stages may differ. -/
 structure Stage.Extends
     {hG : IsReducedPGroup p G} {hH : IsReducedPGroup p H}
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -62,6 +104,7 @@ structure Stage.Extends
 
 namespace Stage.Extends
 
+/-- Every stage extends itself. -/
 theorem refl
     {hG : IsReducedPGroup p G} {hH : IsReducedPGroup p H}
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -70,6 +113,7 @@ theorem refl
     (s : Stage p hG hH C D N) : Stage.Extends p s s :=
   ⟨le_rfl, fun _ ↦ rfl⟩
 
+/-- Extension of stages is transitive. -/
 theorem trans
     {hG : IsReducedPGroup p G} {hH : IsReducedPGroup p H}
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -82,6 +126,7 @@ theorem trans
     Stage.Extends p s u :=
   ⟨hst.source_le.trans htu.source_le, fun x ↦ (htu.map_eq ⟨x, _⟩).trans (hst.map_eq x)⟩
 
+/-- Rewriting the fuel index along an equality gives an extension. -/
 theorem cast
     {hG : IsReducedPGroup p G} {hH : IsReducedPGroup p H}
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -94,8 +139,7 @@ theorem cast
 
 end Stage.Extends
 
-/-- The old odd tuple map starts the countdown at every finite reserve below
-the cap. -/
+/-- The initial stage: the marked isomorphism on `⟨b̄⟩`, with any fuel `N`. -/
 noncomputable def Stage.initial
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -131,7 +175,7 @@ noncomputable def Stage.initial
   · intro x
     rfl
 
-/-- Spend one unit of reserve without changing the map. -/
+/-- The same map, as a stage with one unit of fuel less. -/
 noncomputable def Stage.lower
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -153,8 +197,12 @@ noncomputable def Stage.lower
       mark_le := s.mark_le
       mark := s.mark }
 
-/-- At any level in the long window, a root can be perturbed by a fresh
-filtered socle direction so that it avoids a prescribed finite range. -/
+/-- If `G` has length at least `ω * α + ω`, `ω * α ≤ ρ < ω * α + ω` and `y ∈ G_{ρ+1}`, then for
+every finite subgroup `R` of `G` (here the range of `φ`) some root `w` of `y` (`p w = y`) has
+height at least `ρ` and lies outside `R`.
+
+Take any root `w₁` of `y` in `G_ρ`; since `P_ρ(G)` is infinite, it has an element `w₂` outside the
+finite group `R + ⟨w₁⟩`, and `w = w₁ + w₂` works. -/
 theorem exists_target_root_outside_range
     (hG : IsReducedPGroup p G)
     {α ρ : Ordinal.{0}}
@@ -176,12 +224,8 @@ theorem exists_target_root_outside_range
   have hRfinite : Set.Finite (R : Set G) := by
     let : Finite S := hSfinite.to_subtype
     exact Set.finite_range raw
-  have hR₁finite : Set.Finite (adjoinElem R w₁ : Set G) :=
-    adjoinElem_finite (p := p) hG.primary hRfinite w₁
-  obtain ⟨w₂, hw₂P, hw₂out⟩ : ∃ w₂ : G,
-      w₂ ∈ pSocleAt p ρ (G := G) ∧ w₂ ∉ adjoinElem R w₁ := by
-    by_contra! hnone
-    exact hPinf (hR₁finite.subset hnone)
+  obtain ⟨w₂, hw₂P, hw₂out⟩ :=
+    (hPinf.sdiff (adjoinElem_finite (p := p) hG.primary hRfinite w₁)).nonempty
   obtain ⟨hpw₂, hw₂⟩ := (mem_pSocleAt p _ w₂).1 hw₂P
   refine ⟨w₁ + w₂, by simp [smul_add, hpw₁, hpw₂], add_mem hw₁ hw₂,
     fun hwR ↦ hw₂out ?_⟩
@@ -233,9 +277,9 @@ private theorem Stage.exists_extend_of_adjoin
        simpa using (hφS ⟨(z : H), s.mark_le z.property⟩).trans (s.mark z) },
     ⟨le_adjoinElem s.source x, hφS⟩, mem_adjoinElem_right s.source x⟩
 
-/-- A literal one-generator extension inherits every queried floor through a
-cutoff when the chosen image reaches the source representative's exact
-height. -/
+/-- Let `x` be proper over `S` with `p x ∈ S` and height exactly `ρ`, and let `w` have height at
+least `ρ` with `p w = φ (p x)`. If `φ` maps `H_β` into `G_β` for every `β ≤ θ`, then so does its
+extension `φ'` to `S + ⟨x⟩` sending `x` to `w`. -/
 theorem floorThrough_of_exact_extension
     {S : AddSubgroup H} (φ : S →+ (⊤ : AddSubgroup G))
     {x : H} {w : G} {ρ θ : Ordinal.{0}}
@@ -257,9 +301,8 @@ theorem floorThrough_of_exact_extension
     (hfloor β hβ) hxρ hxSucc hwρ hxProper hpx hpw ⟨a, ha⟩ k (hrepr ▸ hz)
 
 omit [Fact p.Prime] in
-/-- If both the new source representative and its chosen image lie in the
-cutoff subgroup, then a literal extension inherits every old floor through
-that cutoff. -/
+/-- If `x ∈ H_θ` and `w ∈ G_θ`, and `φ` maps `H_β` into `G_β` for every `β ≤ θ`, then so does its
+extension `φ'` to `S + ⟨x⟩` sending `x` to `w`. -/
 theorem floorThrough_of_mem_extension
     {S : AddSubgroup H} (φ : S →+ (⊤ : AddSubgroup G))
     {x : H} {w : G} {θ : Ordinal.{0}}
@@ -278,8 +321,10 @@ theorem floorThrough_of_mem_extension
   rw [map_adjoin_repr φ φ' hφS hφx z ha hrepr]
   exact add_mem (hfloor β hβ ⟨a, ha⟩ haβ) (zsmul_mem (ulmSubgroup_antitone p hβ hwθ) k)
 
-/-- The exact-height branch of one countdown step.  It is used only below the
-fixed base, where the odd condition supplies equality of Ulm invariants. -/
+/-- The first branch of a countdown step. Let `x ∈ D` be outside the domain `S` of the stage, with
+`p x ∈ S`, `x` proper over `S` and `p x` of maximal height among proper representatives of
+`x + S`. If `x` has height `ρ < ω * α`, then `x` is sent to an image of height `ρ`, proper over the
+old range, which exists because the Ulm invariants of `G` and `H` agree at `ρ`. -/
 theorem Stage.extend_low
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -315,10 +360,10 @@ theorem Stage.extend_low
     (floorThrough_of_exact_extension p s.map s.floorPrev
       hxρ hxSucc hwρ hxProper hpx hpw φ' hφS hφx) hφS
 
-/-- The high branch of one countdown step.  If the normalized source height
-is below the new finite cutoff, the target follows that exact source level;
-otherwise both representatives are kept at the new cutoff.  Freshness, not a
-claim about the full source height, supplies injectivity. -/
+/-- The second branch of a countdown step. If `x ∈ D` is outside the domain, `p x` is in it, `x`
+is proper and `x` has height `ρ ≥ ω * α`, then `x` is sent to a root of the image of `p x` of
+height at least `min(ρ, ω * α + N)` outside the old range (`exists_target_root_outside_range`).
+The extension is injective because the image is outside the old range. -/
 theorem Stage.extend_high
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -374,8 +419,10 @@ theorem Stage.extend_high
         p s.map s.map_injective hpx hpw hwout φ' hφS hφx) hφpres
       (floorThrough_of_mem_extension p s.map s.floorPrev hxCut hwCut φ' hφS hφx) hφS
 
-/-- One prescribed-root step: normalize once, then use exact low selection or
-the finite long-window margin according to the attained source height. -/
+/-- **One step of the countdown.** If `g ∈ D` and `p g` lies in the domain `S` of a stage with
+fuel `N + 1`, then there is an extending stage with fuel `N` whose domain contains `g`. Replace
+`g` by a Kaplansky-normalized representative `x` of `g + S`, then take the first or second branch
+according as `h(x) < ω * α` or not. -/
 theorem Stage.extend_one
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -404,8 +451,8 @@ theorem Stage.extend_one
     (s.extend_high p hG hH C hlong D N hxD hx hpx hxProper hxρ hxSucc)
   exact ⟨t, hst, by simpa using t.source.sub_mem hxt (hst.source_le hxg)⟩
 
-/-- Absorb one prescribed element using exactly `k` countdown steps, starting
-from a stage containing its `p^k` multiple. -/
+/-- If `p^k g` lies in the domain of a stage with fuel `N + k`, then `k` countdown steps, adjoining
+`p^{k-1} g, …, p g, g` in turn, give an extending stage with fuel `N` whose domain contains `g`. -/
 theorem Stage.extend_pow_to_mem
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -431,7 +478,9 @@ theorem Stage.extend_pow_to_mem
       have hst₁' : Stage.Extends p s t₁ := by simpa [s', Nat.add_assoc] using hst₁
       exact ⟨t₂, hst₁'.trans p ht₁t₂, hg₂⟩
 
-/-- Iterate uniform-exponent absorption over a finite list. -/
+/-- If `p^k` kills `D`, then from a stage with fuel `N + k · |l|` the elements of a list `l` of
+elements of `D` can be adjoined in turn, giving an extending stage with fuel `N` whose domain
+contains all of them. -/
 theorem Stage.extend_list
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -459,10 +508,9 @@ theorem Stage.extend_list
       · exact ht₁t₂.source_le hg₁
       · exact hlt₂ z hz
 
-/-- Complete the long odd countdown on an arbitrary finite challenged
-subgroup.  The result has exactly the two map properties needed by the odd
-predecessor: two-sided preservation below the base and a one-sided floor at
-the base itself. -/
+/-- **The odd long countdown.** If `G` has length at least `ω * α + ω`, then every finite subgroup
+`D` of `H` containing `⟨b̄⟩` embeds in `G` by an injective homomorphism `f` extending the marked
+isomorphism that preserves heights below `ω * α` and maps `H_{ω * α}` into `G_{ω * α}`. -/
 theorem finite_countdown_within
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
@@ -488,12 +536,8 @@ theorem finite_countdown_within
   obtain ⟨t, hs₀t, hall⟩ :=
     s₀.extend_list p hG hH C hlong D 0 k
       (fun g ↦ congrArg Subtype.val (hkill g)) l
-  let ι : D →+ t.source :=
-    { toFun := fun x ↦ ⟨(x : H), hall x (by simp [l])⟩
-      map_zero' := Subtype.ext rfl
-      map_add' := fun _ _ ↦ Subtype.ext rfl }
-  exact ⟨t.map.comp ι,
-    t.map_injective.comp fun x y hxy ↦ Subtype.ext (congrArg (fun z : t.source ↦ (z : H)) hxy),
+  let ι : D →+ t.source := AddSubgroup.inclusion fun x hx ↦ hall ⟨x, hx⟩ (by simp [l])
+  exact ⟨t.map.comp ι, t.map_injective.comp (AddSubgroup.inclusion_injective _),
     fun β hβ x ↦ t.presBelow β hβ (ι x),
     fun x ↦ t.floorThrough (ω * α) (by simp) (ι x),
     fun x ↦ (hs₀t.map_eq ⟨x, s₀.mark_le x.property⟩).trans (s₀.mark x)⟩
