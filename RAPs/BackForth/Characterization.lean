@@ -56,10 +56,10 @@ converse fails.
 
 ## References
 
-* R. Alvir, B. F. Csima and L. MacLean, *Scott complexity of reduced abelian `p`-groups*,
-  Ann. Pure Appl. Logic 177 (2026).
-* E. J. Barker, *Back and forth relations for reduced abelian `p`-groups*, Ann. Pure Appl.
-  Logic 75 (1995), 223–249.
+* R. Alvir, B. F. Csima and L. MacLean, *Scott complexity of reduced abelian `p`-groups*, Ann. Pure
+  Appl. Logic 177 (2026), no. 7, 103727.
+* E. J. Barker, *Back and forth relations for reduced abelian `p`-groups*, Ann. Pure Appl. Logic 75
+  (1995), 223–249.
 -/
 
 open Ordinal Cardinal

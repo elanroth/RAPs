@@ -49,7 +49,7 @@ then exactly the hypothesis of the height-filtered Rado theorem of `RAPs.BackFor
 
 ## References
 
-* R. Rado, *A theorem on independence relations*, Quart. J. Math. 13 (1942), 83–89.
+* R. Rado, *A theorem on independence relations*, Quart. J. Math. Oxford 13 (1942), 83–89.
 -/
 
 noncomputable section

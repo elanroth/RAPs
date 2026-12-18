@@ -77,9 +77,10 @@ example in the remark "The crossed window is not necessary" in the section on th
 
 ## References
 
-* [R. Alvir, B. Csima, L. MacLean, *Scott complexity of countable reduced abelian p-groups*]
-* [C. J. Ash, J. F. Knight, *Computable Structures and the Hyperarithmetical Hierarchy*,
-  Section 15.1]
+* R. Alvir, B. F. Csima and L. MacLean, *Scott complexity of reduced abelian `p`-groups*, Ann. Pure
+  Appl. Logic 177 (2026), no. 7, 103727.
+* C. J. Ash and J. F. Knight, *Computable Structures and the Hyperarithmetical Hierarchy*, Elsevier,
+  2000. Section 15.1.
 -/
 
 noncomputable section

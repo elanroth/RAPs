@@ -49,7 +49,8 @@ case after its high part).
 
 ## References
 
-* I. Kaplansky, *Infinite Abelian Groups*, Theorem 14 (Ulm's theorem) and its proof.
+* I. Kaplansky, *Infinite Abelian Groups*, University of Michigan Press, 1954. Theorem 14 (Ulm's
+  theorem) and its proof.
 -/
 
 noncomputable section

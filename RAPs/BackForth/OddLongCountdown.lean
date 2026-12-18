@@ -45,8 +45,9 @@ final map preserves heights below `ω * α` and does not lower them at `ω * α`
 
 ## References
 
-* I. Kaplansky, *Infinite Abelian Groups*, Theorem 14 and its proof.
-* E. J. Barker, *Back and forth relations for reduced abelian p-groups*, Ann. Pure Appl. Logic 75
+* I. Kaplansky, *Infinite Abelian Groups*, University of Michigan Press, 1954. Theorem 14 and its
+  proof.
+* E. J. Barker, *Back and forth relations for reduced abelian `p`-groups*, Ann. Pure Appl. Logic 75
   (1995), 223–249.
 -/
 

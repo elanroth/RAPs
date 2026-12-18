@@ -174,10 +174,17 @@ characterization theorems are the algebraic input to such bounds.
 
 ## References
 
-* Alvir, Csima and MacLean, *Scott complexity of countable reduced abelian `p`-groups*.
-* Barker, *Back and forth relations for reduced abelian `p`-groups*.
-* E. Roth, *An algebraic characterization of the back and forth relations on reduced abelian
-  `p`-groups* (the paper this library accompanies).
-* I. Kaplansky, *Infinite Abelian Groups*, University of Michigan Press, 1954.
+* E. Roth, *Extending Isomorphisms of Reduced Abelian `p`-Groups*, the paper this library
+  accompanies.
+* R. Alvir, B. F. Csima and L. MacLean, *Scott complexity of reduced abelian `p`-groups*, Ann. Pure
+  Appl. Logic 177 (2026), no. 7, 103727.
+* C. J. Ash and J. F. Knight, *Computable Structures and the Hyperarithmetical Hierarchy*, Elsevier,
+  2000.
+* E. J. Barker, *Back and forth relations for reduced abelian `p`-groups*, Ann. Pure Appl. Logic 75
+  (1995), 223–249.
+* K. Benabdallah, B. Charles and A. Mader, *Vertical subgroups of primary abelian groups*, Canad. J.
+  Math. 43 (1991), 3–18.
 * L. Fuchs, *Abelian Groups*, Springer, 2015.
+* I. Kaplansky, *Infinite Abelian Groups*, University of Michigan Press, 1954.
+* R. Rado, *A theorem on independence relations*, Quart. J. Math. Oxford 13 (1942), 83–89.
 -/

@@ -43,8 +43,8 @@ pass from the strong even condition to the even condition.
 
 ## References
 
-* K. Benabdallah, B. Charles, A. Mader, *Vertical subgroups of primary abelian groups*,
-  Canad. J. Math. 43 (1991), 3–18, for the overhang at finite levels.
+* K. Benabdallah, B. Charles and A. Mader, *Vertical subgroups of primary abelian groups*, Canad. J.
+  Math. 43 (1991), 3–18. For the overhang at finite levels.
 -/
 
 open Ordinal Cardinal

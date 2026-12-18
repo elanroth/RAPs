@@ -44,7 +44,7 @@ independent choices `ℓ_i ∈ L_i`; equivalently, an injective linear map `L : 
 
 ## References
 
-* R. Rado, *A theorem on independence relations*, Quart. J. Math. 13 (1942).
+* R. Rado, *A theorem on independence relations*, Quart. J. Math. Oxford 13 (1942), 83–89.
 -/
 
 noncomputable section

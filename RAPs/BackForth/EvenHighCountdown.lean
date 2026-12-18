@@ -54,11 +54,12 @@ The same countdown covers both length cases of the even condition: when both len
 
 ## References
 
-* I. Kaplansky, *Infinite Abelian Groups*, Theorem 14 and its proof.
-* E. J. Barker, *Back and forth relations for reduced abelian p-groups*, Ann. Pure Appl. Logic 75
+* I. Kaplansky, *Infinite Abelian Groups*, University of Michigan Press, 1954. Theorem 14 and its
+  proof.
+* E. J. Barker, *Back and forth relations for reduced abelian `p`-groups*, Ann. Pure Appl. Logic 75
   (1995), 223–249.
-* R. Alvir, B. F. Csima, L. MacLean, *Scott complexity of reduced abelian p-groups*, Ann. Pure
-  Appl. Logic 177 (2026).
+* R. Alvir, B. F. Csima and L. MacLean, *Scott complexity of reduced abelian `p`-groups*, Ann. Pure
+  Appl. Logic 177 (2026), no. 7, 103727.
 -/
 
 noncomputable section

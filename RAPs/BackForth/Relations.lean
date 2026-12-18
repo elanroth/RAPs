@@ -56,10 +56,10 @@ the left, so `2 * α = α` when `α` is a limit (`Ordinal.two_mul_eq_self_of_isS
 
 ## References
 
-* R. Alvir, B. F. Csima and L. MacLean, *Scott complexity of reduced abelian `p`-groups*,
-  Ann. Pure Appl. Logic 177 (2026).
-* C. J. Ash and J. F. Knight, *Computable Structures and the Hyperarithmetical Hierarchy*,
-  Elsevier, 2000, Section 15.1.
+* R. Alvir, B. F. Csima and L. MacLean, *Scott complexity of reduced abelian `p`-groups*, Ann. Pure
+  Appl. Logic 177 (2026), no. 7, 103727.
+* C. J. Ash and J. F. Knight, *Computable Structures and the Hyperarithmetical Hierarchy*, Elsevier,
+  2000. Section 15.1.
 -/
 
 open Ordinal

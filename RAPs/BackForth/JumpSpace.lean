@@ -56,8 +56,8 @@ Heights are expressed through membership in the filtration: `h(x) ≥ β` is `x 
 
 ## References
 
-* L. Fuchs, *Abelian Groups*, Springer Monographs in Mathematics, 2015, Chapter 11, Section 1
-  (proper elements and Hill invariants).
+* L. Fuchs, *Abelian Groups*, Springer, 2015. Chapter 11, Section 1 (proper elements and Hill
+  invariants).
 -/
 
 open Ordinal
