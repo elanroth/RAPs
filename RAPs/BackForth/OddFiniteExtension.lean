@@ -96,7 +96,7 @@ theorem AlgBFOddCondData.heightFloorOn_of_targetLength_lt_cap
 
 /-- The exact low-height half of clause (e), expressed at the filtration level
 used by extension arguments. -/
-theorem AlgBFOddCondData.heightPresBelowOn
+theorem AlgBFOddCondData.isHeightPresBelowOn
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b) :
@@ -119,7 +119,7 @@ private theorem presBelow_hi
   rw [show (⟨e + x, hz⟩ : ↥(tupleSubgroup b ⊔ _)) =
       ⟨e, AddSubgroup.mem_sup_left he⟩ + ⟨x, AddSubgroup.mem_sup_right hx⟩ from rfl,
     map_add, AddSubgroup.coe_add, hmark ⟨e, he⟩] at hfz
-  refine add_mem ((AlgBFOddCondData.heightPresBelowOn p hG hH C γ hγ ⟨e, he⟩).mpr ?_)
+  refine add_mem ((AlgBFOddCondData.isHeightPresBelowOn p hG hH C γ hγ ⟨e, he⟩).mpr ?_)
     (ulmSubgroup_antitone p hγ.le hx.2)
   exact (add_mem_cancel_right
     (ulmSubgroup_antitone p hγ.le (hf _ ⟨x, AddSubgroup.mem_sup_right hx⟩ hx.2))).mp hfz
@@ -379,7 +379,7 @@ the resulting subgroup embedding sends `d` to a target tuple `c` and
 corestricts to an isomorphism of the enlarged tuple-generated subgroups.
 
 This is the finite-challenge object consumed by the arbitrary finite-tuple
-quantifier in `BFRel_succ`.  A height floor on the enlarged tuple map is still
+quantifier in `bfRel_succ`.  A height floor on the enlarged tuple map is still
 weaker than the exact-below-base height condition required at the next
 even/limit relation. -/
 theorem exists_finiteTuple_heightFloorResponse_of_oddData
@@ -630,11 +630,11 @@ theorem bf_odd_limit_of_oddData_of_boundedTarget_of_limitSufficiency
     BFRel p (2 * α + 1) n a b := by
   rw [show 2 * α + 1 = Order.succ α by
     rw [Ordinal.two_mul_eq_self_of_isSuccLimit hα]
-    rfl, BFRel_succ]
+    rfl, bfRel_succ]
   intro m d
   obtain ⟨c, hpred⟩ :=
     exists_finiteTuple_limitPredecessorData_of_oddData_of_boundedTarget p hG hH C hGcap d
-  exact ⟨c, (BFRelReverse_iff_BFRel_swap ..).2 (hLimit _ _ hpred)⟩
+  exact ⟨c, (bfRelReverse_iff_bfRel_swap ..).2 (hLimit _ _ hpred)⟩
 
 /-- Conditional long-target odd integration at a limit parameter. -/
 theorem bf_odd_limit_of_oddData_of_longTarget_of_limitSufficiency
@@ -650,11 +650,11 @@ theorem bf_odd_limit_of_oddData_of_longTarget_of_limitSufficiency
     BFRel p (2 * α + 1) n a b := by
   rw [show 2 * α + 1 = Order.succ α by
     rw [Ordinal.two_mul_eq_self_of_isSuccLimit hα]
-    rfl, BFRel_succ]
+    rfl, bfRel_succ]
   intro m d
   obtain ⟨c, hpred⟩ :=
     exists_finiteTuple_limitPredecessorData_of_oddData_of_longTarget p hG hH C hlongTarget d
-  exact ⟨c, (BFRelReverse_iff_BFRel_swap ..).2 (hLimit _ _ hpred)⟩
+  exact ⟨c, (bfRelReverse_iff_bfRel_swap ..).2 (hLimit _ _ hpred)⟩
 
 /-! ### Successor predecessors: assemble the corrected even data first -/
 
@@ -721,11 +721,11 @@ theorem bf_odd_succ_of_oddData_of_boundedTarget_of_evenSufficiency
     BFRel p (2 * Order.succ δ + 1) n a b := by
   rw [show 2 * Order.succ δ + 1 = Order.succ (2 * δ + 2) by
     rw [Ordinal.mul_succ]
-    rfl, BFRel_succ]
+    rfl, bfRel_succ]
   intro m d
   obtain ⟨c, hpred⟩ :=
     exists_finiteTuple_evenPredecessorData_of_oddData_of_boundedTarget p hG hH C hGcap d
-  exact ⟨c, (BFRelReverse_iff_BFRel_swap ..).2 (hEven _ _ hpred)⟩
+  exact ⟨c, (bfRelReverse_iff_bfRel_swap ..).2 (hEven _ _ hpred)⟩
 
 /-- Conditional long-target odd integration at a successor parameter. -/
 theorem bf_odd_succ_of_oddData_of_longTarget_of_evenSufficiency
@@ -741,17 +741,17 @@ theorem bf_odd_succ_of_oddData_of_longTarget_of_evenSufficiency
     BFRel p (2 * Order.succ δ + 1) n a b := by
   rw [show 2 * Order.succ δ + 1 = Order.succ (2 * δ + 2) by
     rw [Ordinal.mul_succ]
-    rfl, BFRel_succ]
+    rfl, bfRel_succ]
   intro m d
   obtain ⟨c, hpred⟩ :=
     exists_finiteTuple_evenPredecessorData_of_oddData_of_longTarget p hG hH C hlongTarget d
-  exact ⟨c, (BFRelReverse_iff_BFRel_swap ..).2 (hEven _ _ hpred)⟩
+  exact ⟨c, (bfRelReverse_iff_bfRel_swap ..).2 (hEven _ _ hpred)⟩
 
 /-- **Actual relation-level bounded Case 1(c) integration at `alpha = 0`.**
 
 At predecessor level zero, the enlarged tuple isomorphism is the whole
 back-and-forth obligation.  This theorem verifies that the finite response
-construction plugs directly into `BFRel_succ`; higher successor predecessors
+construction plugs directly into `bfRel_succ`; higher successor predecessors
 add the corrected crossed even-window package and consume the even sufficiency
 direction explicitly, as in the conditional wrapper immediately above. -/
 theorem bf_one_of_oddData_of_boundedTarget
@@ -760,11 +760,11 @@ theorem bf_one_of_oddData_of_boundedTarget
     (C : AlgBFOddCondData p hG hH 0 a b)
     (hGcap : (ulmLength p (G := G) hG : Ordinal.{0}) < ω) :
     BFRel p 1 n a b := by
-  rw [show (1 : Ordinal.{0}) = Order.succ 0 by simp, BFRel_succ]
+  rw [show (1 : Ordinal.{0}) = Order.succ 0 by simp, bfRel_succ]
   intro m d
   obtain ⟨c, C', -⟩ := exists_finiteTuple_predecessorHeightResponse_of_oddData_of_boundedTarget
     p hG hH C (by simpa using hGcap) d
-  exact ⟨c, (BFRelReverse_zero ..).2 ⟨C'.equiv, C'.map_gen⟩⟩
+  exact ⟨c, (bfRelReverse_zero ..).2 ⟨C'.equiv, C'.map_gen⟩⟩
 
 /-- Relation-level long-target odd integration at parameter zero. -/
 theorem bf_one_of_oddData_of_longTarget
@@ -773,11 +773,11 @@ theorem bf_one_of_oddData_of_longTarget
     (C : AlgBFOddCondData p hG hH 0 a b)
     (hlongTarget : ω ≤ (ulmLength p (G := G) hG : Ordinal.{0})) :
     BFRel p 1 n a b := by
-  rw [show (1 : Ordinal.{0}) = Order.succ 0 by simp, BFRel_succ]
+  rw [show (1 : Ordinal.{0}) = Order.succ 0 by simp, bfRel_succ]
   intro m d
   obtain ⟨c, C', -⟩ := exists_finiteTuple_predecessorHeightResponse_of_oddData_of_longTarget
     p hG hH C (by simpa using hlongTarget) d
-  exact ⟨c, (BFRelReverse_zero ..).2 ⟨C'.equiv, C'.map_gen⟩⟩
+  exact ⟨c, (bfRelReverse_zero ..).2 ⟨C'.equiv, C'.map_gen⟩⟩
 
 /-- **Bounded-tail finite-tuple response.**
 

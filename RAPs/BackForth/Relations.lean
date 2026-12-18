@@ -97,16 +97,16 @@ equation states, and regression-tests, the required structure reversal directly.
 noncomputable def BFRelReverse (q : ℕ) (α : Ordinal.{0}) : BFRelation H G :=
   (bfRelPair (G := G) (H := H) q α).2
 
-@[simp] theorem BFRel_zero (q : ℕ) (k : ℕ) (a : Fin k → G) (b : Fin k → H) :
+@[simp] theorem bfRel_zero (q : ℕ) (k : ℕ) (a : Fin k → G) (b : Fin k → H) :
     BFRel q 0 k a b ↔ BFBase k a b := by
   simp [BFRel, bfRelPair]
 
-@[simp] theorem BFRelReverse_zero
+@[simp] theorem bfRelReverse_zero
     (q : ℕ) (k : ℕ) (b : Fin k → H) (a : Fin k → G) :
     BFRelReverse q 0 k b a ↔ BFBase k b a := by
   simp [BFRelReverse, bfRelPair]
 
-@[simp] theorem BFRel_succ
+@[simp] theorem bfRel_succ
     (q : ℕ) (α : Ordinal.{0}) (k : ℕ) (a : Fin k → G) (b : Fin k → H) :
     BFRel q (Order.succ α) k a b ↔
       ∀ (m : ℕ) (c : Fin m → H), ∃ d : Fin m → G,
@@ -114,7 +114,7 @@ noncomputable def BFRelReverse (q : ℕ) (α : Ordinal.{0}) : BFRelation H G :=
   unfold BFRel BFRelReverse bfRelPair
   rw [Order.succ_eq_add_one, Ordinal.limitRecOn_add_one]
 
-@[simp] theorem BFRelReverse_succ
+@[simp] theorem bfRelReverse_succ
     (q : ℕ) (α : Ordinal.{0}) (k : ℕ) (b : Fin k → H) (a : Fin k → G) :
     BFRelReverse q (Order.succ α) k b a ↔
       ∀ (m : ℕ) (d : Fin m → G), ∃ c : Fin m → H,
@@ -122,7 +122,7 @@ noncomputable def BFRelReverse (q : ℕ) (α : Ordinal.{0}) : BFRelation H G :=
   unfold BFRel BFRelReverse bfRelPair
   rw [Order.succ_eq_add_one, Ordinal.limitRecOn_add_one]
 
-@[simp] theorem BFRel_limit
+@[simp] theorem bfRel_limit
     (q : ℕ) (o : Ordinal.{0}) (ho : Order.IsSuccLimit o)
     (k : ℕ) (a : Fin k → G) (b : Fin k → H) :
     BFRel q o k a b ↔
@@ -130,7 +130,7 @@ noncomputable def BFRelReverse (q : ℕ) (α : Ordinal.{0}) : BFRelation H G :=
   unfold BFRel bfRelPair
   rw [Ordinal.limitRecOn_limit _ _ _ _ ho]
 
-@[simp] theorem BFRelReverse_limit
+@[simp] theorem bfRelReverse_limit
     (q : ℕ) (o : Ordinal.{0}) (ho : Order.IsSuccLimit o)
     (k : ℕ) (b : Fin k → H) (a : Fin k → G) :
     BFRelReverse q o k b a ↔
@@ -142,7 +142,7 @@ noncomputable def BFRelReverse (q : ℕ) (α : Ordinal.{0}) : BFRelation H G :=
 the ordinary relation with the ambient types swapped.  This is deliberately an
 explicit theorem, rather than a definitional reduction: successor recursion
 uses the opposite component of the pair. -/
-theorem BFRelReverse_iff_BFRel_swap (q : ℕ) (α : Ordinal.{0}) :
+theorem bfRelReverse_iff_bfRel_swap (q : ℕ) (α : Ordinal.{0}) :
     ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H]
       (k : ℕ) (b : Fin k → H) (a : Fin k → G),
       BFRelReverse q α k b a ↔
@@ -152,29 +152,29 @@ theorem BFRelReverse_iff_BFRel_swap (q : ℕ) (α : Ordinal.{0}) :
   | add_one α ih =>
       intro G H _ _ k b a
       rw [← Order.succ_eq_add_one α]
-      simp only [BFRelReverse_succ, BFRel_succ, ih]
+      simp only [bfRelReverse_succ, bfRel_succ, ih]
   | limit o ho ih =>
       intro G H _ _ k b a
-      rw [BFRelReverse_limit q o ho, BFRel_limit q o ho]
+      rw [bfRelReverse_limit q o ho, bfRel_limit q o ho]
       exact forall₂_congr fun β hβ ↦ ih β hβ k b a
 
 /-- Back-and-forth relations weaken along any selection of tuple coordinates.
 
 This is the formal operation used to discard challenge coordinates.  The
 selector need not be injective. -/
-theorem BFRel_reindex (q : ℕ) (α : Ordinal.{0}) :
+theorem bfRel_reindex (q : ℕ) (α : Ordinal.{0}) :
     ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H]
       {n m : ℕ} (a : Fin n → G) (b : Fin n → H) (e : Fin m → Fin n),
       BFRel q α n a b → BFRel q α m (a ∘ e) (b ∘ e) := by
   induction α using Ordinal.limitRecOn with
   | zero =>
       intro G H _ _ n m a b e h
-      rw [BFRel_zero] at h ⊢
+      rw [bfRel_zero] at h ⊢
       exact BFBase.reindex e h
   | add_one α ih =>
       intro G H _ _ n m a b e h
       rw [← Order.succ_eq_add_one α] at h ⊢
-      simp only [BFRel_succ, BFRelReverse_iff_BFRel_swap] at h ⊢
+      simp only [bfRel_succ, bfRelReverse_iff_bfRel_swap] at h ⊢
       intro r c
       have key : ∀ {X : Type u} (f : Fin n → X) (g : Fin r → X),
           Fin.append f g ∘ Fin.append (fun i ↦ (e i).castAdd r) (Fin.natAdd n) =
@@ -185,7 +185,7 @@ theorem BFRel_reindex (q : ℕ) (α : Ordinal.{0}) :
       exact (h r c).imp fun d hd ↦ key b c ▸ key a d ▸ ih _ _ _ hd
   | limit o ho ih =>
       intro G H _ _ n m a b e h
-      rw [BFRel_limit q o ho] at h ⊢
+      rw [bfRel_limit q o ho] at h ⊢
       intro β hβ
       exact ih β hβ a b e (h β hβ)
 
@@ -194,32 +194,32 @@ theorem BFRel_reindex (q : ℕ) (α : Ordinal.{0}) :
 This is not definitional for the directional relation: the successor response
 is oriented backwards.  The proof descends through that response and, at a
 limit predecessor, reconstructs every lower rank. -/
-theorem BFRel_succ_self (q : ℕ) (α : Ordinal.{0}) :
+theorem bfRel_succ_self (q : ℕ) (α : Ordinal.{0}) :
     ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H]
       {n : ℕ} (a : Fin n → G) (b : Fin n → H),
       BFRel q (Order.succ α) n a b → BFRel q α n a b := by
   induction α using Ordinal.limitRecOn with
   | zero =>
       intro G H _ _ n a b h
-      obtain ⟨d, hd⟩ := (BFRel_succ ..).1 h 0 Fin.elim0
+      obtain ⟨d, hd⟩ := (bfRel_succ ..).1 h 0 Fin.elim0
       obtain rfl := Subsingleton.elim d Fin.elim0
-      exact (BFRel_zero ..).2 (BFBase.symm (by simpa using hd))
+      exact (bfRel_zero ..).2 (BFBase.symm (by simpa using hd))
   | add_one α ih =>
       intro G H _ _ n a b h
       rw [← Order.succ_eq_add_one α] at h ⊢
-      rw [BFRel_succ] at h ⊢
-      simp only [BFRelReverse_iff_BFRel_swap] at h ⊢
+      rw [bfRel_succ] at h ⊢
+      simp only [bfRelReverse_iff_bfRel_swap] at h ⊢
       exact fun m c ↦ (h m c).imp fun d ↦ ih _ _
   | limit o ho ih =>
       intro G H _ _ n a b h
-      simp only [BFRel_succ, BFRelReverse_iff_BFRel_swap, BFRel_limit q o ho] at h ⊢
+      simp only [bfRel_succ, bfRelReverse_iff_bfRel_swap, bfRel_limit q o ho] at h ⊢
       intro β hβ
       apply ih β hβ a b
-      simp only [BFRel_succ, BFRelReverse_iff_BFRel_swap]
+      simp only [bfRel_succ, bfRelReverse_iff_bfRel_swap]
       exact fun m c ↦ (h m c).imp fun d hd ↦ hd β hβ
 
 /-- Higher ranks imply lower ranks in the same orientation. -/
-theorem BFRel_antitone (q : ℕ) :
+theorem bfRel_antitone (q : ℕ) :
     ∀ {α β : Ordinal.{0}}, β ≤ α →
       ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H]
         {n : ℕ} (a : Fin n → G) (b : Fin n → H),
@@ -233,12 +233,12 @@ theorem BFRel_antitone (q : ℕ) :
       intro β hβ G H _ _ n a b h
       rcases hβ.eq_or_lt with rfl | hβlt
       · exact h
-      · exact ih (Order.lt_succ_iff.mp hβlt) a b (BFRel_succ_self q α a b h)
+      · exact ih (Order.lt_succ_iff.mp hβlt) a b (bfRel_succ_self q α a b h)
   | limit o ho ih =>
       intro β hβ G H _ _ n a b h
       rcases hβ.eq_or_lt with rfl | hβlt
       · exact h
-      · exact (BFRel_limit q o ho ..).1 h β hβlt
+      · exact (bfRel_limit q o ho ..).1 h β hβlt
 
 /-- At a nonzero limit rank the directional relation is symmetric.
 
@@ -246,17 +246,17 @@ For each lower rank `β`, use the original limit relation at `succ β` and
 answer the empty challenge.  The successor reversal supplies the desired
 opposite orientation at `β`, and the limit equation reassembles those lower
 ranks. -/
-theorem BFRel_symm_of_isSuccLimit (q : ℕ)
+theorem bfRel_symm_of_isSuccLimit (q : ℕ)
     {α : Ordinal.{0}} (hα : Order.IsSuccLimit α)
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (a : Fin n → G) (b : Fin n → H) :
     BFRel q α n a b → BFRel q α n b a := by
   intro h
-  rw [BFRel_limit q α hα] at h ⊢
+  rw [bfRel_limit q α hα] at h ⊢
   intro β hβ
-  obtain ⟨d, hd⟩ := (BFRel_succ ..).1 (h _ (hα.succ_lt hβ)) 0 Fin.elim0
+  obtain ⟨d, hd⟩ := (bfRel_succ ..).1 (h _ (hα.succ_lt hβ)) 0 Fin.elim0
   obtain rfl := Subsingleton.elim d Fin.elim0
-  exact (BFRelReverse_iff_BFRel_swap q β n b a).mp (by simpa using hd)
+  exact (bfRelReverse_iff_bfRel_swap q β n b a).mp (by simpa using hd)
 
 /-- The recursive relation agrees with the paper's positive-rank definition.
 
@@ -264,37 +264,37 @@ For every `α > 0`, `(G,a) ≤_α (H,b)` holds exactly when every finite tuple
 challenge from `H` can be answered at every rank `β < α` in the reversed
 orientation.  This is the induction interface used in ACM Definition 1.1 and
 in the proof of the limit case of Theorem 4.4. -/
-theorem BFRel_positive_iff
+theorem bfRel_positive_iff
     (q : ℕ) (α : Ordinal.{0}) (hα : α ≠ 0)
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (a : Fin n → G) (b : Fin n → H) :
     BFRel q α n a b ↔
       ∀ β (_hβ : β < α) (m : ℕ) (c : Fin m → H), ∃ d : Fin m → G,
         BFRelReverse q β (n + m) (Fin.append b c) (Fin.append a d) := by
-  refine ⟨fun h β hβ ↦ (BFRel_succ ..).1 (BFRel_antitone q (Order.succ_le_of_lt hβ) a b h),
+  refine ⟨fun h β hβ ↦ (bfRel_succ ..).1 (bfRel_antitone q (Order.succ_le_of_lt hβ) a b h),
     fun h ↦ ?_⟩
   rcases Order.isMin_or_mem_range_succ_or_isSuccLimit α with hzero | ⟨β, rfl⟩ | hlimit
   · exact (hα (isMin_iff_eq_bot.mp hzero)).elim
-  · exact (BFRel_succ ..).2 (h β (Order.lt_succ β))
-  · exact (BFRel_limit q α hlimit ..).2 fun β hβ ↦
-      BFRel_succ_self q β a b ((BFRel_succ ..).2 (h β hβ))
+  · exact (bfRel_succ ..).2 (h β (Order.lt_succ β))
+  · exact (bfRel_limit q α hlimit ..).2 fun β hβ ↦
+      bfRel_succ_self q β a b ((bfRel_succ ..).2 (h β hβ))
 
 /-- Every back-and-forth relation carries the current atomic tuple map.
 
 This is the common necessity proof of the tuple-isomorphism clause in all
 three algebraic packages. -/
-theorem tupleIsoMap_of_BFRel
+theorem tupleIsoMap_of_bfRel
     (q : ℕ) (α : Ordinal.{0})
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel q α n a b) : Nonempty (TupleIsoMap a b) :=
-  let ⟨φ, hφ⟩ := (BFRel_zero ..).1 (BFRel_antitone q (zero_le (a := α)) a b h)
+  let ⟨φ, hφ⟩ := (bfRel_zero ..).1 (bfRel_antitone q (zero_le (a := α)) a b h)
   ⟨.ofBase φ hφ⟩
 
 /-- A positive-rank relation answers an arbitrary finite challenge already at
 atomic rank, producing one concrete isomorphism of the enlarged generated
 subgroups.  This is the finite local object used by algebraic necessity. -/
-theorem exists_finiteTuple_baseResponse_of_BFRel
+theorem exists_finiteTuple_baseResponse_of_bfRel
     (q : ℕ) {α : Ordinal.{0}} (hα : α ≠ 0)
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
@@ -302,8 +302,8 @@ theorem exists_finiteTuple_baseResponse_of_BFRel
     ∃ c : Fin m → G, Nonempty
       (TupleIsoMap (Fin.append a c) (Fin.append b d)) := by
   obtain ⟨c, hbase⟩ :=
-    (BFRel_positive_iff q α hα a b).mp h 0 (pos_iff_ne_zero.mpr hα) m d
-  obtain ⟨φ, hφ⟩ := ((BFRelReverse_zero ..).1 hbase).symm
+    (bfRel_positive_iff q α hα a b).mp h 0 (pos_iff_ne_zero.mpr hα) m d
+  obtain ⟨φ, hφ⟩ := ((bfRelReverse_zero ..).1 hbase).symm
   exact ⟨c, ⟨.ofBase φ hφ⟩⟩
 
 end BFRelDef

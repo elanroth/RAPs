@@ -53,7 +53,7 @@ Kaplansky's extension lemma) come from the Ulm library (`Ulm.*`).
 
 The library contains no infinitary formulas and no satisfaction relation, so it proves no
 Scott-sentence upper or lower bound. `RAPs.Scott.Complexity` records the sentence-template
-targets as data only, and `scottBackAndForth_characterization` is the algebraic input a
+targets as data only, and `algBFCharacterizationAtRank` is the algebraic input a
 future construction of Scott sentences would use.
 
 ## Notation

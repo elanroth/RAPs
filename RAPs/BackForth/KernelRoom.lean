@@ -190,7 +190,7 @@ produces an injective choice from all affine height access sets.
 This theorem is the formal composition of D-21, D-23, and the abstract D-22
 Height--Rado theorem.  The remaining group-specific construction is now
 isolated in the two explicit inputs `Φ₀` and `hresidue`. -/
-theorem hasInjectiveHeightSelection
+theorem hasInjectiveRealization
     {F : AddSubgroup B} {E : AddSubgroup A}
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     {ι : Type v} [Fintype ι]

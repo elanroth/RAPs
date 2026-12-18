@@ -60,40 +60,40 @@ example {p : ℕ} [Fact p.Prime] {G H : Type u} [AddCommGroup G] [AddCommGroup H
 example {p : ℕ} [Fact p.Prime] {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (a : Fin n → G) (b : Fin n → H) :
     BFRel p 0 n a b ↔ BFBase n a b :=
-  BFRel_zero p n a b
+  bfRel_zero p n a b
 
 example {p : ℕ} [Fact p.Prime] {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
     BFRel p (Order.succ α) n a b ↔
       ∀ (m : ℕ) (c : Fin m → H), ∃ d : Fin m → G,
         BFRelReverse p α (n + m) (Fin.append b c) (Fin.append a d) :=
-  BFRel_succ p α n a b
+  bfRel_succ p α n a b
 
 example {p : ℕ} [Fact p.Prime] {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (α : Ordinal.{0}) (b : Fin n → H) (a : Fin n → G) :
     BFRelReverse p (Order.succ α) n b a ↔
       ∀ (m : ℕ) (d : Fin m → G), ∃ c : Fin m → H,
         BFRel p α (n + m) (Fin.append a d) (Fin.append b c) :=
-  BFRelReverse_succ p α n b a
+  bfRelReverse_succ p α n b a
 
 example {p : ℕ} [Fact p.Prime] {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (o : Ordinal.{0}) (ho : Order.IsSuccLimit o)
     (a : Fin n → G) (b : Fin n → H) :
     BFRel p o n a b ↔ ∀ β (_hβ : β < o), BFRel p β n a b :=
-  BFRel_limit p o ho n a b
+  bfRel_limit p o ho n a b
 
 example {p : ℕ} [Fact p.Prime] {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (o : Ordinal.{0}) (ho : Order.IsSuccLimit o)
     (b : Fin n → H) (a : Fin n → G) :
     BFRelReverse p o n b a ↔
       ∀ β (_hβ : β < o), BFRelReverse p β n b a :=
-  BFRelReverse_limit p o ho n b a
+  bfRelReverse_limit p o ho n b a
 
 example {p : ℕ} [Fact p.Prime] {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} (α : Ordinal.{0}) (b : Fin n → H) (a : Fin n → G) :
     BFRelReverse p α n b a ↔
       BFRel (G := H) (H := G) p α n b a :=
-  BFRelReverse_iff_BFRel_swap p α n b a
+  bfRelReverse_iff_bfRel_swap p α n b a
 
 example {p : ℕ} [Fact p.Prime] {G : Type u} [AddCommGroup G]
     (α : Ordinal.{0}) :

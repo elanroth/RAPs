@@ -50,7 +50,7 @@ example {p : ℕ} [Fact p.Prime]
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFEvenCondData p hG hH α a b) :
     IsHeightPresBelowOn p C.iso.equiv.toAddMonoidHom (ω * α + ω) :=
-  C.heightPresBelowCap p hG hH
+  C.isHeightPresBelowOn_cap p hG hH
 
 /-- Exact-even data answers every finite outer challenge with the reversed odd
 predecessor package required by the successor relation. -/
@@ -113,7 +113,7 @@ example {p : ℕ} [Fact p.Prime]
     {a : Fin n → G} {b : Fin n → H}
     (h : BFRel p 2 n a b) :
     AlgBFEvenCond p hG hH 0 a b :=
-  AlgBFNecessity.even_zero_of_BFRel_two p hG hH h
+  AlgBFNecessity.even_zero_of_bfRel_two p hG hH h
 
 /-- The finite-mark transfer is independent of reducedness, countability, and
 the back-and-forth relation. -/

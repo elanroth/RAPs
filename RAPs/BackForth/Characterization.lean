@@ -38,7 +38,7 @@ def AlgBFOddSufficiencyAt (α : Ordinal.{0}) : Prop :=
     AlgBFOddCond p hG hH α a b → BFRel p (2 * α + 1) n a b
 
 /-- Even sufficiency at parameter `α`. -/
-def AlgBFEvenSufficiencyAt (α : Ordinal.{0}) : Prop :=
+def AlgBFEvenStrongSufficiencyAt (α : Ordinal.{0}) : Prop :=
   ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
@@ -57,14 +57,14 @@ def AlgBFLimitSufficiencyAt (α : Ordinal.{0}) : Prop :=
 /-- The three sufficiency statements available at one induction parameter. -/
 structure AlgBFSufficiencyAt (α : Ordinal.{0}) : Prop where
   odd : AlgBFOddSufficiencyAt.{u} p α
-  even : AlgBFEvenSufficiencyAt.{u} p α
+  even : AlgBFEvenStrongSufficiencyAt.{u} p α
   limit : AlgBFLimitSufficiencyAt.{u} p α
 
 /-- The completed finite even-response construction turns odd sufficiency at
 `α` into even sufficiency at the same parameter. -/
-theorem AlgBFEvenSufficiencyAt.of_odd
+theorem AlgBFEvenStrongSufficiencyAt.of_odd
     {α : Ordinal.{0}} (hOdd : AlgBFOddSufficiencyAt.{u} p α) :
-    AlgBFEvenSufficiencyAt.{u} p α := by
+    AlgBFEvenStrongSufficiencyAt.{u} p α := by
   rintro G H _ _ _ _ hG hH n a b ⟨C⟩
   exact bf_even_of_strongEvenData_of_oddSufficiency p hG hH C (hOdd hH hG)
 
@@ -84,19 +84,19 @@ theorem AlgBFLimitSufficiencyAt.of_lower
     (hOdd : ∀ δ : Ordinal.{0}, 2 * δ + 1 < α →
       AlgBFOddSufficiencyAt.{u} p δ)
     (hEven : ∀ δ : Ordinal.{0}, 2 * δ + 2 < α →
-      AlgBFEvenSufficiencyAt.{u} p δ)
+      AlgBFEvenStrongSufficiencyAt.{u} p δ)
     (hLimit : ∀ β : Ordinal.{0}, β < α →
       AlgBFLimitSufficiencyAt.{u} p β) :
     AlgBFLimitSufficiencyAt.{u} p α := by
   rintro - G H _ _ _ _ hG hH n a b ⟨C⟩
-  rw [BFRel_limit p α hα]
+  rw [bfRel_limit p α hα]
   intro β hβα
   rcases Ordinal.zero_odd_even_limit_cases β with rfl | ⟨δ, rfl⟩ | ⟨δ, rfl⟩ | hlimit
   · exact AlgBFLimitSufficiencyAt.zero p (.inr rfl) hG hH a b
       ⟨C.restrict p hG hH (zero_le (a := α))⟩
-  · exact hOdd δ hβα hG hH a b ⟨(C.toEven p hG hH
+  · exact hOdd δ hβα hG hH a b ⟨(C.toEvenStrong p hG hH
       ((Ordinal.succ_le_two_mul_add_one δ).trans hβα.le)).toOddData p hG hH⟩
-  · exact hEven δ hβα hG hH a b ⟨C.toEven p hG hH ((Ordinal.succ_le_two_mul_add_one δ).trans
+  · exact hEven δ hβα hG hH a b ⟨C.toEvenStrong p hG hH ((Ordinal.succ_le_two_mul_add_one δ).trans
       (((add_lt_add_iff_left _).2 _root_.one_lt_two).trans hβα).le)⟩
   · exact hLimit β hβα (.inl hlimit) hG hH a b ⟨C.restrict p hG hH hβα.le⟩
 
@@ -120,7 +120,7 @@ theorem AlgBFOddBoundedSufficiencyAt.zero :
 /-- At a successor parameter, the bounded odd branch consumes precisely the
 even sufficiency hypothesis at the predecessor parameter. -/
 theorem AlgBFOddBoundedSufficiencyAt.succ_of_even
-    {δ : Ordinal.{0}} (hEven : AlgBFEvenSufficiencyAt.{u} p δ) :
+    {δ : Ordinal.{0}} (hEven : AlgBFEvenStrongSufficiencyAt.{u} p δ) :
     AlgBFOddBoundedSufficiencyAt.{u} p (Order.succ δ) := by
   rintro G H _ _ _ _ hG hH n a b ⟨C⟩ hGcap
   exact bf_odd_succ_of_oddData_of_boundedTarget_of_evenSufficiency p hG hH C hGcap (hEven hH hG)
@@ -140,7 +140,7 @@ theorem AlgBFOddBoundedSufficiencyAt.limit_of_limit
 theorem AlgBFOddBoundedSufficiencyAt.of_parameter_cases
     {α : Ordinal.{0}}
     (hSucc : ∀ δ : Ordinal.{0}, α = Order.succ δ →
-      AlgBFEvenSufficiencyAt.{u} p δ)
+      AlgBFEvenStrongSufficiencyAt.{u} p δ)
     (hLimit : Order.IsSuccLimit α →
       AlgBFLimitSufficiencyAt.{u} p α) :
     AlgBFOddBoundedSufficiencyAt.{u} p α := by
@@ -170,7 +170,7 @@ theorem AlgBFOddLongSufficiencyAt.zero :
 /-- At a successor parameter, the long countdown constructs the complete
 even predecessor package and consumes even sufficiency one rank lower. -/
 theorem AlgBFOddLongSufficiencyAt.succ_of_even
-    {δ : Ordinal.{0}} (hEven : AlgBFEvenSufficiencyAt.{u} p δ) :
+    {δ : Ordinal.{0}} (hEven : AlgBFEvenStrongSufficiencyAt.{u} p δ) :
     AlgBFOddLongSufficiencyAt.{u} p (Order.succ δ) := by
   rintro G H _ _ _ _ hG hH n a b ⟨C⟩ hlong
   exact bf_odd_succ_of_oddData_of_longTarget_of_evenSufficiency p hG hH C hlong (hEven hH hG)
@@ -190,7 +190,7 @@ same strictly lower claims used by the bounded branch. -/
 theorem AlgBFOddLongSufficiencyAt.of_parameter_cases
     {α : Ordinal.{0}}
     (hSucc : ∀ δ : Ordinal.{0}, α = Order.succ δ →
-      AlgBFEvenSufficiencyAt.{u} p δ)
+      AlgBFEvenStrongSufficiencyAt.{u} p δ)
     (hLimit : Order.IsSuccLimit α →
       AlgBFLimitSufficiencyAt.{u} p α) :
     AlgBFOddLongSufficiencyAt.{u} p α := by
@@ -218,19 +218,20 @@ structure AlgBFSufficiencyAtRank (γ : Ordinal.{0}) : Prop where
   odd : ∀ α : Ordinal.{0}, γ = 2 * α + 1 →
     AlgBFOddSufficiencyAt.{u} p α
   even : ∀ α : Ordinal.{0}, γ = 2 * α + 2 →
-    AlgBFEvenSufficiencyAt.{u} p α
+    AlgBFEvenStrongSufficiencyAt.{u} p α
   limit : AlgBFLimitSufficiencyAt.{u} p γ
 
 private theorem algBFSufficiencyAtRank_aux
     (hLong : ∀ α : Ordinal.{0},
-      (∀ δ : Ordinal.{0}, α = Order.succ δ → AlgBFEvenSufficiencyAt.{u} p δ) →
+      (∀ δ : Ordinal.{0}, α = Order.succ δ → AlgBFEvenStrongSufficiencyAt.{u} p δ) →
       (Order.IsSuccLimit α → AlgBFLimitSufficiencyAt.{u} p α) →
       AlgBFOddLongSufficiencyAt.{u} p α)
     (γ : Ordinal.{0}) : AlgBFSufficiencyAtRank.{u} p γ := by
   induction γ using Ordinal.lt_wf.induction with | _ γ ih
   refine ⟨?_, ?_, ?_⟩
   · intro α hγα
-    have hSucc (δ : Ordinal.{0}) (hδ : α = Order.succ δ) : AlgBFEvenSufficiencyAt.{u} p δ := by
+    have hSucc (δ : Ordinal.{0}) (hδ : α = Order.succ δ) :
+        AlgBFEvenStrongSufficiencyAt.{u} p δ := by
       refine (ih (2 * δ + 2) ?_).even δ rfl
       rw [hγα, hδ, Ordinal.mul_succ]
       exact lt_add_one _
@@ -239,7 +240,7 @@ private theorem algBFSufficiencyAtRank_aux
     exact @AlgBFOddSufficiencyAt.of_bounded_and_long p _ α
       (AlgBFOddBoundedSufficiencyAt.of_parameter_cases p hSucc hLimit) (hLong α hSucc hLimit)
   · intro α hγα
-    exact AlgBFEvenSufficiencyAt.of_odd p
+    exact AlgBFEvenStrongSufficiencyAt.of_odd p
       ((ih _ (hγα ▸ (add_lt_add_iff_left _).2 _root_.one_lt_two)).odd α rfl)
   · rintro (hγ | rfl)
     · exact AlgBFLimitSufficiencyAt.of_lower p hγ (fun δ hδ ↦ (ih _ hδ).odd δ rfl)
@@ -265,20 +266,20 @@ theorem algBFSufficiencyAtRank_of_oddLong
 
 /-- Global odd sufficiency, conditional only on the isolated long-target
 response theorem. -/
-theorem algBFOddSufficiency_of_oddLong
+theorem algBFOddSufficiencyAt_of_oddLong
     (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
     (α : Ordinal.{0}) : AlgBFOddSufficiencyAt.{u} p α :=
   (algBFSufficiencyAtRank_of_oddLong p hLong (2 * α + 1)).odd α rfl
 
 /-- Global even sufficiency under the same isolated long-target hypothesis. -/
-theorem algBFEvenSufficiency_of_oddLong
+theorem algBFEvenStrongSufficiencyAt_of_oddLong
     (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
-    (α : Ordinal.{0}) : AlgBFEvenSufficiencyAt.{u} p α :=
+    (α : Ordinal.{0}) : AlgBFEvenStrongSufficiencyAt.{u} p α :=
   (algBFSufficiencyAtRank_of_oddLong p hLong (2 * α + 2)).even α rfl
 
 /-- Global limit/zero sufficiency under the same isolated long-target
 hypothesis. -/
-theorem algBFLimitSufficiency_of_oddLong
+theorem algBFLimitSufficiencyAt_of_oddLong
     (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
     (α : Ordinal.{0}) : AlgBFLimitSufficiencyAt.{u} p α :=
   (algBFSufficiencyAtRank_of_oddLong p hLong α).limit
@@ -294,17 +295,17 @@ theorem algBFSufficiencyAtRank
   algBFSufficiencyAtRank_aux p (fun _ ↦ AlgBFOddLongSufficiencyAt.of_parameter_cases p) γ
 
 /-- The full odd algebraic condition implies the odd back-and-forth relation. -/
-theorem algBFOddSufficiency
+theorem algBFOddSufficiencyAt
     (α : Ordinal.{0}) : AlgBFOddSufficiencyAt.{u} p α :=
   (algBFSufficiencyAtRank p (2 * α + 1)).odd α rfl
 
 /-- The full even algebraic condition implies the even relation. -/
-theorem algBFEvenSufficiency
-    (α : Ordinal.{0}) : AlgBFEvenSufficiencyAt.{u} p α :=
+theorem algBFEvenStrongSufficiencyAt
+    (α : Ordinal.{0}) : AlgBFEvenStrongSufficiencyAt.{u} p α :=
   (algBFSufficiencyAtRank p (2 * α + 2)).even α rfl
 
 /-- The full limit/zero algebraic condition implies the relation. -/
-theorem algBFLimitSufficiency
+theorem algBFLimitSufficiencyAt
     (α : Ordinal.{0}) : AlgBFLimitSufficiencyAt.{u} p α :=
   (algBFSufficiencyAtRank p α).limit
 
@@ -357,11 +358,11 @@ theorem algBFNecessityAtRank (γ : Ordinal.{0}) :
     AlgBFNecessityAtRank.{u} p γ := by
   refine ⟨?_, ?_, ?_⟩
   · rintro α rfl G H _ _ _ _ hG hH n a b
-    exact AlgBFNecessity.odd_necessity_of_BFRel p hG hH
+    exact AlgBFNecessity.odd_necessity_of_bfRel p hG hH
   · rintro α rfl G H _ _ _ _ hG hH n a b
-    exact AlgBFNecessity.even_necessity_of_BFRel p hG hH
+    exact AlgBFNecessity.even_necessity_of_bfRel p hG hH
   · rintro (hlimit | rfl) G H _ _ _ _ hG hH n a b
-    · exact AlgBFNecessity.limit_necessity_of_BFRel p hG hH hlimit
+    · exact AlgBFNecessity.limit_necessity_of_bfRel p hG hH hlimit
     · exact (bf_limit_iff_algebraic_zero p hG hH a b).mp
 
 /-- The complete odd base biconditional for countable reduced ambient groups. -/
@@ -371,8 +372,8 @@ theorem bf_one_iff_algebraic_odd_zero
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} (a : Fin n → G) (b : Fin n → H) :
     BFRel p 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
-  ⟨AlgBFNecessity.odd_zero_necessity_of_BFRel_one p hG hH,
-    fun h ↦ by simpa using algBFOddSufficiency p 0 hG hH a b h⟩
+  ⟨AlgBFNecessity.odd_zero_necessity_of_bfRel_one p hG hH,
+    fun h ↦ by simpa using algBFOddSufficiencyAt p 0 hG hH a b h⟩
 
 section FiniteOddBaseCharacterization
 
@@ -389,8 +390,8 @@ theorem bf_one_iff_algebraic_odd_zero_finite
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (a : Fin n → G) (b : Fin n → H) :
     BFRel p 1 n a b ↔ AlgBFOddCond p hG hH 0 a b :=
-  ⟨AlgBFNecessity.odd_zero_necessity_of_finite_BFRel_one p hG hH,
-    fun h ↦ by simpa using algBFOddSufficiency p 0 hG hH a b h⟩
+  ⟨AlgBFNecessity.odd_zero_necessity_of_finite_bfRel_one p hG hH,
+    fun h ↦ by simpa using algBFOddSufficiencyAt p 0 hG hH a b h⟩
 
 end FiniteOddBaseCharacterization
 
@@ -407,7 +408,7 @@ theorem bf_odd_iff_algebraic
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
     BFRel p (2 * α + 1) n a b ↔
       AlgBFOddCond p hG hH α a b :=
-  ⟨AlgBFNecessity.odd_necessity_of_BFRel p hG hH, algBFOddSufficiency p α hG hH a b⟩
+  ⟨AlgBFNecessity.odd_necessity_of_bfRel p hG hH, algBFOddSufficiencyAt p α hG hH a b⟩
 
 /-- The exact even Hill--room package characterizes the even successor
 relation for arbitrary countable reduced ambient groups. -/
@@ -416,8 +417,8 @@ theorem bf_even_iff_algebraic
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
     BFRel p (2 * α + 2) n a b ↔
       AlgBFEvenCond p hG hH α a b :=
-  ⟨AlgBFNecessity.even_necessity_of_BFRel p hG hH, fun ⟨C⟩ ↦
-    bf_even_of_evenData_of_oddSufficiency p hG hH C (algBFOddSufficiency p α hH hG)⟩
+  ⟨AlgBFNecessity.even_necessity_of_bfRel p hG hH, fun ⟨C⟩ ↦
+    bf_even_of_evenData_of_oddSufficiency p hG hH C (algBFOddSufficiencyAt p α hH hG)⟩
 
 /-- The crossed strengthening `AlgBFEvenStrongCond` is a sufficient condition.
 
@@ -429,7 +430,7 @@ theorem bf_even_of_strong_algebraic
     (α : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) :
     AlgBFEvenStrongCond p hG hH α a b →
       BFRel p (2 * α + 2) n a b :=
-  algBFEvenSufficiency p α hG hH a b
+  algBFEvenStrongSufficiencyAt p α hG hH a b
 
 /-- Theorem 1.2, limit/zero case: `(A, ā) ≤_α (B, b̄)` iff the algebraic
 limit/zero conditions hold. -/
@@ -439,7 +440,7 @@ theorem bf_limit_iff_algebraic
     (a : Fin n → G) (b : Fin n → H) :
     BFRel p α n a b ↔
       AlgBFLimitCond p hG hH α a b :=
-  ⟨(algBFNecessityAtRank p α).limit hα hG hH a b, algBFLimitSufficiency p α hα hG hH a b⟩
+  ⟨(algBFNecessityAtRank p α).limit hα hG hH a b, algBFLimitSufficiencyAt p α hα hG hH a b⟩
 
 /-- The three exact biconditionals at one literal relation rank.  Fields whose
 parity does not match the rank are vacuous, just as in the sufficiency and

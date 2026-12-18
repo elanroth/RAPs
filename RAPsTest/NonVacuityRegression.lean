@@ -42,7 +42,7 @@ example : IsReducedPGroup 2 (ZMod 4 × ZMod 16) := reduced_of 4 (by decide)
 two and `1 : ZMod 4` one of order four, so no `AddEquiv` matches the generators
 and the two tuples cannot share a quantifier-free type. -/
 example : ¬ BFRel 2 0 1 ![(1 : ZMod 2)] ![(1 : ZMod 4)] := by
-  rw [BFRel_zero]
+  rw [bfRel_zero]
   rintro ⟨φ, hφ⟩
   have h := congrArg Subtype.val <| (map_nsmul φ 2 _).trans (congrArg (2 • ·) (hφ 0))
   rw [show (2 : ℕ) • (⟨_, AddSubgroup.subset_closure ⟨0, rfl⟩⟩ :

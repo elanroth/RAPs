@@ -56,7 +56,7 @@ After restricting the limit cutoff to `succ δ`, its base is
 `ω * succ δ = ω * δ + ω`, exactly the cap in the even condition.  Absolute
 Ulm equality below that cap and the marked height equivalence turn the crossed
 even window into pointwise equality. -/
-noncomputable def AlgBFLimitCondData.toEven
+noncomputable def AlgBFLimitCondData.toEvenStrong
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α δ : Ordinal.{0}} (hδα : Order.succ δ ≤ α)
@@ -91,10 +91,10 @@ noncomputable def AlgBFLimitCondData.toEven
   · exact hcut ▸ L.heights
 
 /-- Proposition-level limit-to-even restriction. -/
-theorem AlgBFLimitCond.toEven
+theorem AlgBFLimitCond.toEvenStrong
     [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α δ : Ordinal.{0}} (hδα : Order.succ δ ≤ α)
     {a : Fin n → G} {b : Fin n → H} :
     AlgBFLimitCond p hG hH α a b → AlgBFEvenStrongCond p hG hH δ a b :=
-  fun ⟨C⟩ ↦ ⟨C.toEven p hG hH hδα⟩
+  fun ⟨C⟩ ↦ ⟨C.toEvenStrong p hG hH hδα⟩

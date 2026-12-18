@@ -85,7 +85,7 @@ noncomputable def ofStrong
   iso := C.iso
   lengths := C.lengths
   ulm_below := C.ulm_below
-  presBelowCap := C.heightPresBelowCap p hG hH
+  presBelowCap := C.isHeightPresBelowOn_cap p hG hH
   select_low := by
     intro S hSfinite φ hφinj θ γ hpres hθcap hγ hγsucc hγsuccSucc x hpx
       hxγ hxSucc hxProper hpxMax
@@ -105,7 +105,7 @@ noncomputable def ofEvenData
   iso := C.iso
   lengths := C.lengths
   ulm_below := C.ulm_below
-  presBelowCap := C.heightPresBelowCap p hG hH
+  presBelowCap := C.isHeightPresBelowOn_cap p hG hH
   select_low := by
     intro S hSfinite φ hφinj θ γ hpres hθcap hγ hγsucc hγsuccSucc x hpx
       hxγ hxSucc hxProper hpxMax
@@ -123,11 +123,11 @@ noncomputable def ofEvenData
           hAfinite := tupleSubgroup_finite p hH.primary b
           hBfinite := tupleSubgroup_finite p hG.primary a
           e := C.iso.equiv
-          hφ_at := fun z ↦ C.heightPresBelowCap p hG hH γ hγcap z
+          hφ_at := fun z ↦ C.isHeightPresBelowOn_cap p hG hH γ hγcap z
           hφ_succ := fun z ↦
-            C.heightPresBelowCap p hG hH (Order.succ γ) hγsuccCap z
+            C.isHeightPresBelowOn_cap p hG hH (Order.succ γ) hγsuccCap z
           hφ_succSucc := fun z ↦
-            C.heightPresBelowCap p hG hH
+            C.isHeightPresBelowOn_cap p hG hH
               (Order.succ (Order.succ γ)) hγsuccSuccCap z }
       let current := FiniteEmbedding.ulmStageAtOfInjectiveMap
         p hSfinite φ hφinj hpres hγ hγsucc hγsuccSucc

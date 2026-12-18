@@ -207,7 +207,7 @@ def AlgBFEvenCond
 namespace AlgBFEvenCondData
 
 /-- Exact-even height data gives filtration equivalence below the cap. -/
-theorem heightPresBelowCap
+theorem isHeightPresBelowOn_cap
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFEvenCondData p hG hH α a b) :
@@ -458,7 +458,7 @@ theorem bf_limit_iff_algebraic_zero
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (a : Fin n → G) (b : Fin n → H) :
     BFRel p 0 n a b ↔ AlgBFLimitCond p hG hH 0 a b := by
-  rw [BFRel_zero]
+  rw [bfRel_zero]
   exact ⟨fun ⟨φ, hφ⟩ => ⟨{
       iso := TupleIsoMap.ofBase φ hφ
       lengths := Or.inr ⟨by simp, by simp⟩

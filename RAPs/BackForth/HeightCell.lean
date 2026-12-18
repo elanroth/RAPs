@@ -353,7 +353,7 @@ theorem heightCellBaseMap_residueKernel_rank
 The group-specific base map and its residue identification are now constructed
 internally; the room--kernel budget is the only remaining quantitative input
 to the finite affine Rado step. -/
-theorem hasInjectiveHeightCellSelection
+theorem hasInjectiveRealization
     (φ : F →+ E) (hfloor : IsHeightFloorOn p φ)
     {ι : Type v} [Fintype ι]
     [FiniteDimensional (ZMod p) (room p F 0)]
@@ -370,7 +370,7 @@ theorem hasInjectiveHeightCellSelection
       (HeightRado.affineAccess
         (heightCellBaseMap p φ hfloor b r hcompat)
         (roomSubspace p E) b r) :=
-  KernelRoom.hasInjectiveHeightSelection p φ hfloor
+  KernelRoom.hasInjectiveRealization p φ hfloor
     (heightCellBaseMap p φ hfloor b r hcompat) b r hcompat
     (heightCellBaseMap_residueKernel_rank p φ hfloor b r hcompat)
     hbudget
@@ -391,7 +391,7 @@ theorem hasInjectiveHeightCellSelection_of_budget
       (HeightRado.affineAccess
         (heightCellBaseMap p φ hfloor b r hcompat)
         (roomSubspace p E) b r) :=
-  hasInjectiveHeightCellSelection p φ hfloor b r hcompat fun β ↦
+  hasInjectiveRealization p φ hfloor b r hcompat fun β ↦
     (Survival.KernelRoomBudgetAt.iff_selectorKernelRank_le
       p φ β (hfloor (Order.succ β)) (hfloor β)).mp (hbudget β)
 

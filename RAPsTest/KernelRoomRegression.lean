@@ -172,7 +172,7 @@ example (Φ₀ : room p F 0 →ₗ[ZMod p] room p E 0)
         (hfloor (Order.succ β)) (hfloor β)) :
     FiniteRado.HasInjectiveRealization b
       (HeightRado.affineAccess Φ₀ (roomSubspace p E) b r) :=
-  KernelRoom.hasInjectiveHeightSelection p φ hfloor Φ₀ b r hcompat hresidue fun β =>
+  KernelRoom.hasInjectiveRealization p φ hfloor Φ₀ b r hcompat hresidue fun β =>
     (Survival.KernelRoomBudgetAt.iff_selectorKernelRank_le
       p φ β (hfloor (Order.succ β)) (hfloor β)).mp (hbudget β)
 

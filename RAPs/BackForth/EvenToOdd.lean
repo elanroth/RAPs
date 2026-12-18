@@ -28,7 +28,7 @@ variable {n : ℕ}
 namespace AlgBFEvenStrongCondData
 
 /-- The even height clause is exactly filtration preservation below its cap. -/
-theorem heightPresBelowCap
+theorem isHeightPresBelowOn_cap
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFEvenStrongCondData p hG hH α a b) :
@@ -48,13 +48,13 @@ theorem jumpKernelInvariant_eq_zero_belowCap
     (C : AlgBFEvenStrongCondData p hG hH α a b)
     (β : Ordinal.{0}) (hβ : β < ω * α + ω) :
     jumpKernelInvariant p C.iso.equiv.toAddMonoidHom
-        (fun x hx ↦ (C.heightPresBelowCap p hG hH
+        (fun x hx ↦ (C.isHeightPresBelowOn_cap p hG hH
           (Order.succ β)
           ((Ordinal.isSuccLimit_add (ω * α) Ordinal.isSuccLimit_omega0).succ_lt hβ) x).mp hx)
-        (fun x hx ↦ (C.heightPresBelowCap p hG hH β hβ x).mp hx) = 0 :=
+        (fun x hx ↦ (C.isHeightPresBelowOn_cap p hG hH β hβ x).mp hx) = 0 :=
   jumpKernelInvariant_eq_zero_of_equiv_of_heightPresBelow p C.iso.equiv
     ((Ordinal.isSuccLimit_add (ω * α) Ordinal.isSuccLimit_omega0).succ_lt hβ)
-    (C.heightPresBelowCap p hG hH)
+    (C.isHeightPresBelowOn_cap p hG hH)
 
 /-- The crossed inequalities in even data are equalities throughout the active
 window.  Finite generation of the marked subgroups supplies the finite
@@ -249,7 +249,7 @@ noncomputable def toEvenCondData
     exact hillInvariant_eq_of_markedGraded_eq_of_heightPresBelow p
       (tupleSubgroup b) (tupleSubgroup a)
       (tupleSubgroup_finite p hH.primary b) C.iso.equiv (ω * α + ω)
-      (C.heightPresBelowCap p hG hH) β hcap hβ₂
+      (C.isHeightPresBelowOn_cap p hG hH) β hcap hβ₂
       (C.window_eq p hG hH β _hbase hcap).2.symm
   have hroom : ∀ β : Ordinal.{0}, ω * α ≤ β → β < ω * α + ω →
       roomInvariant p (tupleSubgroup a) β =
@@ -346,7 +346,7 @@ noncomputable def toOddData_of_roomDom
           (heightFloorAt_of_heights p C.iso hoddHeights β (le_of_lt hcap))) := by
       apply jumpMap_injective_of_equiv_of_reflectsAt p C.iso.equiv
       intro x hx
-      exact (C.heightPresBelowCap p hG hH β hcap x).mpr hx
+      exact (C.isHeightPresBelowOn_cap p hG hH β hcap x).mpr hx
     have hker : jumpKernelInvariant p C.iso.equiv.toAddMonoidHom
           (heightFloorAt_of_heights p C.iso hoddHeights (Order.succ β)
             (Order.succ_le_of_lt hcap))

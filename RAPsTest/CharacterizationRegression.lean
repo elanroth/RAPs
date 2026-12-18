@@ -22,7 +22,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
       ∀ β (_hβ : β < α) (m : ℕ) (c : Fin m → H),
         ∃ d : Fin m → G,
           BFRelReverse p β (n + m) (Fin.append b c) (Fin.append a d) :=
-  BFRel_positive_iff p α hα a b
+  bfRel_positive_iff p α hα a b
 
 /-- Every literal relation rank has one of the four shapes used by the
 well-founded characterization induction. -/
@@ -48,7 +48,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFLimitCondData p hG hH α a b) :
     AlgBFEvenStrongCondData p hG hH δ a b :=
-  C.toEven p hG hH hδα
+  C.toEvenStrong p hG hH hδα
 
 /-- The bounded odd response at a limit parameter produces the reversed
 limit predecessor package before any relation-level induction is invoked. -/
@@ -90,7 +90,7 @@ strictly lower claims used by the bounded branch. -/
 example {p : ℕ} [Fact p.Prime]
     {α : Ordinal.{0}}
     (hSucc : ∀ δ : Ordinal.{0}, α = Order.succ δ →
-      AlgBFEvenSufficiencyAt.{u} p δ)
+      AlgBFEvenStrongSufficiencyAt.{u} p δ)
     (hLimit : Order.IsSuccLimit α →
       AlgBFLimitSufficiencyAt.{u} p α) :
     AlgBFOddLongSufficiencyAt.{u} p α :=
@@ -109,11 +109,11 @@ example {p : ℕ} [Fact p.Prime]
     (hLong : ∀ α : Ordinal.{0}, AlgBFOddLongSufficiencyAt.{u} p α)
     (α : Ordinal.{0}) :
     AlgBFOddSufficiencyAt.{u} p α ∧
-      AlgBFEvenSufficiencyAt.{u} p α ∧
+      AlgBFEvenStrongSufficiencyAt.{u} p α ∧
       AlgBFLimitSufficiencyAt.{u} p α :=
-  ⟨algBFOddSufficiency_of_oddLong p hLong α,
-    algBFEvenSufficiency_of_oddLong p hLong α,
-    algBFLimitSufficiency_of_oddLong p hLong α⟩
+  ⟨algBFOddSufficiencyAt_of_oddLong p hLong α,
+    algBFEvenStrongSufficiencyAt_of_oddLong p hLong α,
+    algBFLimitSufficiencyAt_of_oddLong p hLong α⟩
 
 /-- With the long countdown proved locally, the literal-rank induction has no
 external hypotheses. -/
@@ -125,11 +125,11 @@ example {p : ℕ} [Fact p.Prime] (γ : Ordinal.{0}) :
 sufficiency directions. -/
 example {p : ℕ} [Fact p.Prime] (α : Ordinal.{0}) :
     AlgBFOddSufficiencyAt.{u} p α ∧
-      AlgBFEvenSufficiencyAt.{u} p α ∧
+      AlgBFEvenStrongSufficiencyAt.{u} p α ∧
       AlgBFLimitSufficiencyAt.{u} p α :=
-  ⟨algBFOddSufficiency p α,
-    algBFEvenSufficiency p α,
-    algBFLimitSufficiency p α⟩
+  ⟨algBFOddSufficiencyAt p α,
+    algBFEvenStrongSufficiencyAt p α,
+    algBFLimitSufficiencyAt p α⟩
 
 /-- A positive relation answers an arbitrary finite challenge already at
 atomic rank, producing a concrete enlarged tuple isomorphism. -/
@@ -140,7 +140,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     (h : BFRel p α n a b) {m : ℕ} (d : Fin m → H) :
     ∃ c : Fin m → G,
       Nonempty (TupleIsoMap (Fin.append a c) (Fin.append b d)) :=
-  exists_finiteTuple_baseResponse_of_BFRel p hα h d
+  exists_finiteTuple_baseResponse_of_bfRel p hα h d
 
 /-- Rank one already forces every natural Ulm-height floor for the marked
 tuple map, without any finiteness assumption on the ambient groups. -/
@@ -151,7 +151,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     ∃ C : TupleIsoMap a b,
       ∀ k : ℕ,
         IsHeightFloorAt p C.equiv.toAddMonoidHom (k : Ordinal.{0}) :=
-  AlgBFNecessity.exists_tupleIsoMap_natFloor_of_BFRel_one p h
+  AlgBFNecessity.exists_tupleIsoMap_natFloor_of_bfRel_one p h
 
 /-- Consequently the complete directional height clause at odd parameter
 zero holds in arbitrary ambient groups. -/
@@ -160,7 +160,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel p 1 n a b) :
     GeneratedHeightsDirectional p 0 ω a b :=
-  AlgBFNecessity.generatedHeightsDirectional_zero_of_BFRel_one p h
+  AlgBFNecessity.generatedHeightsDirectional_zero_of_bfRel_one p h
 
 /-- Rank one also forces the capped Ulm-length inequality required by the
 odd algebraic condition at parameter zero in arbitrary reduced groups. -/
@@ -171,7 +171,7 @@ example {p : ℕ} [Fact p.Prime]
     (h : BFRel p 1 n a b) :
     min (ulmLength p (G := H) hH : Ordinal.{0}) ω ≤
       (ulmLength p (G := G) hG : Ordinal.{0}) :=
-  AlgBFNecessity.length_min_omega_le_of_BFRel_one p hG hH h
+  AlgBFNecessity.length_min_omega_le_of_bfRel_one p hG hH h
 
 /-- At an infinite target-socle level, the room--kernel part of necessity is
 automatic; only finite target-socle levels require a finite witness. -/
@@ -200,7 +200,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
       ∀ β : Ordinal.{0},
         Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β
           (hfloor (Order.succ β)) (hfloor β) :=
-  AlgBFNecessity.exists_kernelRoomBudget_of_finite_BFRel_one p hH h
+  AlgBFNecessity.exists_kernelRoomBudget_of_finite_bfRel_one p hH h
 
 /-- The odd biconditional is completely closed at parameter zero for finite
 ambient groups. -/
@@ -254,7 +254,7 @@ example {p : ℕ} [Fact p.Prime]
     (h : BFRel p 2 n a b) (k : ℕ) :
     ulmInvariant p (k : Ordinal.{0}) (G := H) ≤
       ulmInvariant p (k : Ordinal.{0}) (G := G) :=
-  AlgBFNecessity.ulmInvariant_nat_le_of_BFRel_two p h k
+  AlgBFNecessity.ulmInvariant_nat_le_of_bfRel_two p h k
 
 /-- The crossed even package remains a proved sufficient strengthening under
 an explicitly strong compatibility name. -/
