@@ -222,10 +222,9 @@ example {p : ℕ} [Fact p.Prime]
   ⟨C.toOddDataSymm p hG hH⟩
 
 /-- When `λ_G < ω·(δ + 1) + ω`, odd data at `δ + 1` answers every finite challenge from `H`
-with strong even data at `δ` in the reverse orientation. -/
+with strong even data at `δ` in the reverse orientation; no countability is needed. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
-    [Countable G] [Countable H]
     {n m : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {δ : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH (Order.succ δ) a b)
@@ -239,10 +238,9 @@ example {p : ℕ} [Fact p.Prime]
     p hG hH C hGcap d
 
 /-- In the same case, odd data at `δ + 1` gives `≤_{2(δ+1)+1}` from strong even
-sufficiency at `δ` alone; no characterization theorem is assumed. -/
+sufficiency at `δ` alone; no characterization theorem and no countability is assumed. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
-    [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {δ : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH (Order.succ δ) a b)

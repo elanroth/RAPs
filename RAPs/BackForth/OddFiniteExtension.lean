@@ -429,7 +429,7 @@ private theorem limitData_of_heights (hG : IsReducedPGroup p G) (hH : IsReducedP
 
 /-- The strong even condition at `δ`, with the groups exchanged, for a response satisfying the
 height condition at `ω·(δ + 1)`. -/
-private theorem evenStrongData_of_heights [Countable G] [Countable H]
+private theorem evenStrongData_of_heights
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {δ : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH (Order.succ δ) a b) {m : ℕ} {c : Fin m → G} {d : Fin m → H}
@@ -496,7 +496,6 @@ theorem exists_finiteTuple_limitPredecessorData_of_oddData_of_longTarget
 `λ_G < ω·α + ω`. If the limit condition at `α` implies `≤_α` (`hLimit`, for the groups
 exchanged), then the odd condition at `α` implies `(G, ā) ≤_{2α+1} (H, b̄)`. Here `2α = α`. -/
 theorem bf_odd_limit_of_oddData_of_boundedTarget_of_limitSufficiency
-    [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} (hα : Order.IsSuccLimit α)
     {a : Fin n → G} {b : Fin n → H}
@@ -517,7 +516,6 @@ theorem bf_odd_limit_of_oddData_of_boundedTarget_of_limitSufficiency
 `ω·α + ω ≤ λ_G`. If the limit condition at `α` implies `≤_α` (`hLimit`), then the odd
 condition at `α` implies `(G, ā) ≤_{2α+1} (H, b̄)`. -/
 theorem bf_odd_limit_of_oddData_of_longTarget_of_limitSufficiency
-    [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} (hα : Order.IsSuccLimit α)
     {a : Fin n → G} {b : Fin n → H}
@@ -548,7 +546,6 @@ fact that the response preserves heights below `ω·α`
 back-and-forth relation enters only in
 `bf_odd_succ_of_oddData_of_boundedTarget_of_evenSufficiency`. -/
 theorem exists_finiteTuple_evenPredecessorData_of_oddData_of_boundedTarget
-    [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {δ : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH (Order.succ δ) a b)
@@ -566,7 +563,6 @@ theorem exists_finiteTuple_evenPredecessorData_of_oddData_of_boundedTarget
 `ω·α + ω ≤ λ_G`. Every tuple `d̄` in `H` has a response `c̄` in `G` such that `(H, b̄d̄)` and
 `(G, āc̄)` satisfy the strong even condition at `δ`. -/
 theorem exists_finiteTuple_evenPredecessorData_of_oddData_of_longTarget
-    [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {δ : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH (Order.succ δ) a b)
@@ -584,7 +580,6 @@ theorem exists_finiteTuple_evenPredecessorData_of_oddData_of_longTarget
 `λ_G < ω·α + ω`. If the strong even condition at `δ` implies `≤_{2δ+2}` (`hEven`, for the
 groups exchanged), then the odd condition at `α` implies `(G, ā) ≤_{2α+1} (H, b̄)`. -/
 theorem bf_odd_succ_of_oddData_of_boundedTarget_of_evenSufficiency
-    [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {δ : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH (Order.succ δ) a b)
@@ -606,7 +601,6 @@ theorem bf_odd_succ_of_oddData_of_boundedTarget_of_evenSufficiency
 `ω·α + ω ≤ λ_G`. If the strong even condition at `δ` implies `≤_{2δ+2}` (`hEven`), then the odd
 condition at `α` implies `(G, ā) ≤_{2α+1} (H, b̄)`. -/
 theorem bf_odd_succ_of_oddData_of_longTarget_of_evenSufficiency
-    [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {δ : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH (Order.succ δ) a b)

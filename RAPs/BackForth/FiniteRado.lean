@@ -264,9 +264,9 @@ section BasisRealization
 
 variable {Q : Type x} [AddCommGroup Q] [Module K Q]
 
-/-- Given a basis `b` of `Q` indexed by a finite type, an *injective realization* of the
-family `(D_i)` is an injective linear map `L : Q → V` with `L (b i) ∈ D_i` for every `i`. -/
-def HasInjectiveRealization [Fintype ι] (b : Basis ι K Q)
+/-- Given a basis `b` of `Q`, an *injective realization* of the family `(D_i)` is an
+injective linear map `L : Q → V` with `L (b i) ∈ D_i` for every `i`. -/
+def HasInjectiveRealization (b : Basis ι K Q)
     (D : ι → Set V) : Prop :=
   ∃ L : Q →ₗ[K] V, Function.Injective L ∧ ∀ i, L (b i) ∈ D i
 

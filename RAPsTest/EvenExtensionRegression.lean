@@ -76,10 +76,9 @@ example {p : ℕ} [Fact p.Prime]
   evenFiniteTupleOddResponses_of_strongEvenData p hG hH C
 
 /-- The responses follow from the map data alone; the clauses on the ambient groups are
-inherited from the even data. -/
+inherited from the even data. No countability is needed. -/
 example {p : ℕ} [Fact p.Prime]
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
-    [Countable G] [Countable H]
     {n : ℕ} (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFEvenStrongCondData p hG hH α a b)

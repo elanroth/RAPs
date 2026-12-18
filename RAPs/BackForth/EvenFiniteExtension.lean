@@ -358,7 +358,6 @@ theorem exists_evenFiniteTupleOddMapData_of_context
 from the answer, and the length and Ulm clauses from the even data (the even length clause
 implies the odd one with the groups exchanged). -/
 noncomputable def EvenFiniteTupleOddMapData.toOddData
-    [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     {C : EvenHighCountdown.Context p hG hH α a b}
@@ -391,10 +390,9 @@ def EvenFiniteTupleOddResponses
   ∀ (m : ℕ) (c : Fin m → H), ∃ d : Fin m → G,
     AlgBFOddCond p hH hG α (Fin.append b c) (Fin.append a d)
 
-/-- For countable groups, answers with the tuple-dependent parts of the odd condition for every
-challenge give `EvenFiniteTupleOddResponses`. -/
+/-- Answers with the tuple-dependent parts of the odd condition for every challenge give
+`EvenFiniteTupleOddResponses`. -/
 theorem evenFiniteTupleOddResponses_of_mapData
-    [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : EvenHighCountdown.Context p hG hH α a b)
