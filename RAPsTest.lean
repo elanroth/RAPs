@@ -17,7 +17,6 @@ import RAPsTest.JumpWitness
 import RAPsTest.KernelRoomRegression
 import RAPsTest.LocalFiniteEmbeddingRegression
 import RAPsTest.NonVacuityRegression
-import RAPsTest.ScottComplexityRegression
 import RAPsTest.SocleLiftRegression
 import RAPsTest.UlmRegression
 

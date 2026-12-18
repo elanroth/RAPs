@@ -23,7 +23,6 @@ algebraic conditions can refer to its value at every element of `⟨b̄⟩`.
 
 * `tupleSubgroup a`: the subgroup `⟨ā⟩`.
 * `TupleIsoMap a b`: an isomorphism `⟨b̄⟩ ≅ ⟨ā⟩` with `b_i ↦ a_i`.
-* `TuplesIso a b`: such an isomorphism exists.
 * `TupleIsoMap.ofInjectiveOnGenerators`: an injective homomorphism `⟨b̄⟩ → G` with
   `b_i ↦ a_i` gives a `TupleIsoMap a b`.
 * `TupleIsoMap.reindex g e`: the restriction of `g` to the sub-tuples `ā ∘ e`, `b̄ ∘ e`.
@@ -35,7 +34,6 @@ algebraic conditions can refer to its value at every element of `⟨b̄⟩`.
 * `TupleIsoMap.append_left_equiv_apply_eq`: an isomorphism for the concatenated tuples
   `ā c̄`, `b̄ d̄` restricts on `⟨b̄⟩` to the isomorphism for `ā`, `b̄`.
 -/
-open Ordinal
 
 universe u
 
@@ -70,15 +68,6 @@ theorem tupleSubgroup_finite (hG : IsPrimaryPGroup p G) (a : Fin n → G) :
     isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨p ^ k, pow_pos hp.out.pos k, Subtype.ext hk⟩
   exact Set.finite_coe_iff.mp inferInstance
 
-/-- The subgroup `⟨ā⟩ ∩ p^{ω·γ} G` of elements of `⟨ā⟩` of height at least `ω·γ`. -/
-noncomputable def tupleTailSubgroup (a : Fin n → G) (γ : Ordinal.{0}) : AddSubgroup G :=
-  tupleSubgroup a ⊓ ulmSubgroup p (ω * γ) (G := G)
-
-/-- For every index `i`, `a_i` has height below `ω·γ` if and only if `b_i` does. The
-heights themselves need not agree. -/
-def HeightAgreeBelow (γ : Ordinal.{0}) (a : Fin n → G) (b : Fin n → H) : Prop :=
-  ∀ i : Fin n, ulmHeight p (a i) < ω * γ ↔ ulmHeight p (b i) < ω * γ
-
 /-- An isomorphism `⟨b̄⟩ ≅ ⟨ā⟩` sending `b_i` to `a_i` for every `i`. It is unique when it
 exists (`TupleIsoMap.equiv_apply_eq`); it is kept as data so that conditions on heights can
 refer to its value at every element of `⟨b̄⟩`. -/
@@ -89,10 +78,6 @@ structure TupleIsoMap (a : Fin n → G) (b : Fin n → H) where
   map_gen : ∀ i : Fin n,
     equiv ⟨b i, AddSubgroup.subset_closure (Set.mem_range_self i)⟩ =
       ⟨a i, AddSubgroup.subset_closure (Set.mem_range_self i)⟩
-
-/-- The map `b_i ↦ a_i` extends to an isomorphism `⟨b̄⟩ ≅ ⟨ā⟩`. -/
-def TuplesIso (a : Fin n → G) (b : Fin n → H) : Prop :=
-  Nonempty (TupleIsoMap a b)
 
 /-! ### Isomorphisms in either direction
 

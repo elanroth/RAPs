@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Elan Roth
 -/
 import Mathlib.Tactic.NormNum.Ordinal
-import RAPs.Scott.Tuples
+import RAPs.BackForth.Tuples
 
 /-!
 # Back-and-forth relations between tuples in abelian groups
