@@ -390,7 +390,7 @@ theorem exists_finiteChallenge_embedding_of_reachableKernelRoomBudget
       (∃ q : FiniteChallenge.challengeRoom p F D,
         q ≠ 0 ∧ q ∈ FiniteChallenge.challengeReach p F D β ∧
           q ∉ FiniteChallenge.challengeReach p F D (Order.succ β)) →
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β)) :
     ∃ f : D →+ (⊤ : AddSubgroup A),
       Function.Injective f ∧ IsHeightFloorOn p f ∧
@@ -405,7 +405,7 @@ theorem exists_finiteChallenge_embedding_of_reachableKernelRoomBudget
   let : Finite s := hs
   let : Fintype s := Fintype.ofFinite s
   have hreachBudget : ∀ i : s,
-      Survival.KernelRoomBudgetAt p φ (r i)
+      KernelRoom.KernelRoomBudgetAt p φ (r i)
         (hfloor (Order.succ (r i))) (hfloor (r i)) := fun i ↦
     hbudget (r i) ⟨b i, b.ne_zero i,
       FiniteChallenge.challengeBasis_mem_reach p b r hcompat i, fun hsucc ↦
@@ -436,7 +436,7 @@ theorem exists_finiteChallenge_embedding_of_kernelRoomBudget
     (φ : F →+ E) (hφ : Function.Injective φ)
     (hfloor : IsHeightFloorOn p φ)
     (hbudget : ∀ β : Ordinal.{0},
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β)) :
     ∃ f : D →+ (⊤ : AddSubgroup A),
       Function.Injective f ∧ IsHeightFloorOn p f ∧

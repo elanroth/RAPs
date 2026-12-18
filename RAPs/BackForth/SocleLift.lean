@@ -680,7 +680,7 @@ theorem exists_injective_socle_lift_of_budget
     (r : ι → Ordinal.{0})
     (hcompat : HeightRado.CompatibleWithReach b r (reachableSubspace p F))
     (hbudget : ∀ β : Ordinal.{0},
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β)) :
     ∃ (L : room p F 0 →ₗ[ZMod p] room p E 0)
       (Φ : pSocleAt p 0 (G := B) →ₗ[ZMod p] pSocleAt p 0 (G := A)),
@@ -714,7 +714,7 @@ theorem exists_injective_heightCompatible_socle_lift_of_budget
     (r : ι → Ordinal.{0})
     (hcompat : HeightRado.CompatibleWithReach b r (reachableSubspace p F))
     (hbudget : ∀ β : Ordinal.{0},
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β)) :
     ∃ (L : room p F 0 →ₗ[ZMod p] room p E 0)
       (Φ : pSocleAt p 0 (G := B) →ₗ[ZMod p] pSocleAt p 0 (G := A)),

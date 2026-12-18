@@ -627,7 +627,7 @@ theorem hasInjectiveChallengeHeightCellSelection_of_reach_budget
     (hcompat : HeightRado.CompatibleWithReach b r
       (challengeReach p F D))
     (hbudget : ∀ i : ι,
-      Survival.KernelRoomBudgetAt p φ (r i)
+      KernelRoom.KernelRoomBudgetAt p φ (r i)
         (hfloor (Order.succ (r i))) (hfloor (r i))) :
     FiniteRado.HasInjectiveRealization b
       (HeightRado.affineAccess
@@ -640,7 +640,7 @@ theorem hasInjectiveChallengeHeightCellSelection_of_reach_budget
   rw [roomSubspace_rank]
   exact (challengeResidueKernel_rank_le_global
     p φ hfloor b r hcompat (r i)).trans
-      ((Survival.KernelRoomBudgetAt.iff_selectorKernelRank_le
+      ((KernelRoom.KernelRoomBudgetAt.iff_selectorKernelRank_le
         p φ (r i) (hfloor (Order.succ (r i))) (hfloor (r i))).mp
           (hbudget i))
 
@@ -655,7 +655,7 @@ theorem hasInjectiveChallengeHeightCellSelection_of_budget
     (hcompat : HeightRado.CompatibleWithReach b r
       (challengeReach p F D))
     (hbudget : ∀ β : Ordinal.{0},
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β)) :
     FiniteRado.HasInjectiveRealization b
       (HeightRado.affineAccess

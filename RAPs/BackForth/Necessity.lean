@@ -463,9 +463,9 @@ theorem kernelRoomBudgetAt_of_finite_targetSocle_nat
     (hk : IsHeightFloorAt p C.equiv.toAddMonoidHom (k : Ordinal.{0}))
     (hfinite : Set.Finite
       (pSocleAt p (k : Ordinal.{0}) (G := G) : Set G)) :
-    Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom
+    KernelRoom.KernelRoomBudgetAt p C.equiv.toAddMonoidHom
       (k : Ordinal.{0}) hsucc hk := by
-  rw [Survival.KernelRoomBudgetAt.iff_selectorKernelRank_le]
+  rw [KernelRoom.KernelRoomBudgetAt.iff_selectorKernelRank_le]
   have := room_moduleFinite p (tupleSubgroup a) hfinite
   exact rank_le_of_finite_transfer_of_finite fun _ v hv ↦
     exists_room_linearIndependent_response_of_selectorKernel_nat p h C hsucc hk v hv
@@ -690,9 +690,9 @@ theorem kernelRoomBudgetAt_of_finite_targetSocle_block
     (hk : IsHeightFloorAt p C.equiv.toAddMonoidHom (ω * alpha + k))
     (hfinite : Set.Finite
       (pSocleAt p (ω * alpha + k) (G := G) : Set G)) :
-    Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom
+    KernelRoom.KernelRoomBudgetAt p C.equiv.toAddMonoidHom
       (ω * alpha + k) hsucc hk := by
-  rw [Survival.KernelRoomBudgetAt.iff_selectorKernelRank_le]
+  rw [KernelRoom.KernelRoomBudgetAt.iff_selectorKernelRank_le]
   have := room_moduleFinite p (tupleSubgroup a) hfinite
   exact rank_le_of_finite_transfer_of_finite fun _ v hv ↦
     exists_room_linearIndependent_response_of_selectorKernel_block p h
@@ -848,8 +848,8 @@ theorem kernelRoomBudgetAt_of_infinite_targetSocle
     (hsucc : IsHeightFloorAt p C.equiv.toAddMonoidHom (Order.succ β))
     (hβ : IsHeightFloorAt p C.equiv.toAddMonoidHom β)
     (hinfinite : Set.Infinite (pSocleAt p β (G := G) : Set G)) :
-    Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β hsucc hβ := by
-  unfold Survival.KernelRoomBudgetAt
+    KernelRoom.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β hsucc hβ := by
+  unfold KernelRoom.KernelRoomBudgetAt
   rw [roomInvariant_eq_aleph0_of_infinite p (tupleSubgroup a)
     (tupleSubgroup_finite p hG.primary a) β hinfinite]
   exact Cardinal.add_le_aleph0.2
@@ -872,7 +872,7 @@ theorem kernelRoomBudgetAt_of_bfRel_odd
     (hbase : ω * alpha ≤ beta) (hcap : beta < ω * alpha + ω)
     (hsucc : IsHeightFloorAt p C.equiv.toAddMonoidHom (Order.succ beta))
     (hbeta : IsHeightFloorAt p C.equiv.toAddMonoidHom beta) :
-    Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom beta hsucc hbeta := by
+    KernelRoom.KernelRoomBudgetAt p C.equiv.toAddMonoidHom beta hsucc hbeta := by
   obtain ⟨k, rfl⟩ := exists_nat_eq_add_of_lt_add_omega hbase hcap
   by_cases htarget : Set.Finite (pSocleAt p (ω * alpha + k) (G := G) : Set G)
   · exact kernelRoomBudgetAt_of_finite_targetSocle_block p h C hsucc hbeta htarget
@@ -896,7 +896,7 @@ theorem odd_zero_necessity_of_kernelRoom
           (((ω * 0 + ω : Ordinal.{0})) : WithTop Ordinal.{0}) ≤
             ulmHeight p (C.equiv x : G)))
     (hkernel : ∀ (β : Ordinal.{0}) (hβω : β < ω),
-      Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β
+      KernelRoom.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β
         (heightFloorAt_of_heights p C heights (Order.succ β)
           (by simpa using Order.succ_le_of_lt hβω))
         (heightFloorAt_of_heights p C heights β
@@ -928,7 +928,7 @@ theorem odd_zero_necessity_of_finiteTargetSocleKernelRoom
             ulmHeight p (C.equiv x : G)))
     (hfinite : ∀ (β : Ordinal.{0}) (hβω : β < ω),
       Set.Finite (pSocleAt p β (G := G) : Set G) →
-      Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β
+      KernelRoom.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β
         (heightFloorAt_of_heights p C heights (Order.succ β)
           (by simpa using Order.succ_le_of_lt hβω))
         (heightFloorAt_of_heights p C heights β
@@ -1710,7 +1710,7 @@ theorem exists_kernelRoomBudget_of_finite_bfRel_one
     (h : BFRel 1 n a b) :
     ∃ (C : TupleIsoMap a b) (hfloor : IsHeightFloorOn p C.equiv.toAddMonoidHom),
       ∀ β : Ordinal.{0},
-        Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β
+        KernelRoom.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β
           (hfloor (Order.succ β)) (hfloor β) := by
   obtain ⟨f, C, hf, hffloor, hext⟩ :=
     exists_finiteSource_embedding_of_bfRel_one p h
@@ -1729,7 +1729,7 @@ theorem exists_kernelRoomBudget_of_finite_bfRel
     (h : BFRel α n a b) :
     ∃ (C : TupleIsoMap a b) (hfloor : IsHeightFloorOn p C.equiv.toAddMonoidHom),
       ∀ β : Ordinal.{0},
-        Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β
+        KernelRoom.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β
           (hfloor (Order.succ β)) (hfloor β) :=
   exists_kernelRoomBudget_of_finite_bfRel_one p hH (bfRel_antitone hα a b h)
 

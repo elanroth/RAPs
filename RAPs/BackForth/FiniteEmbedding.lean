@@ -1060,7 +1060,7 @@ theorem exists_finite_embedding_of_kernelRoomBudget
     (φ : F →+ E) (hφ : Function.Injective φ)
     (hfloor : IsHeightFloorOn p φ)
     (hbudget : ∀ β : Ordinal.{0},
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β)) :
     ∃ f : (⊤ : AddSubgroup B) →+ (⊤ : AddSubgroup A),
       Function.Injective f ∧ IsHeightFloorOn p f ∧
@@ -1092,7 +1092,7 @@ theorem kernelRoomBudget_of_finite_embedding
     (hf : Function.Injective f) (hffloor : IsHeightFloorOn p f)
     (hext : ∀ x : F, (f ⟨(x : B), trivial⟩ : A) = (φ x : A)) :
     ∀ β : Ordinal.{0},
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β) := by
   have := room_finiteDimensional p F
   have := room_finiteDimensional p E
@@ -1107,7 +1107,7 @@ theorem kernelRoomBudget_of_finite_embedding
         (wholeRoomMap_quotient p φ f hext)
         (wholeSocleMap_isMarkedHeightFloor p φ f hffloor hext)⟩
   intro β
-  rw [Survival.KernelRoomBudgetAt.iff_selectorKernelRank_le,
+  rw [KernelRoom.KernelRoomBudgetAt.iff_selectorKernelRank_le,
     ← HeightCell.heightCellBaseMap_residueKernel_rank p φ hfloor b r hcompat β,
     ← roomSubspace_rank, ← Module.finrank_eq_rank, ← Module.finrank_eq_rank]
   exact_mod_cast hfin β
@@ -1128,7 +1128,7 @@ theorem finite_embedding_iff_kernelRoomBudget
       Function.Injective f ∧ IsHeightFloorOn p f ∧
       ∀ x : F, (f ⟨(x : B), trivial⟩ : A) = (φ x : A)) ↔
     ∀ β : Ordinal.{0},
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β) :=
   ⟨fun ⟨f, hf, hffloor, hext⟩ ↦
     kernelRoomBudget_of_finite_embedding p hB F E φ hφsurj hfloor f hf hffloor hext,

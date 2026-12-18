@@ -32,7 +32,6 @@ import RAPs.BackForth.Reachable
 import RAPs.BackForth.Relations
 import RAPs.BackForth.RoomTail
 import RAPs.BackForth.SocleLift
-import RAPs.BackForth.Survival
 import RAPs.BackForth.Tuples
 import RAPs.PGroups.FiniteSocle
 
@@ -112,10 +111,9 @@ Room, jump space and their exact sequences:
   equality of Hill invariants from equality of marked-graded invariants.
 * `RAPs.BackForth.ExactStageTransfer`: for a finite height-preserving partial isomorphism,
   the Hill and room inequalities are equivalent to inequalities between the ambient groups.
-* `RAPs.BackForth.Survival`: the window `InWindow`, extension stages `Stage`, and local lemmas
-  on one-generator extensions.
-* `RAPs.BackForth.KernelRoom`: the room–kernel budget `KernelRoomBudgetAt` and its
-  reformulation as a rank bound on a selector kernel.
+* `RAPs.BackForth.KernelRoom`: the room–kernel budget `KernelRoomBudgetAt`, the window
+  `InWindow` on which the odd condition asks for it, and its reformulation as a rank bound on a
+  selector kernel.
 * `RAPs.PGroups.FiniteSocle`: a reduced `p`-group with finite socle is finite, so `P_β` is
   infinite whenever `β + ω ≤ λ_G`.
 

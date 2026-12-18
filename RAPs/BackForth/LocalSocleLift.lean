@@ -518,7 +518,7 @@ theorem exists_injective_heightCompatible_challengeSocle_lift_of_reach_budget
     (hcompat : HeightRado.CompatibleWithReach b r
       (FiniteChallenge.challengeReach p F D))
     (hbudget : ∀ i : ι,
-      Survival.KernelRoomBudgetAt p φ (r i)
+      KernelRoom.KernelRoomBudgetAt p φ (r i)
         (hfloor (Order.succ (r i))) (hfloor (r i))) :
     ∃ (L : FiniteChallenge.challengeRoom p F D →ₗ[ZMod p] room p E 0)
       (Φ : FiniteChallenge.challengeSocle p D →ₗ[ZMod p]
@@ -555,7 +555,7 @@ theorem exists_injective_heightCompatible_challengeSocle_lift_of_budget
     (hcompat : HeightRado.CompatibleWithReach b r
       (FiniteChallenge.challengeReach p F D))
     (hbudget : ∀ β : Ordinal.{0},
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β)) :
     ∃ (L : FiniteChallenge.challengeRoom p F D →ₗ[ZMod p] room p E 0)
       (Φ : FiniteChallenge.challengeSocle p D →ₗ[ZMod p]

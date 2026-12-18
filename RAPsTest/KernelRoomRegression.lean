@@ -119,8 +119,8 @@ variable (hβ : IsHeightFloorAt p φ β)
 
 /-- If `p^β B ≤ F`, the room–kernel budget at `β` holds. -/
 example (htail : ulmSubgroup p β (G := B) ≤ F) :
-    Survival.KernelRoomBudgetAt p φ β hsucc hβ :=
-  Survival.KernelRoomBudgetAt.of_ulmSubgroup_le p φ β hsucc hβ htail
+    KernelRoom.KernelRoomBudgetAt p φ β hsucc hβ :=
+  KernelRoom.KernelRoomBudgetAt.of_ulmSubgroup_le p φ β hsucc hβ htail
 
 /-- The rank of the jump kernel does not depend on the proofs of the height floor. -/
 example (hsucc' : IsHeightFloorAt p φ (Order.succ β))
@@ -138,11 +138,11 @@ example :
 
 /-- Hence the room–kernel budget says exactly that the selector kernel has rank at most
 `dim R_β(A, E)`. -/
-example : Survival.KernelRoomBudgetAt p φ β hsucc hβ ↔
+example : KernelRoom.KernelRoomBudgetAt p φ β hsucc hβ ↔
     Module.rank (ZMod p)
         (LinearMap.ker (KernelRoom.selectorResidueMap p φ hsucc hβ)) ≤
       roomInvariant p E β :=
-  Survival.KernelRoomBudgetAt.iff_selectorKernelRank_le p φ β hsucc hβ
+  KernelRoom.KernelRoomBudgetAt.iff_selectorKernelRank_le p φ β hsucc hβ
 
 /-- Jump maps commute with restriction to a lower height. -/
 example (hfloor : IsHeightFloorOn p φ) {γ : Ordinal.{0}}
@@ -179,12 +179,12 @@ example (Φ₀ : room p F 0 →ₗ[ZMod p] room p E 0)
           (LinearMap.ker (KernelRoom.selectorResidueMap p φ
             (hfloor (Order.succ β)) (hfloor β))))
     (hbudget : ∀ β : Ordinal.{0},
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β)) :
     FiniteRado.HasInjectiveRealization b
       (HeightRado.affineAccess Φ₀ (roomSubspace p E) b r) :=
   KernelRoom.hasInjectiveRealization p φ hfloor Φ₀ b r hcompat hresidue fun β =>
-    (Survival.KernelRoomBudgetAt.iff_selectorKernelRank_le
+    (KernelRoom.KernelRoomBudgetAt.iff_selectorKernelRank_le
       p φ β (hfloor (Order.succ β)) (hfloor β)).mp (hbudget β)
 
 end HeightSelection
@@ -205,7 +205,7 @@ example (b : Basis ι (ZMod p) (room p F 0))
     (hcompat : HeightRado.CompatibleWithReach b r
       (reachableSubspace p F))
     (hbudget : ∀ β : Ordinal.{0},
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β)) :
     FiniteRado.HasInjectiveRealization b
       (HeightRado.affineAccess

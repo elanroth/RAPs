@@ -79,14 +79,14 @@ variable {G H : Type u} [AddCommGroup G] [AddCommGroup H]
 variable {n : ℕ}
 
 /-- The room–kernel inequality of the odd condition, at a height `β` in the window
-`[ω·α, ω·α + ω)`, as the budget `Survival.KernelRoomBudgetAt` used by the extension
+`[ω·α, ω·α + ω)`, as the budget `KernelRoom.KernelRoomBudgetAt` used by the extension
 constructions. -/
 theorem AlgBFOddCondData.kernelRoomBudgetAt
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b)
-    (β : Ordinal.{0}) (hβ : Survival.InWindow α β) :
-    Survival.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β
+    (β : Ordinal.{0}) (hβ : KernelRoom.InWindow α β) :
+    KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β
       (heightFloorAt_of_heights p C.iso C.heights (Order.succ β)
         (Order.succ_le_of_lt hβ.2))
       (heightFloorAt_of_heights p C.iso C.heights β
@@ -186,10 +186,10 @@ private theorem budget_of_base_le
     {β : Ordinal.{0}} (hβ : ω * α ≤ β)
     (hs : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom (Order.succ β))
     (hb : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom β) :
-    Survival.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hs hb := by
+    KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hs hb := by
   by_cases hw : β < ω * α + ω
   · exact AlgBFOddCondData.kernelRoomBudgetAt p hG hH C β ⟨hβ, hw⟩
-  · refine Survival.KernelRoomBudgetAt.of_ulmSubgroup_le p _ _ _ _
+  · refine KernelRoom.KernelRoomBudgetAt.of_ulmSubgroup_le p _ _ _ _
       ((ulmSubgroup_antitone p (not_lt.mp hw)).trans ?_)
     simp [AlgBFOddCondData.sourceTail_eq_bot_of_targetLength_lt_cap p hG hH C hGcap]
 
@@ -236,7 +236,7 @@ theorem exists_finiteChallenge_embedding_of_oddData_of_boundedTarget
     (hbelow : ∀ (β : Ordinal.{0}) (_hβ : β < ω * α)
       (hsucc : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom (Order.succ β))
       (hβfloor : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom β),
-      Survival.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor) :
+      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor) :
     ∃ f : D →+ (⊤ : AddSubgroup G),
       Function.Injective f ∧ IsHeightFloorOn p f ∧
       ∀ x : tupleSubgroup b,
@@ -267,7 +267,7 @@ theorem exists_highChallenge_embedding_of_oddData_of_boundedTarget
     (hbelow : ∀ (β : Ordinal.{0}) (_hβ : β < ω * α)
       (hsucc : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom (Order.succ β))
       (hβfloor : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom β),
-      Survival.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor) :
+      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor) :
     let Dhi : AddSubgroup H :=
       tupleSubgroup b ⊔ (D ⊓ ulmSubgroup p (ω * α) (G := H))
     ∃ f : Dhi →+ (⊤ : AddSubgroup G),
@@ -340,7 +340,7 @@ theorem exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget
     (hbelow : ∀ (β : Ordinal.{0}) (_hβ : β < ω * α)
       (hsucc : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom (Order.succ β))
       (hβfloor : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom β),
-      Survival.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor) :
+      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor) :
     ∃ f : D →+ (⊤ : AddSubgroup G),
       Function.Injective f ∧ IsHeightFloorOn p f ∧
       IsHeightPresBelowOn p f (ω * α) ∧
@@ -385,8 +385,8 @@ theorem exists_finiteChallenge_embedding_of_oddData
     (D : AddSubgroup H) (hFD : tupleSubgroup b ≤ D)
     (hD : Set.Finite (D : Set H))
     (hfloor : IsHeightFloorOn p C.iso.equiv.toAddMonoidHom)
-    (hoffWindow : ∀ β : Ordinal.{0}, ¬ Survival.InWindow α β →
-      Survival.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β
+    (hoffWindow : ∀ β : Ordinal.{0}, ¬ KernelRoom.InWindow α β →
+      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β
         (hfloor (Order.succ β)) (hfloor β)) :
     ∃ f : D →+ (⊤ : AddSubgroup G),
       Function.Injective f ∧ IsHeightFloorOn p f ∧
@@ -396,7 +396,7 @@ theorem exists_finiteChallenge_embedding_of_oddData
   refine LocalFiniteEmbedding.exists_finiteChallenge_embedding_of_kernelRoomBudget
     p hH (tupleSubgroup b) D hFD hD (tupleSubgroup a)
     C.iso.equiv.toAddMonoidHom C.iso.equiv.injective hfloor fun β ↦ ?_
-  by_cases hβ : Survival.InWindow α β
+  by_cases hβ : KernelRoom.InWindow α β
   · exact AlgBFOddCondData.kernelRoomBudgetAt p hG hH C β hβ
   · exact hoffWindow β hβ
 
@@ -430,8 +430,8 @@ theorem exists_finiteTuple_heightFloorResponse_of_oddData
     (C : AlgBFOddCondData p hG hH α a b)
     {m : ℕ} (d : Fin m → H)
     (hfloor : IsHeightFloorOn p C.iso.equiv.toAddMonoidHom)
-    (hoffWindow : ∀ β : Ordinal.{0}, ¬ Survival.InWindow α β →
-      Survival.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β
+    (hoffWindow : ∀ β : Ordinal.{0}, ¬ KernelRoom.InWindow α β →
+      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β
         (hfloor (Order.succ β)) (hfloor β)) :
     ∃ (c : Fin m → G)
       (C' : TupleIsoMap (Fin.append a c) (Fin.append b d)),
@@ -453,7 +453,7 @@ theorem exists_finiteTuple_cutoffResponse_of_oddData_of_boundedTarget
     (hbelow : ∀ (β : Ordinal.{0}) (_hβ : β < ω * α)
       (hsucc : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom (Order.succ β))
       (hβfloor : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom β),
-      Survival.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor)
+      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor)
     {m : ℕ} (d : Fin m → H) :
     ∃ (c : Fin m → G)
       (C' : TupleIsoMap (Fin.append a c) (Fin.append b d)),
@@ -833,7 +833,7 @@ theorem exists_finiteTuple_heightFloorResponse_of_oddData_of_boundedTarget
     (hbelow : ∀ (β : Ordinal.{0}) (_hβ : β < ω * α)
       (hsucc : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom (Order.succ β))
       (hβfloor : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom β),
-      Survival.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor)
+      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor)
     {m : ℕ} (d : Fin m → H) :
     ∃ (c : Fin m → G)
       (C' : TupleIsoMap (Fin.append a c) (Fin.append b d)),

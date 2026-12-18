@@ -189,7 +189,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     (hsucc : IsHeightFloorAt p C.equiv.toAddMonoidHom (Order.succ β))
     (hβ : IsHeightFloorAt p C.equiv.toAddMonoidHom β)
     (hinfinite : Set.Infinite (pSocleAt p β (G := G) : Set G)) :
-    Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β hsucc hβ :=
+    KernelRoom.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β hsucc hβ :=
   AlgBFNecessity.kernelRoomBudgetAt_of_infinite_targetSocle
     p hG hH C β hsucc hβ hinfinite
 
@@ -203,7 +203,7 @@ noncomputable example {p : ℕ} [Fact p.Prime]
     (h : BFRel 1 n a b) :
     ∃ (C : TupleIsoMap a b) (hfloor : IsHeightFloorOn p C.equiv.toAddMonoidHom),
       ∀ β : Ordinal.{0},
-        Survival.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β
+        KernelRoom.KernelRoomBudgetAt p C.equiv.toAddMonoidHom β
           (hfloor (Order.succ β)) (hfloor β) :=
   AlgBFNecessity.exists_kernelRoomBudget_of_finite_bfRel_one p hH h
 

@@ -49,7 +49,7 @@ example [Finite A] [Finite B]
       Function.Injective f ∧ IsHeightFloorOn p f ∧
       ∀ x : F, (f ⟨(x : B), trivial⟩ : A) = (φ x : A)) ↔
     ∀ β : Ordinal.{0},
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β) :=
   FiniteEmbedding.finite_embedding_iff_kernelRoomBudget
     p hB F E φ hφ hφsurj hfloor

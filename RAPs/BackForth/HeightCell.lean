@@ -425,14 +425,14 @@ theorem hasInjectiveHeightCellSelection_of_budget
     (r : ι → Ordinal.{0})
     (hcompat : HeightRado.CompatibleWithReach b r (reachableSubspace p F))
     (hbudget : ∀ β : Ordinal.{0},
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β)) :
     FiniteRado.HasInjectiveRealization b
       (HeightRado.affineAccess
         (heightCellBaseMap p φ hfloor b r hcompat)
         (roomSubspace p E) b r) :=
   hasInjectiveRealization p φ hfloor b r hcompat fun β ↦
-    (Survival.KernelRoomBudgetAt.iff_selectorKernelRank_le
+    (KernelRoom.KernelRoomBudgetAt.iff_selectorKernelRank_le
       p φ β (hfloor (Order.succ β)) (hfloor β)).mp (hbudget β)
 
 end HeightCell

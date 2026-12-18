@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Elan Roth
 -/
 import RAPs.BackForth.HeightRado
+import RAPs.BackForth.JumpMap
 import RAPs.BackForth.Reachable
-import RAPs.BackForth.Survival
 
 /-!
 # The room–kernel inequality
@@ -24,8 +24,8 @@ In the middle case of the odd step, the order-`p` elements to be matched are fil
 reach. The reachable space `C_β(B,F)` (`reachableSpace p F 0 β`) consists of the classes,
 modulo `F`, of elements of order `p` that have height at least `β` after adding an element of
 `F`. The map `π_β : C_β(B,F) → S_β(B,F)` sends such a class `[x]`, written `x = f + z` with
-`f ∈ F` and `z ∈ B_β`, to `[p f]`; it is onto with kernel `R_β(B,F)`. Composing with the jump map gives
-`Δ_β = ḡ_β ∘ π_β`, and the exact sequence `0 → R_β(B,F) → ker Δ_β → ker ḡ_β → 0` gives
+`f ∈ F` and `z ∈ B_β`, to `[p f]`; it is onto with kernel `R_β(B,F)`. Composing with the jump
+map gives `Δ_β = ḡ_β ∘ π_β`, and the exact sequence `0 → R_β(B,F) → ker Δ_β → ker ḡ_β → 0` gives
 
 `dim ker Δ_β = dim R_β(B,F) + dim ker ḡ_β`
 
@@ -37,10 +37,9 @@ choices (`HeightRado`) needs in order to match all the elements injectively
 ## Main definitions
 
 * `KernelRoom.selectorResidueMap p g h₁ h₂`: the map `Δ_β = ḡ_β ∘ π_β : C_β(B,F) → S_β(A,E)`.
-* `Survival.KernelRoomBudgetAt p g β h₁ h₂`: the room–kernel inequality at `β`.
-* `Survival.KernelRoomStage p α`: an isomorphism from a subgroup of `B` onto a subgroup of `A`
-  that is height nondecreasing and satisfies the room–kernel inequality at every `β` in the
-  window `[ω·α, ω·α + ω)`.
+* `KernelRoom.KernelRoomBudgetAt p g β h₁ h₂`: the room–kernel inequality at `β`.
+* `KernelRoom.InWindow α β`: `β` lies in the window `[ω·α, ω·α + ω)` on which the odd condition
+  at `α` asks for the room–kernel inequality.
 
 ## Main statements
 
@@ -50,10 +49,8 @@ choices (`HeightRado`) needs in order to match all the elements injectively
   `dim ker Δ_β = dim R_β(B,F) + dim ker ḡ_β`.
 * `KernelRoom.hasInjectiveRealization`: the room–kernel inequality at every level gives an
   injective choice of images from the affine sets of Rado's theorem.
-* `Survival.KernelRoomBudgetAt.of_ulmSubgroup_le`: the inequality at `β` holds whenever
+* `KernelRoom.KernelRoomBudgetAt.of_ulmSubgroup_le`: the inequality at `β` holds whenever
   `B_β ≤ F`.
-* `Survival.KernelRoomStage.toStage`: a stage with the room–kernel inequality has room
-  domination, and an injective jump map wherever the target room is zero.
 -/
 
 open Module Ordinal
@@ -67,31 +64,6 @@ namespace KernelRoom
 variable {X Y Z : Type u}
 variable [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z]
 variable [Module (ZMod p) X] [Module (ZMod p) Y] [Module (ZMod p) Z]
-
-/-- Let `f : Y → Z` and `d : M → ker f` be linear, and suppose `ker d` embeds into `R`. Then
-`dim M ≤ dim R + dim ker f`, by rank–nullity for `d`. With `M = ker Δ_β`, `R` the source room
-and `f` the jump map, this is the bound `dim ker Δ_β ≤ dim R_β(B,F) + dim ker ḡ_β`. -/
-theorem rank_demand_le_room_add_kernel
-    {M R : Type u} [AddCommGroup M] [AddCommGroup R]
-    [Module (ZMod p) M] [Module (ZMod p) R]
-    (f : Y →ₗ[ZMod p] Z) (d : M →ₗ[ZMod p] LinearMap.ker f)
-    (toRoom : LinearMap.ker d →ₗ[ZMod p] R)
-    (htoRoom : Function.Injective toRoom) :
-    Module.rank (ZMod p) M ≤
-      Module.rank (ZMod p) R + Module.rank (ZMod p) (LinearMap.ker f) := by
-  rw [add_comm, ← LinearMap.rank_range_add_rank_ker d]
-  exact add_le_add (Submodule.rank_le _) (toRoom.rank_le_of_injective htoRoom)
-
-/-- If `d : M → ker f` is onto and `ker d ≅ R`, then `dim M = dim R + dim ker f`. -/
-theorem rank_demand_eq_room_add_kernel
-    {M R : Type u} [AddCommGroup M] [AddCommGroup R]
-    [Module (ZMod p) M] [Module (ZMod p) R]
-    (f : Y →ₗ[ZMod p] Z) (d : M →ₗ[ZMod p] LinearMap.ker f)
-    (hd : Function.Surjective d)
-    (roomEquiv : LinearMap.ker d ≃ₗ[ZMod p] R) :
-    Module.rank (ZMod p) M =
-      Module.rank (ZMod p) R + Module.rank (ZMod p) (LinearMap.ker f) := by
-  rw [LinearMap.rank_eq_of_surjective hd, roomEquiv.rank_eq, add_comm]
 
 /-- The restriction of `π : X → Y` to a map `ker (f ∘ π) → ker f`. -/
 noncomputable def kerCompToKer (π : X →ₗ[ZMod p] Y) (f : Y →ₗ[ZMod p] Z) :
@@ -236,9 +208,12 @@ theorem hasInjectiveRealization
   rw [hresidue β, roomSubspace_rank]
   exact hbudget β
 
-end KernelRoom
+/-! ### The room–kernel inequality -/
 
-namespace Survival
+/-- `β` lies in the window `[ω·α, ω·α + ω)` on which the odd condition at `α` compares rooms
+and asks for the room–kernel inequality. -/
+def InWindow (α β : Ordinal.{0}) : Prop :=
+  ω * α ≤ β ∧ β < ω * α + ω
 
 /-- The **room–kernel inequality** at `β` for `φ : F → E`:
 `dim R_β(B,F) + dim ker φ̄_β ≤ dim R_β(A,E)`. -/
@@ -255,9 +230,9 @@ theorem KernelRoomBudgetAt.iff_selectorKernelRank_le
     (hβ : IsHeightFloorAt p φ β) :
     KernelRoomBudgetAt p φ β hsucc hβ ↔
       Module.rank (ZMod p)
-          (LinearMap.ker (KernelRoom.selectorResidueMap p φ hsucc hβ)) ≤
+          (LinearMap.ker (selectorResidueMap p φ hsucc hβ)) ≤
         roomInvariant p E β := by
-  rw [KernelRoomBudgetAt, KernelRoom.rank_selectorKernel_eq_room_add_jumpKernel]
+  rw [KernelRoomBudgetAt, rank_selectorKernel_eq_room_add_jumpKernel]
 
 /-- If `B_β ≤ F`, the room–kernel inequality at `β` holds whatever the target: the room
 `R_β(B,F)` is zero, and so is the source jump space `S_β(B,F)`, hence the kernel of the jump
@@ -275,55 +250,4 @@ theorem KernelRoomBudgetAt.of_ulmSubgroup_le
       (jumpSpace_subsingleton_of_ulmSubgroup_le p F β htail)), zero_add]
   exact zero_le
 
-/-- A stage of the extension in the odd case at `α`: an isomorphism `iso` from a subgroup of
-`B` onto a subgroup of `A` that is height nondecreasing and satisfies the room–kernel
-inequality at every `β` in the window `[ω·α, ω·α + ω)`. -/
-structure KernelRoomStage (α : Ordinal.{0}) where
-  /-- The current source subgroup. -/
-  src : AddSubgroup B
-  /-- The current target subgroup. -/
-  tgt : AddSubgroup A
-  /-- The isomorphism from the source subgroup onto the target subgroup. -/
-  iso : src ≃+ tgt
-  /-- The isomorphism is height nondecreasing. -/
-  floor : IsHeightFloorOn p iso.toAddMonoidHom
-  /-- The room–kernel inequality at every height of the window. -/
-  budget : ∀ β : Ordinal.{0}, InWindow α β →
-    KernelRoomBudgetAt p iso.toAddMonoidHom β (floor (Order.succ β)) (floor β)
-
-/-- In a room–kernel stage the source room is at most the target room on the window:
-`dim R_β(B,F) ≤ dim R_β(A,E)`. -/
-theorem KernelRoomStage.room_dom {α : Ordinal.{0}}
-    (S : KernelRoomStage p (A := A) (B := B) α)
-    (β : Ordinal.{0}) (hβ : InWindow α β) :
-    roomInvariant p S.src β ≤ roomInvariant p S.tgt β :=
-  le_self_add.trans (S.budget β hβ)
-
-/-- In a room–kernel stage, at a height of the window where the target room `R_β(A,E)` is
-zero, the source room and the kernel of the jump map are zero too. -/
-theorem KernelRoomStage.zero_room_and_kernel {α : Ordinal.{0}}
-    (S : KernelRoomStage p (A := A) (B := B) α)
-    (β : Ordinal.{0}) (hβ : InWindow α β)
-    (htgt : roomInvariant p S.tgt β = 0) :
-    roomInvariant p S.src β = 0 ∧
-      jumpKernelInvariant p S.iso.toAddMonoidHom
-        (S.floor (Order.succ β)) (S.floor β) = 0 := by
-  have h := S.budget β hβ
-  rw [KernelRoomBudgetAt, htgt, nonpos_iff_eq_zero] at h
-  exact add_eq_zero.mp h
-
-/-- A room–kernel stage is a `Survival.Stage`: it has room domination on the window, and its
-jump map is injective wherever the target room is zero. The `Stage` conditions are weaker:
-they constrain the kernel of the jump map only where the target room vanishes. -/
-noncomputable def KernelRoomStage.toStage {α : Ordinal.{0}}
-    (S : KernelRoomStage p (A := A) (B := B) α) :
-    Stage p (A := A) (B := B) α where
-  src := S.src
-  tgt := S.tgt
-  iso := S.iso
-  floor := S.floor
-  room_dom := S.room_dom
-  jump_inj β hβ htgt := (jumpKernelInvariant_eq_zero_iff p _ _ _).mp
-    (KernelRoomStage.zero_room_and_kernel p S β hβ htgt).2
-
-end Survival
+end KernelRoom

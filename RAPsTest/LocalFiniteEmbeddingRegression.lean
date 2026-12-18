@@ -36,7 +36,7 @@ example (hB : IsReducedPGroup p B)
     (φ : F →+ E) (hφ : Function.Injective φ)
     (hfloor : IsHeightFloorOn p φ)
     (hbudget : ∀ β : Ordinal.{0},
-      Survival.KernelRoomBudgetAt p φ β
+      KernelRoom.KernelRoomBudgetAt p φ β
         (hfloor (Order.succ β)) (hfloor β)) :
     ∃ f : D →+ (⊤ : AddSubgroup A),
       Function.Injective f ∧ IsHeightFloorOn p f ∧
@@ -54,8 +54,8 @@ variable {n : ℕ}
 example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {α : Ordinal.{0}} {a : Fin n → G} {b : Fin n → H}
     (C : AlgBFOddCondData p hG hH α a b)
-    (β : Ordinal.{0}) (hβ : Survival.InWindow α β) :
-    Survival.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β
+    (β : Ordinal.{0}) (hβ : KernelRoom.InWindow α β) :
+    KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β
       (heightFloorAt_of_heights p C.iso C.heights (Order.succ β)
         (Order.succ_le_of_lt hβ.2))
       (heightFloorAt_of_heights p C.iso C.heights β
@@ -87,7 +87,7 @@ example (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     (hbelow : ∀ (β : Ordinal.{0}) (_hβ : β < ω * α)
       (hsucc : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom (Order.succ β))
       (hβfloor : IsHeightFloorAt p C.iso.equiv.toAddMonoidHom β),
-      Survival.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor)
+      KernelRoom.KernelRoomBudgetAt p C.iso.equiv.toAddMonoidHom β hsucc hβfloor)
     {m : ℕ} (d : Fin m → H) :
     ∃ (c : Fin m → G)
       (C' : TupleIsoMap (Fin.append a c) (Fin.append b d)),
