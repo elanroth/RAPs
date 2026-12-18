@@ -1,15 +1,40 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import Mathlib.Order.KonigLemma
 import Ulm.PGroups.UlmInvariants
 
 /-!
-# Finite socles in reduced primary groups
+# Reduced `p`-groups with finite socle
 
-This file formalizes the classical compactness argument used in the long
-branch of the ACM room comparison.  A finite `p`-socle makes every bounded
-exponent layer finite.  If the primary group were infinite, finite
-pigeonhole plus Koenig's lemma would produce a coherent infinite root chain.
-Transfinite induction puts that chain in every Ulm subgroup, contradicting
-reducedness.
+This file proves the classical fact that a reduced abelian `p`-group `G` whose socle
+`G[p] = {x | p x = 0}` is finite is itself finite, and draws the consequence used for long
+tails in the characterization of the back-and-forth relations: if `β + ω ≤ λ_G`, where `λ_G`
+is the length of `G`, then `P_β = G[p] ∩ p^β G` is infinite. So a finite subgroup can never
+use up the room at such a `β`.
+
+The proof is a compactness argument. If `G[p]` is finite, each layer `G[p^n]` is finite, by
+induction on `n`. If `G` were infinite, then for every `n` some nonzero socle element would have
+an `n`-fold `p`-th root, and since the socle is finite one socle element `c` would have roots of
+every depth. The roots of depth `n` of `c` form finite nonempty sets, and König's lemma gives a
+coherent chain `c = f 0`, `p f (n + 1) = f n`. By transfinite induction this chain lies in
+every Ulm subgroup `p^α G`, so `c ≠ 0` lies in `p^α G = 0` for the `α` where `G` stops,
+a contradiction.
+
+## Main definitions
+
+* `pPowerTorsion p n`: the subgroup `G[p^n] = {x | p^n x = 0}`.
+* `pRoot p c n`: the set of `n`-fold `p`-th roots `{x | p^n x = c}` of `c`.
+
+## Main statements
+
+* `finite_of_finite_pSocle`: a reduced `p`-group with finite socle is finite.
+* `finite_ulmSubgroup_of_finite_pSocleAt`: if `P_β` is finite, so is `p^β G`.
+* `exists_ulmSubgroup_add_nat_eq_bot_of_finite_pSocleAt`: if `P_β` is finite, then
+  `p^(β + n) G = 0` for some `n < ω`.
+* `infinite_pSocleAt_of_add_omega_le_ulmLength`: if `β + ω ≤ λ_G`, then `P_β` is infinite.
 -/
 
 open Ordinal
@@ -19,7 +44,7 @@ universe u
 variable (p : ℕ)
 variable {G : Type u} [AddCommGroup G]
 
-/-- Elements killed by `p^n`. -/
+/-- The subgroup `G[p^n] = {x | p^n x = 0}` of elements killed by `p^n`. -/
 def pPowerTorsion (n : ℕ) : AddSubgroup G where
   carrier := {x | p ^ n • x = 0}
   zero_mem' := by simp
@@ -37,7 +62,7 @@ def pPowerTorsion (n : ℕ) : AddSubgroup G where
     x ∈ pPowerTorsion p n ↔ p ^ n • x = 0 :=
   Iff.rfl
 
-/-- Multiplication by `p` lowers the exponent bound by one. -/
+/-- Multiplication by `p` as a homomorphism `G[p^(n+1)] → G[p^n]`. -/
 def pPowerTorsionStep (n : ℕ) :
     pPowerTorsion p (n + 1) (G := G) →+
       pPowerTorsion p n (G := G) where
@@ -48,18 +73,19 @@ def pPowerTorsionStep (n : ℕ) :
   map_zero' := Subtype.ext (smul_zero p)
   map_add' x y := Subtype.ext (smul_add p (x : G) (y : G))
 
-/-- The kernel of one exponent-lowering step embeds in the `p`-socle. -/
+/-- The kernel of `p : G[p^(n+1)] → G[p^n]` lies in the socle `G[p]`. -/
 def pPowerTorsionStepKerToSocle (n : ℕ) :
     (pPowerTorsionStep p n (G := G)).ker → pSocle p (G := G) :=
   fun x => ⟨(x : pPowerTorsion p (n + 1) (G := G)), by
     have hx := x.property
     exact congrArg (fun y : pPowerTorsion p n (G := G) => (y : G)) hx⟩
 
+/-- The inclusion of the kernel of `p : G[p^(n+1)] → G[p^n]` into `G[p]` is injective. -/
 theorem pPowerTorsionStepKerToSocle_injective (n : ℕ) :
     Function.Injective (pPowerTorsionStepKerToSocle p n (G := G)) :=
   fun _ _ h => Subtype.ext <| Subtype.ext (congrArg Subtype.val h :)
 
-/-- A finite socle makes every bounded-exponent layer finite. -/
+/-- If the socle `G[p]` is finite, then every `G[p^n]` is finite. -/
 theorem finite_pPowerTorsion
     (hP : Set.Finite (pSocle p (G := G) : Set G)) :
     ∀ n : ℕ, Finite (pPowerTorsion p n (G := G)) := by
@@ -82,8 +108,8 @@ theorem pPow_nsmul_eq_zero_mono {m n : ℕ} {x : G} (hmn : m ≤ n)
     p ^ n • x = 0 := by
   rw [← Nat.sub_add_cancel hmn, pow_add, mul_smul, hx, smul_zero]
 
-/-- In an infinite primary group with finite socle, arbitrarily deep roots of
-some nonzero socle element exist (the element may still depend on the depth). -/
+/-- In an infinite `p`-group with finite socle, for every `n` some nonzero socle element has
+an `n`-fold `p`-th root. -/
 theorem exists_nonzero_pSocle_with_root
     [Infinite G]
     (hprimary : IsPrimaryPGroup p G)
@@ -101,8 +127,8 @@ theorem exists_nonzero_pSocle_with_root
   · rw [mem_pSocle, ← mul_smul, ← pow_succ', ← hk, hm]
   · rw [← mul_smul, ← pow_add, Nat.add_sub_of_le (by omega)]
 
-/-- Finite pigeonhole makes the nonzero socle element independent of the
-requested root depth. -/
+/-- In an infinite `p`-group with finite socle, some nonzero socle element has `n`-fold
+`p`-th roots for every `n`. -/
 theorem exists_nonzero_pSocle_with_all_roots
     [Infinite G]
     (hprimary : IsPrimaryPGroup p G)
@@ -119,13 +145,13 @@ theorem exists_nonzero_pSocle_with_all_roots
   obtain ⟨y, hy⟩ := hroot m
   exact ⟨p ^ (m - n) • y, by rw [← mul_smul, ← pow_add, Nat.add_sub_of_le hnm.le, hy, hm]⟩
 
-/-! ### Koenig compactness -/
+/-! ### König's lemma -/
 
-/-- The type of `n`-fold roots of a fixed element. -/
+/-- The `n`-fold `p`-th roots of `c`: the elements `x` with `p^n x = c`. -/
 def pRoot (c : G) (n : ℕ) :=
   {x : G // p ^ n • x = c}
 
-/-- A root of a socle element is killed by the next power of `p`. -/
+/-- An `n`-fold root of a socle element lies in `G[p^(n+1)]`. -/
 def pRootToPowerTorsion (c : pSocle p (G := G)) (n : ℕ) :
     pRoot p (c : G) n → pPowerTorsion p (n + 1) (G := G) :=
   fun x => ⟨x.1, by
@@ -135,11 +161,12 @@ def pRootToPowerTorsion (c : pSocle p (G := G)) (n : ℕ) :
       _ = p • (c : G) := congrArg (fun y : G => p • y) x.property
       _ = 0 := c.property⟩
 
+/-- The inclusion of the `n`-fold roots of a socle element into `G[p^(n+1)]` is injective. -/
 theorem pRootToPowerTorsion_injective (c : pSocle p (G := G)) (n : ℕ) :
     Function.Injective (pRootToPowerTorsion p c n) :=
   fun _ _ h => Subtype.ext (congrArg Subtype.val h :)
 
-/-- Root sets of a socle element are finite when the whole socle is finite. -/
+/-- If the socle is finite, each socle element has finitely many `n`-fold roots. -/
 theorem finite_pRoot
     (hP : Set.Finite (pSocle p (G := G) : Set G))
     (c : pSocle p (G := G)) (n : ℕ) :
@@ -147,7 +174,7 @@ theorem finite_pRoot
   have := finite_pPowerTorsion p hP (n + 1)
   exact Finite.of_injective _ (pRootToPowerTorsion_injective p c n)
 
-/-- Projection from deeper roots to shallower roots. -/
+/-- For `i ≤ j`, the map from `j`-fold roots to `i`-fold roots, `x ↦ p^(j-i) x`. -/
 def pRootProjection (c : G) {i j : ℕ} (hij : i ≤ j) :
     pRoot p c j → pRoot p c i :=
   fun x => ⟨p ^ (j - i) • x.1, by
@@ -162,6 +189,7 @@ def pRootProjection (c : G) {i j : ℕ} (hij : i ≤ j) :
     pRootProjection p c (le_refl i) x = x :=
   Subtype.ext <| by simp [pRootProjection]
 
+/-- The projections between root sets compose. -/
 theorem pRootProjection_trans (c : G) {i j k : ℕ}
     (hij : i ≤ j) (hjk : j ≤ k) (x : pRoot p c k) :
     pRootProjection p c hij (pRootProjection p c hjk x) =
@@ -170,7 +198,8 @@ theorem pRootProjection_trans (c : G) {i j k : ℕ}
   simp only [pRootProjection, ← mul_smul, ← pow_add]
   rw [add_comm, Nat.sub_add_sub_cancel hjk hij]
 
-/-- Nonempty finite root sets admit a coherent infinite root chain. -/
+/-- If the socle is finite and the socle element `c` has `n`-fold roots for every `n`, then
+there is a chain `f : ℕ → G` with `f 0 = c` and `p f (n + 1) = f n` (König's lemma). -/
 theorem exists_coherent_root_chain
     (hP : Set.Finite (pSocle p (G := G) : Set G))
     (c : pSocle p (G := G))
@@ -185,7 +214,8 @@ theorem exists_coherent_root_chain
   refine ⟨fun n => (r n).1, by simpa using (r 0).2, fun n => ?_⟩
   simpa [pRootProjection] using congrArg Subtype.val (hr (Nat.le_succ n))
 
-/-- A coherent root chain lies in every transfinite Ulm subgroup. -/
+/-- A chain with `p f (n + 1) = f n` lies in every Ulm subgroup `p^α G`, by transfinite
+induction on `α`. -/
 theorem coherent_root_chain_mem_ulmSubgroup
     (f : ℕ → G) (hstep : ∀ n : ℕ, p • f (n + 1) = f n) :
     ∀ (α : Ordinal.{0}) (n : ℕ), f n ∈ ulmSubgroup p α (G := G) := by
@@ -195,8 +225,8 @@ theorem coherent_root_chain_mem_ulmSubgroup
   | add_one α ih => exact fun n => (mem_ulmSubgroup_succ_iff p α _).2 ⟨_, ih (n + 1), hstep n⟩
   | limit o ho IH => exact fun n => (mem_ulmSubgroup_limit_iff p ho _).2 fun β hβ => IH β hβ n
 
-/-- **Finite socle theorem.** A reduced primary abelian `p`-group with finite
-`p`-socle is finite. -/
+/-- **A reduced `p`-group with finite socle is finite.** If `G` is a reduced abelian `p`-group
+and `G[p]` is finite, then `G` is finite. -/
 theorem finite_of_finite_pSocle
     (hred : IsReducedPGroup p G)
     (hP : Set.Finite (pSocle p (G := G) : Set G)) :
@@ -207,9 +237,9 @@ theorem finite_of_finite_pSocle
   obtain ⟨α, hα⟩ := hred.reduced
   exact hcne (by simpa [hf0, hα] using coherent_root_chain_mem_ulmSubgroup p f hf α 0)
 
-/-! ### Ulm tails -/
+/-! ### Tails `p^β G` with finite socle -/
 
-/-- Every Ulm subgroup of a reduced primary group is itself reduced primary. -/
+/-- Every Ulm subgroup `p^β G` of a reduced `p`-group is a reduced `p`-group. -/
 theorem ulmSubgroup_isReducedPGroup
     (hG : IsReducedPGroup p G) (β : Ordinal.{0}) :
     IsReducedPGroup p (ulmSubgroup p β (G := G)) := by
@@ -217,8 +247,8 @@ theorem ulmSubgroup_isReducedPGroup
   refine ⟨fun x => (hG.primary x).imp fun _ => Subtype.ext, α, le_bot_iff.mp fun x hx => ?_⟩
   simpa [hα] using map_ulmSubgroup_le p (ulmSubgroup p β (G := G)).subtype α ⟨x, hx, rfl⟩
 
-/-- The socle of an Ulm subgroup embeds into the corresponding filtered
-ambient socle. -/
+/-- The socle of the group `p^β G` is `P_β = G[p] ∩ p^β G`; this is the inclusion of the
+former into the latter. -/
 def pSocleUlmToFilteredSocle (β : Ordinal.{0}) :
     pSocle p (G := ulmSubgroup p β (G := G)) →
       pSocleAt p β (G := G) :=
@@ -228,11 +258,12 @@ def pSocleUlmToFilteredSocle (β : Ordinal.{0}) :
         (fun y : ulmSubgroup p β (G := G) => (y : G)) x.property
     · exact (x : ulmSubgroup p β (G := G)).property⟩
 
+/-- The inclusion of the socle of `p^β G` into `P_β` is injective. -/
 theorem pSocleUlmToFilteredSocle_injective (β : Ordinal.{0}) :
     Function.Injective (pSocleUlmToFilteredSocle p (G := G) β) :=
   fun _ _ h => Subtype.ext <| Subtype.ext (congrArg Subtype.val h :)
 
-/-- A finite filtered socle makes the whole corresponding Ulm tail finite. -/
+/-- In a reduced `p`-group, if `P_β` is finite then `p^β G` is finite. -/
 theorem finite_ulmSubgroup_of_finite_pSocleAt
     (hG : IsReducedPGroup p G) (β : Ordinal.{0})
     (hP : Set.Finite (pSocleAt p β (G := G) : Set G)) :
@@ -241,7 +272,7 @@ theorem finite_ulmSubgroup_of_finite_pSocleAt
   have := Finite.of_injective _ (pSocleUlmToFilteredSocle_injective p (G := G) β)
   exact finite_of_finite_pSocle p (ulmSubgroup_isReducedPGroup p hG β) (Set.toFinite _)
 
-/-- A finite primary group has a uniform `p`-power exponent. -/
+/-- A finite `p`-group is killed by some power `p^n`. -/
 theorem finite_primary_bounded_exponent
     {K : Type u} [AddCommGroup K] [Finite K]
     (hK : IsPrimaryPGroup p K) :
@@ -251,8 +282,7 @@ theorem finite_primary_bounded_exponent
   exact ⟨Finset.univ.sup e, fun x =>
     pPow_nsmul_eq_zero_mono p (Finset.le_sup (Finset.mem_univ x)) (he x)⟩
 
-/-- A finite filtered socle forces its Ulm tail to vanish after finitely many
-successor steps. -/
+/-- In a reduced `p`-group, if `P_β` is finite then `p^(β + n) G = 0` for some `n < ω`. -/
 theorem exists_ulmSubgroup_add_nat_eq_bot_of_finite_pSocleAt
     (hG : IsReducedPGroup p G) (β : Ordinal.{0})
     (hP : Set.Finite (pSocleAt p β (G := G) : Set G)) :
@@ -264,8 +294,7 @@ theorem exists_ulmSubgroup_add_nat_eq_bot_of_finite_pSocleAt
   obtain ⟨y, hy, rfl⟩ := (mem_ulmSubgroup_add_nat_iff p β n x).mp hx
   exact AddSubgroup.mem_bot.mpr (congrArg Subtype.val (hn ⟨y, hy⟩))
 
-/-- Finite filtered socle implies that the global Ulm length is strictly below
-the next omega boundary. -/
+/-- In a reduced `p`-group, if `P_β` is finite then the length satisfies `λ_G < β + ω`. -/
 theorem ulmLength_lt_add_omega_of_finite_pSocleAt
     (hG : IsReducedPGroup p G) (β : Ordinal.{0})
     (hP : Set.Finite (pSocleAt p β (G := G) : Set G)) :
@@ -273,8 +302,8 @@ theorem ulmLength_lt_add_omega_of_finite_pSocleAt
   obtain ⟨n, hn⟩ := exists_ulmSubgroup_add_nat_eq_bot_of_finite_pSocleAt p hG β hP
   exact lt_of_le_of_lt (csInf_le' hn) ((add_lt_add_iff_left β).2 (natCast_lt_omega0 n))
 
-/-- **Kaplansky long-socle consequence.** If the Ulm length reaches the omega
-boundary above `β`, then the filtered socle at `β` is infinite. -/
+/-- **Long tails have infinite socle.** In a reduced `p`-group, if `β + ω ≤ λ_G`, then
+`P_β = G[p] ∩ p^β G` is infinite. -/
 theorem infinite_pSocleAt_of_add_omega_le_ulmLength
     (hG : IsReducedPGroup p G) (β : Ordinal.{0})
     (hlong : β + ω ≤ (ulmLength p (G := G) hG : Ordinal.{0})) :

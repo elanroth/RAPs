@@ -1,24 +1,50 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.FiniteRado
 
 /-!
-# Height-filtered affine Rado matching
+# Rado's theorem for height-filtered affine choices
 
-This file proves the linear-algebra assembly step in D-22.  A compatible
-source basis has a reach `r i`; the legal target values of its `i`th vector
-form the affine set
+In the middle case of the odd step of the paper's characterization of the back-and-forth
+relations, finitely many new elements of order `p` must be matched at once. Each basis vector
+`b i` of the source space `Q` has a set of allowed images, an affine subspace
+`L_i = Φ (b i) + Z (r i)` of the target space `V`: here `Φ : Q → V` is one admissible choice,
+`r i` is the reach of `b i` (in the application, the largest height of a translate of `b i`
+by the current domain), and `Z β` is the space of target directions of height at least `β`
+(in the application, the room). Every choice from the `L_i` respects
+heights, so it remains to choose the images linearly independent. This file proves, in pure
+linear algebra, that this is possible as soon as a kernel bound holds at every level.
 
-`Φ (b i) + Z (r i)`.
+For a level `β` let `X β` be the span of the basis vectors of reach at least `β`, and let
+`Φ̂_β : X β → V / Z β` be `Φ` followed by the quotient map. If
+`dim ker Φ̂_β ≤ dim Z β` for every `β`, then every subfamily `J` of the affine sets spans at
+least `|J|` dimensions, and Rado's theorem (`FiniteRado.finite_linear_rado`) gives linearly
+independent choices `ℓ_i ∈ L_i`; equivalently, an injective linear map `L : Q → V` with
+`L (b i) ∈ L_i` for every `i`. For nested `Z` the kernel bound is also necessary.
 
-For every filtration level `β`, quotient the feasible base map `Φ` by the
-target direction `Z β` and restrict it to the source reach space `X β`.  If
-the kernel of this residue map fits inside `Z β`, then every subfamily of the
-affine access sets satisfies Rado's rank inequality.  The finite linear Rado
-theorem therefore produces an independent transversal, equivalently an
-injective linear realization on the source basis.
+## Main definitions
 
-The proof is deliberately abstract.  The group-specific remaining bridge is
-to instantiate `X`, `Z`, and `Φ` with the reachable source filtration, target
-room filtration, and height-equation solution.
+* `affineAccess Φ Z b r i`: the affine set `Φ (b i) + Z (r i)` of allowed images of `b i`.
+* `residueMap Φ X Z β`: the map `Φ̂_β : X β → V / Z β`.
+* `CompatibleWithReach b r X`: each `X β` is spanned by the basis vectors of reach at least `β`.
+
+## Main statements
+
+* `hasIndependentTransversal_affineAccess_of_reach_budget`: the kernel bound at the reaches of
+  the basis vectors gives linearly independent choices from the affine sets.
+* `hasInjectiveRealization_affineAccess_of_rank_reach_budget`: the same with cardinal
+  dimensions and an arbitrary, possibly infinite-dimensional, target space.
+* `hasInjectiveRealization_affineAccess_of_rank_budget`: the cardinal form used with the
+  room–kernel inequality.
+* `hasInjectiveRealization_affineAccess_iff`: for finite-dimensional spaces and nested `Z`, the
+  kernel bound is necessary and sufficient.
+
+## References
+
+* R. Rado, *A theorem on independence relations*, Quart. J. Math. 13 (1942).
 -/
 
 noncomputable section
@@ -35,21 +61,21 @@ variable [DivisionRing K]
 variable [AddCommGroup Q] [Module K Q]
 variable [AddCommGroup V] [Module K V]
 
-/-- The legal values for one basis vector: an affine translate of the target
-direction available at that vector's reach. -/
+/-- The allowed images of the basis vector `b i`: the affine subspace
+`Φ (b i) + Z (r i)`. -/
 def affineAccess (Φ : Q →ₗ[K] V) (Z : Λ → Submodule K V)
     (b : Basis ι K Q) (r : ι → Λ) (i : ι) : Set V :=
   {z | z - Φ (b i) ∈ Z (r i)}
 
-/-- The forced residue map at level `β`: restrict the feasible base map to
-the source reach space and then quotient out the target room at `β`. -/
+/-- The residue map `Φ̂_β : X β → V / Z β` at level `β`: the restriction of `Φ` to `X β`
+followed by the quotient map. Its kernel is `{q ∈ X β | Φ q ∈ Z β}`. -/
 def residueMap (Φ : Q →ₗ[K] V) (X : Λ → Submodule K Q)
     (Z : Λ → Submodule K V) (β : Λ) :
     X β →ₗ[K] V ⧸ Z β :=
   (Z β).mkQ.comp (Φ.domRestrict (X β))
 
-/-- Inclusion of the kernel of a residue map restricted to `Y` into the
-kernel of the same residue map on a larger source space `X`. -/
+/-- For `Y ≤ X`, the inclusion of the kernel of `Y → V / Z` into the kernel of
+`X → V / Z`, both maps being `Φ` followed by the quotient map. -/
 noncomputable def residueKernelInclusion (Φ : Q →ₗ[K] V)
     (Z : Submodule K V) {Y X : Submodule K Q} (hYX : Y ≤ X) :
     LinearMap.ker (Z.mkQ.comp (Φ.domRestrict Y)) →ₗ[K]
@@ -73,11 +99,9 @@ theorem residueKernelInclusion_injective (Φ : Q →ₗ[K] V)
     Function.Injective (residueKernelInclusion Φ Z hYX) :=
   fun _ _ h => Subtype.ext <| Subtype.ext <| congrArg (fun z => z.1.1) h
 
-/-- **Finite-dimensional kernel-versus-direction estimate.**  If `Y ≤ X`
-and the residue kernel on `X` fits inside the target direction `Z`, then the
-span of `Z` together with the image of `Y` has dimension at least `dim Y`.
-
-This is equation (6.11) stripped to its linear-algebra core. -/
+/-- If `Y ≤ X` and the kernel of `X → V / Z` has dimension at most `dim Z`, then
+`dim (Z + Φ(Y)) ≥ dim Y`. By rank–nullity, `dim (Z + Φ(Y)) = dim Z + dim Y - dim K` where `K` is
+the kernel on `Y`, and `dim K ≤ dim Z`. This is the dimension count in Rado's condition. -/
 theorem finrank_le_finrank_sup_map_of_kernel_le
     [FiniteDimensional K Q] [FiniteDimensional K V]
     (Φ : Q →ₗ[K] V) (Z : Submodule K V) {Y X : Submodule K Q}
@@ -100,17 +124,16 @@ theorem finrank_le_finrank_sup_map_of_kernel_le
   change Module.finrank K Y ≤ Module.finrank K S
   omega
 
-/-- A basis is compatible with a reach filtration when the vectors of reach
-at least `β` span exactly the source space `X β`. -/
+/-- The basis `b` with reaches `r` is compatible with the filtration `X` when, for every `β`,
+`X β` is spanned by the basis vectors of reach at least `β`. -/
 def CompatibleWithReach [LinearOrder Λ] (b : Basis ι K Q) (r : ι → Λ)
     (X : Λ → Submodule K Q) : Prop :=
   ∀ β, X β = span K (b '' {i | β ≤ r i})
 
-/-- **D-22, finite-range affine Height--Rado step.**  The theorem only uses
-the kernel budget at heights
-which actually occur as reaches of basis vectors.  This finite-range form is
-the useful interface when the ambient target is not finite-dimensional: only
-those finitely many target directions need to be localized. -/
+/-- **Rado's theorem for affine choices.** Let `b` be a finite basis of `Q` compatible with
+the reach filtration `X`. If `dim ker Φ̂_{r i} ≤ dim Z (r i)` for every `i`, then one can choose
+linearly independent `ℓ_i ∈ Φ (b i) + Z (r i)`. Only the levels that occur as reaches are
+used. -/
 theorem hasIndependentTransversal_affineAccess_of_reach_budget
     [LinearOrder Λ] [Fintype ι]
     [FiniteDimensional K Q] [FiniteDimensional K V]
@@ -148,7 +171,7 @@ theorem hasIndependentTransversal_affineAccess_of_reach_budget
         rw [hcompat]; exact span_mono (Set.image_mono fun i hi => hmin i hi)) (hbudget i₀)
     _ ≤ Module.finrank K F := Submodule.finrank_mono (sup_le hdir himage)
 
-/-- All-height wrapper for the finite-range affine Height--Rado theorem. -/
+/-- Rado's theorem for affine choices, with the kernel bound assumed at every level. -/
 theorem hasIndependentTransversal_affineAccess
     [LinearOrder Λ] [Fintype ι]
     [FiniteDimensional K Q] [FiniteDimensional K V]
@@ -162,8 +185,8 @@ theorem hasIndependentTransversal_affineAccess
   hasIndependentTransversal_affineAccess_of_reach_budget
     Φ X Z b r hcompat (fun i ↦ hbudget (r i))
 
-/-- The same criterion packaged as an injective linear realization on the
-source basis. -/
+/-- Under the kernel bound at every level there is an injective linear map `L : Q → V` with
+`L (b i) ∈ Φ (b i) + Z (r i)` for every `i`. -/
 theorem hasInjectiveRealization_affineAccess
     [LinearOrder Λ] [Fintype ι]
     [FiniteDimensional K Q] [FiniteDimensional K V]
@@ -177,7 +200,8 @@ theorem hasInjectiveRealization_affineAccess
   (FiniteRado.hasInjectiveRealization_iff b _).2 <| (FiniteRado.finite_linear_rado _).1
     (hasIndependentTransversal_affineAccess Φ X Z b r hcompat hbudget)
 
-/-- Reach-only budget form of the injective-realization theorem. -/
+/-- Under the kernel bound at the reaches of the basis vectors there is an injective linear
+map `L : Q → V` with `L (b i) ∈ Φ (b i) + Z (r i)` for every `i`. -/
 theorem hasInjectiveRealization_affineAccess_of_reach_budget
     [LinearOrder Λ] [Fintype ι]
     [FiniteDimensional K Q] [FiniteDimensional K V]
@@ -192,16 +216,12 @@ theorem hasInjectiveRealization_affineAccess_of_reach_budget
   (FiniteRado.hasInjectiveRealization_iff b _).2 <| (FiniteRado.finite_linear_rado _).1
     (hasIndependentTransversal_affineAccess_of_reach_budget Φ X Z b r hcompat hbudget)
 
-/-- **Target-local affine Height--Rado.**  A finite source basis only uses
-finitely many target directions, even when the ambient target space is
-infinite-dimensional.  At each realized reach choose a finite-dimensional
-piece of the corresponding direction large enough for that reach's residue
-kernel.  The span of those pieces together with `range Φ` is a common
-finite-dimensional target in which the ordinary finite Rado theorem applies.
-
-The hypothesis is cardinal-valued, so this theorem composes directly with
-ambient room invariants.  No finite-dimensionality assumption is made on `V`.
--/
+/-- **Rado's theorem for affine choices, infinite-dimensional target.** For a finite basis
+of a finite-dimensional `Q` compatible with `X`, if `dim ker Φ̂_{r i} ≤ dim Z (r i)` (as
+cardinals) for every `i`, then there is an injective linear map `L : Q → V` with
+`L (b i) ∈ Φ (b i) + Z (r i)` for every `i`. No finiteness is assumed on `V` or on the `Z β`:
+a finite basis needs only finitely many target directions, so the problem can be moved into a
+finite-dimensional subspace of `V`. -/
 theorem hasInjectiveRealization_affineAccess_of_rank_reach_budget
     {Q₀ V₀ : Type v}
     [AddCommGroup Q₀] [Module K Q₀]
@@ -217,6 +237,7 @@ theorem hasInjectiveRealization_affineAccess_of_rank_reach_budget
           Module.rank K (Z (r i))) :
     FiniteRado.HasInjectiveRealization b (affineAccess Φ Z b r) := by
   classical
+  -- Step 1: for each `i`, a subspace `W i ≤ Z (r i)` with `dim W i = dim ker Φ̂_{r i}`.
   let n : ι → ℕ := fun i ↦
     Module.finrank K (LinearMap.ker (residueMap Φ X Z (r i)))
   have hn : ∀ i, (n i : Cardinal) ≤ Module.rank K (Z (r i)) := fun i ↦ by
@@ -235,6 +256,8 @@ theorem hasInjectiveRealization_affineAccess_of_rank_reach_budget
     exact (f i x).2
   have hWrank : ∀ i, Module.finrank K (W i) = n i := fun i ↦
     (LinearMap.finrank_range_of_inj (hfV i)).trans (by simp)
+  -- Step 2: the finite-dimensional directions `Z₀ β ≤ Z β`, spanned by the `W i` with
+  -- `r i = β`, and the finite-dimensional target `V' = range Φ + Σ W i`.
   let Z₀ : Λ → Submodule K V₀ := fun β ↦
     ⨆ i : ι, if r i = β then W i else ⊥
   have hZ₀Z : ∀ β, Z₀ β ≤ Z β := fun β ↦ iSup_le fun i ↦ by
@@ -252,6 +275,8 @@ theorem hasInjectiveRealization_affineAccess_of_rank_reach_budget
     rw [← Submodule.finrank_map_subtype_eq V' (W₁ i), ← hWrank i,
       show (W₁ i).map V'.subtype = W i from
         (Submodule.map_comap_subtype _ _).trans (inf_eq_right.2 (hWV' i))]
+  -- Step 3: the kernel bound still holds inside `V'`, where the finite-dimensional theorem
+  -- applies.
   let kerInclusion : ∀ i,
       LinearMap.ker (residueMap Φ₀ X Z₁ (r i)) →ₗ[K]
         LinearMap.ker (residueMap Φ X Z (r i)) := fun i ↦
@@ -268,14 +293,15 @@ theorem hasInjectiveRealization_affineAccess_of_rank_reach_budget
   let : FiniteDimensional K V' := by
     dsimp only [V']
     infer_instance
+  -- Step 4: an injective realization into `V'` is one into `V₀`.
   obtain ⟨L₀, hL₀, hL₀access⟩ :=
     hasInjectiveRealization_affineAccess_of_reach_budget
       Φ₀ X Z₁ b r hcompat hlocalBudget
   exact ⟨V'.subtype.comp L₀, Subtype.val_injective.comp hL₀,
     fun i ↦ hZ₀Z (r i) (hL₀access i)⟩
 
-/-- Cardinal-rank form of the affine Height--Rado theorem.  This is the form
-which composes directly with the room--kernel invariant. -/
+/-- Rado's theorem for affine choices with the kernel bound stated with cardinal dimensions,
+for finite-dimensional `Q` and `V`; this is the form used with the room–kernel inequality. -/
 theorem hasInjectiveRealization_affineAccess_of_rank_budget
     {Q₀ V₀ : Type v}
     [AddCommGroup Q₀] [Module K Q₀]
@@ -292,10 +318,8 @@ theorem hasInjectiveRealization_affineAccess_of_rank_budget
   hasInjectiveRealization_affineAccess Φ X Z b r hcompat fun β ↦ by
     simpa only [← Module.finrank_eq_rank, Nat.cast_le] using hbudget β
 
-/-- A linear realization of all basis access sets differs from the feasible
-base map by an element of `Z β` on the whole compatible reach space `X β`.
-This is the all-vector height rewrite: it upgrades basiswise access to every
-linear combination in the filtration level. -/
+/-- If `L (b i) ∈ Φ (b i) + Z (r i)` for every basis vector and `Z` is nested, then
+`L q - Φ q ∈ Z β` for every `q ∈ X β`: the condition on basis vectors passes to all of `X β`. -/
 theorem sub_mem_direction_of_compatible
     [LinearOrder Λ]
     (Φ L : Q →ₗ[K] V) (X : Λ → Submodule K Q)
@@ -314,10 +338,8 @@ theorem sub_mem_direction_of_compatible
   · intro a x _ hx
     simpa only [map_smul, smul_sub] using (Z β).smul_mem a hx
 
-/-- Basiswise membership in a nested target filtration extends to every vector
-in the corresponding compatible source filtration.  This is the linear-span
-bridge used to turn basiswise height-cell choices into a genuinely feasible
-base map on all of `X β`. -/
+/-- If `L (b i) ∈ Y (r i)` for every basis vector and `Y` is nested, then `L q ∈ Y β` for every
+`q ∈ X β`. -/
 theorem map_mem_of_compatible
     [LinearOrder Λ]
     (L : Q →ₗ[K] V) (X : Λ → Submodule K Q)
@@ -336,8 +358,9 @@ theorem map_mem_of_compatible
   · intro a x _ hx
     simpa only [map_smul] using (Y β).smul_mem a hx
 
-/-- Necessity in the abstract Height--Rado theorem.  An injective realization
-embeds every forced-residue kernel into the corresponding target direction. -/
+/-- The kernel bound is necessary: if an injective `L` has `L (b i) ∈ Φ (b i) + Z (r i)` for
+every `i` and `Z` is nested, then `L` embeds `ker Φ̂_β` into `Z β`, so
+`dim ker Φ̂_β ≤ dim Z β` for every `β`. -/
 theorem kernel_budget_of_hasInjectiveRealization
     [LinearOrder Λ] [Fintype ι]
     [FiniteDimensional K Q] [FiniteDimensional K V]
@@ -361,10 +384,10 @@ theorem kernel_budget_of_hasInjectiveRealization
   exact toZ.finrank_le_finrank_of_injective fun x y h ↦
     Subtype.ext <| Subtype.ext <| hL <| congrArg Subtype.val h
 
-/-- **Finite-dimensional affine Height--Rado criterion.**  For a compatible
-reach basis and nested target directions, the room bound on every residue
-kernel is necessary and sufficient for an injective realization of all legal
-height access sets. -/
+/-- **Rado's theorem for affine choices, finite-dimensional criterion.** For a basis
+compatible with `X` and nested `Z`, there is an injective linear `L : Q → V` with
+`L (b i) ∈ Φ (b i) + Z (r i)` for every `i` if and only if `dim ker Φ̂_β ≤ dim Z β` for every
+`β`. -/
 theorem hasInjectiveRealization_affineAccess_iff
     [LinearOrder Λ] [Fintype ι]
     [FiniteDimensional K Q] [FiniteDimensional K V]

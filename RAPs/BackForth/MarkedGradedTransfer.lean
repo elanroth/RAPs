@@ -1,19 +1,43 @@
+/-
+Copyright (c) 2026 Elan Roth. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Elan Roth
+-/
 import RAPs.BackForth.MarkedCorrection
 import Ulm.Pure
 
 /-!
-# Transfer of marked-graded invariants across a finite height equivalence
+# Transfer of marked-graded invariants along a height-preserving isomorphism
 
-This module formalizes the finite-mark transfer used in ACM Lemma 1.3.  It is
-deliberately separated into four checkable layers:
+Let `G` and `H` be abelian `p`-groups with `P_γ = G[p] ∩ p^γ G`, and let `φ : F ≅ E` be an
+isomorphism between subgroups `F ≤ G` and `E ≤ H` that is height preserving below `θ`: for
+every `x ∈ F`, either `h(φ x) = h(x) < θ`, or `h(x) ≥ θ` and `h(φ x) ≥ θ`. This is the height
+condition of the even and limit cases of the paper's characterization of the back-and-forth
+relations.
 
-1. the height condition preserves filtration membership through the cutoff;
-2. the induced linear map identifies the marked parts of one Ulm layer;
-3. it identifies their quotients by the successor-layer kernel; and
-4. the resulting common finite correction can be cancelled from the dimension
-   equations in `MarkedCorrection`.
+For `γ < θ`, the Ulm invariant splits as `f_γ(G) = m_γ(G,F) + c_γ(G,F)`, where
+`m_γ(G,F) = dim P_γ / (P_{γ+1} + (F ∩ P_γ))` is the marked-graded invariant and
+`c_γ(G,F)` is the dimension of the image of `F ∩ P_γ` in `P_γ / P_{γ+1}` (see
+`MarkedCorrection`). The isomorphism `φ` maps `F ∩ P_γ` onto `E ∩ P_γ` and `F ∩ P_{γ+1}` onto
+`E ∩ P_{γ+1}`, so the corrections agree, `c_γ(G,F) = c_γ(H,E)`. When `F` is finite this common
+correction is finite and can be cancelled. So the Ulm invariants of `G` and `H` at `γ` agree
+exactly when their marked-graded invariants do. This is the analogue, for the marked-graded
+invariant, of the paper's Ulm–Hill Transfer Lemma.
 
-There is no back-and-forth relation in this file.
+## Main definitions
+
+* `markedPartEquiv p F E φ θ hφ γ hγ`: the isomorphism `F ∩ P_γ(G) ≅ E ∩ P_γ(H)` induced by `φ`.
+* `markedPartLayerEquiv p F E φ θ hφ γ hγ`: the induced isomorphism between the images of
+  `F ∩ P_γ` and `E ∩ P_γ` in the Ulm layers `P_γ / P_{γ+1}`.
+
+## Main statements
+
+* `mem_ulmSubgroup_equiv_of_heightCondition`: `x ∈ p^δ G ↔ φ x ∈ p^δ H` for `δ ≤ θ`.
+* `markedCorrection_rank_eq_of_heightCondition`: `c_γ(G,F) = c_γ(H,E)` for `γ < θ`.
+* `markedGradedInvariant_eq_iff_of_finiteHeightEquiv`: for finite `F` and `γ < θ`,
+  `f_γ(G) = f_γ(H)` if and only if `m_γ(G,F) = m_γ(H,E)`.
+* `crossedInvariantInequalities_eq_of_finiteHeightEquiv`: for finite `F` and `γ < θ`, the
+  inequalities `f_γ(H) ≤ f_γ(G)` and `m_γ(G,F) ≤ m_γ(H,E)` together force both equalities.
 -/
 
 open Ordinal Cardinal
@@ -22,8 +46,8 @@ universe u
 
 variable (p : ℕ) [Fact p.Prime]
 
-/-- The ACM height disjunction preserves filtration membership at every level
-at or below its cutoff. -/
+/-- If `φ : F ≅ E` is height preserving below `θ` (`h(φ x) = h(x) < θ`, or both heights are
+at least `θ`), then `x ∈ p^δ G ↔ φ x ∈ p^δ H` for every `x ∈ F` and every `δ ≤ θ`. -/
 lemma mem_ulmSubgroup_equiv_of_heightCondition
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H) (φ : F ≃+ E)
@@ -40,8 +64,8 @@ lemma mem_ulmSubgroup_equiv_of_heightCondition
   · rw [h]
   · exact iff_of_true ((WithTop.coe_le_coe.2 hδ).trans h₁) ((WithTop.coe_le_coe.2 hδ).trans h₂)
 
-/-- The height equivalence restricted to the part of the `γ`-socle lying in the
-marked subgroup. -/
+/-- For `γ < θ`, the linear map `F ∩ P_γ(G) → E ∩ P_γ(H)`, `x ↦ φ x`, induced by an
+isomorphism `φ : F ≅ E` that is height preserving below `θ`. -/
 noncomputable def markedPartMap
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H) (φ : F ≃+ E)
@@ -97,6 +121,7 @@ noncomputable def markedPartMap
       rfl
   } : markedPartSubmodule p F γ →+ markedPartSubmodule p E γ).toZModLinearMap p
 
+/-- The map `F ∩ P_γ(G) → E ∩ P_γ(H)` induced by `φ` is bijective. -/
 theorem markedPartMap_bijective
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H) (φ : F ≃+ E)
@@ -121,8 +146,7 @@ theorem markedPartMap_bijective
     exact ⟨⟨⟨xF, hxsoc⟩, xF.2, hxsoc⟩,
       Subtype.ext (Subtype.ext (congrArg (fun z : E ↦ (z : H)) hxF))⟩
 
-/-- The induced equivalence on the marked parts before quotienting by the next
-socle layer. -/
+/-- For `γ < θ`, the isomorphism `F ∩ P_γ(G) ≅ E ∩ P_γ(H)` induced by `φ`. -/
 noncomputable def markedPartEquiv
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H) (φ : F ≃+ E)
@@ -136,9 +160,9 @@ noncomputable def markedPartEquiv
   LinearEquiv.ofBijective (markedPartMap p F E φ θ hφ γ hγ)
     (markedPartMap_bijective p F E φ θ hφ γ hγ)
 
-/-- The marked-part map preserves exactly the vectors killed by the ordinary
-Ulm quotient.  The successor level is why `γ < θ`, not merely `γ ≤ θ`, is
-needed. -/
+/-- The map `F ∩ P_γ(G) → E ∩ P_γ(H)` induced by `φ` carries `x` into `P_{γ+1}(H)` exactly when
+`x ∈ P_{γ+1}(G)`. This uses height preservation at `γ + 1`, which is why `γ < θ` is
+assumed. -/
 theorem markedPartMap_mem_layerKernel_iff
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H) (φ : F ≃+ E)
@@ -164,7 +188,8 @@ theorem markedPartMap_mem_layerKernel_iff
     (mem_ulmSubgroup_equiv_of_heightCondition p F E φ θ hφ
       (Order.succ γ) (Order.succ_le_of_lt hγ) ⟨x, x.2.1⟩).symm
 
-/-- The induced map after quotienting by the successor-layer kernel. -/
+/-- The map induced by `φ` from the image of `F ∩ P_γ(G)` in `P_γ(G) / P_{γ+1}(G)` to the
+image of `E ∩ P_γ(H)` in `P_γ(H) / P_{γ+1}(H)`. -/
 noncomputable def markedPartLayerMap
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H) (φ : F ≃+ E)
@@ -183,6 +208,7 @@ noncomputable def markedPartLayerMap
     intro x hx
     exact (markedPartMap_mem_layerKernel_iff p F E φ θ hφ γ hγ x).mpr hx)
 
+/-- The map between the images of `F ∩ P_γ` and `E ∩ P_γ` in the Ulm layers is bijective. -/
 theorem markedPartLayerMap_bijective
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H) (φ : F ≃+ E)
@@ -204,6 +230,8 @@ theorem markedPartLayerMap_bijective
     obtain ⟨x, rfl⟩ := (markedPartMap_bijective p F E φ θ hφ γ hγ).2 y
     exact ⟨Submodule.Quotient.mk x, rfl⟩
 
+/-- For `γ < θ`, the isomorphism induced by `φ` between the images of `F ∩ P_γ(G)` and
+`E ∩ P_γ(H)` in the Ulm layers `P_γ / P_{γ+1}`. -/
 noncomputable def markedPartLayerEquiv
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H) (φ : F ≃+ E)
@@ -217,8 +245,8 @@ noncomputable def markedPartLayerEquiv
   LinearEquiv.ofBijective (markedPartLayerMap p F E φ θ hφ γ hγ)
     (markedPartLayerMap_bijective p F E φ θ hφ γ hγ)
 
-/-- The two finite marked subgroups occupy linearly equivalent subspaces of the
-ordinary Ulm layer. -/
+/-- For `γ < θ`, the images of `F ∩ P_γ(G)` and `E ∩ P_γ(H)` in the Ulm layers have the same
+dimension: the corrections `c_γ(G,F)` and `c_γ(H,E)` agree. -/
 theorem markedCorrection_rank_eq_of_heightCondition
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H) (φ : F ≃+ E)
@@ -234,11 +262,10 @@ theorem markedCorrection_rank_eq_of_heightCondition
     markedCorrection_rank_eq_partLayer_rank p E γ]
   exact (markedPartLayerEquiv p F E φ θ hφ γ hγ).rank_eq
 
-/-- Finite-mark form of ACM Lemma 1.3.
-
-The height equivalence identifies the correction terms in the ordinary Ulm
-layers.  Finiteness makes the common correction cancellable in cardinal
-addition, yielding equivalence of absolute and marked-graded equality. -/
+/-- **Transfer of marked-graded invariants.** Let `F` be finite and `φ : F ≅ E` height
+preserving below `θ`. For `γ < θ`, the Ulm invariants `f_γ(G)` and `f_γ(H)` are equal if and
+only if the marked-graded invariants `m_γ(G,F)` and `m_γ(H,E)` are equal: both are obtained by
+adding the same finite correction. -/
 theorem markedGradedInvariant_eq_iff_of_finiteHeightEquiv
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H)
@@ -255,11 +282,10 @@ theorem markedGradedInvariant_eq_iff_of_finiteHeightEquiv
     ← markedCorrection_rank_eq_of_heightCondition p F E φ θ hφ γ hγ]
   exact Cardinal.add_right_inj_of_lt_aleph0 (markedCorrection_rank_lt_aleph0 p F hF γ)
 
-/-- The oppositely oriented absolute and marked inequalities collapse to
-equalities when the common marked correction is finite.
-
-This is the pointwise linear-algebra reason the crossed even package is much
-stronger than either inequality in isolation. -/
+/-- Let `F` be finite and `φ : F ≅ E` height preserving below `θ`, and let `γ < θ`. If
+`f_γ(H) ≤ f_γ(G)` and `m_γ(G,F) ≤ m_γ(H,E)`, then `f_γ(G) = f_γ(H)` and
+`m_γ(G,F) = m_γ(H,E)`: since `f_γ = m_γ + c_γ` with the same finite `c_γ` on both sides, the two
+inequalities point in opposite directions. -/
 theorem crossedInvariantInequalities_eq_of_finiteHeightEquiv
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     (F : AddSubgroup G) (E : AddSubgroup H)
