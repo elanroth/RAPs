@@ -190,7 +190,7 @@ theorem exists_root_notMem_iff (E : AddSubgroup G) (y : G) (β : Ordinal.{0}) :
   · rintro ⟨hy, hdisj⟩
     obtain ⟨w, hwβ, rfl⟩ := (mem_ulmSubgroup_succ_iff p β y).1 hy
     by_cases hwE : w ∈ E
-    · obtain ⟨z, hzP, hzE⟩ := SetLike.not_le_iff_exists.mp
+    · obtain ⟨z, hzP, hzE⟩ := IsConcreteLE.not_le_iff_exists.mp
         (hdisj.resolve_right (not_not.2 ⟨w, ⟨hwE, hwβ⟩, rfl⟩))
       refine ⟨w + z, ?_, (ulmSubgroup p β).add_mem hwβ hzP.2,
         fun h => hzE (by simpa using E.sub_mem h hwE)⟩

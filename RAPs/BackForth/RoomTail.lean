@@ -149,8 +149,12 @@ theorem roomInvariant_eq_of_markedGraded_eq_to_add_nat
         ← markedGradedInvariant_add_roomInvariant_succ p F β,
         ih (Order.succ β)
           (fun k hk ↦ by
-            simpa [Order.succ_eq_add_one, add_assoc] using hgraded (k + 1) (by omega))
-          (by simpa [Order.succ_eq_add_one, add_assoc] using hend)]
+            have h := hgraded (k + 1) (by omega)
+            rw [Nat.cast_add_one, Nat.cast_add_one_comm, ← add_assoc] at h
+            exact h)
+          (by
+            rw [Nat.cast_add_one, Nat.cast_add_one_comm, ← add_assoc] at hend
+            exact hend)]
       simpa using congrArg (· + _) (hgraded 0 n.succ_pos)
 
 /-! ### Infinite room in the countable case -/

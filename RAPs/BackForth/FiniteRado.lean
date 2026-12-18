@@ -97,7 +97,8 @@ theorem conditionOn_of_hasIndependentTransversalOn [FiniteDimensional K V]
     ⟨f i, subset_span (mem_familyUnion_of_mem i.property (hfD i (hts i.property)))⟩
   have hb : LinearIndependent K b := by
     apply LinearIndependent.of_comp (familySpan (K := K) D t).subtype
-    simpa [b, Function.comp_def] using hfind.mono (by simpa using hts)
+    have ht : LinearIndepOn K f (t : Set ι) := hfind.mono (by simpa using hts)
+    exact ht.linearIndependent
   simpa [Fintype.card_coe] using hb.fintype_card_le_finrank
 
 /-- Glue an independent family on `T` to an independent transversal of the
@@ -189,7 +190,7 @@ theorem hasIndependentTransversalOn_of_conditionOn [FiniteDimensional K V]
         refine hasIndependentTransversalOn_of_quotient (T := {i0}) (c := s.erase i0)
           (g := fun _ ↦ x) (.singleton hx0) (by simpa using hxD) (by simp) ?_ ?_
         · rw [Finset.coe_erase]
-          exact Set.union_diff_cancel (by simpa using hi0)
+          exact Set.union_sdiff_cancel (by simpa using hi0)
         rw [Set.image_singleton]
         exact ih _ (hn ▸ Finset.card_lt_card (Finset.erase_ssubset hi0)) hcond_c rfl
 
@@ -230,7 +231,8 @@ theorem hasInjectiveRealization_iff [Fintype ι] [FiniteDimensional K V]
   constructor
   · rintro ⟨L, hL, hLD⟩
     exact conditionOn_of_hasIndependentTransversalOn ⟨fun i ↦ L (b i), fun i _ ↦ hLD i,
-      by simpa using (b.linearIndependent.map_injOn L hL.injOn).linearIndepOn_univ⟩
+      by simpa [Function.comp_def] using
+        (b.linearIndependent.map_injOn L hL.injOn).linearIndepOn_univ⟩
   · intro hcond
     obtain ⟨f, hfD, hfind⟩ := hasIndependentTransversalOn_of_conditionOn hcond
     refine ⟨b.constr K f, fun x y hxy ↦ b.repr.injective ?_, fun i ↦ ?_⟩

@@ -240,7 +240,7 @@ theorem hasInjectiveRealization_affineAccess_of_rank_reach_budget
   have hZ₀Z : ∀ β, Z₀ β ≤ Z β := fun β ↦ iSup_le fun i ↦ by
     split_ifs with hi
     exacts [hi ▸ hWZ i, bot_le]
-  have hWZ₀ : ∀ i, W i ≤ Z₀ (r i) := fun i ↦ le_iSup_of_le i (if_pos rfl).ge
+  have hWZ₀ : ∀ i, W i ≤ Z₀ (r i) := fun i ↦ le_iSup_of_le i (ite_eq_left rfl).ge
   let V' : Submodule K V₀ := LinearMap.range Φ ⊔ ⨆ i : ι, W i
   let Φ₀ : Q₀ →ₗ[K] V' :=
     Φ.codRestrict V' (fun q ↦

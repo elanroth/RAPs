@@ -369,8 +369,9 @@ theorem exists_pairedAnchor_on_reach
     have hza : (z : ZMod p) = a := ZMod.intCast_zmod_cast a
     refine ⟨z • e, ?_, ?_⟩
     · rw [map_smul, ← hza, Int.cast_smul_eq_zsmul]
-      simpa only [AddSubgroup.coe_zsmul, smul_sub] using
-        (ulmSubgroup p β).zsmul_mem hs z
+      have h := (ulmSubgroup p β).zsmul_mem hs z
+      rw [smul_sub] at h
+      exact h
     · rw [map_smul, ← hza, Int.cast_smul_eq_zsmul]
       simpa only [map_zsmul, AddSubgroup.coe_zsmul, smul_sub] using
         (ulmSubgroup p β).zsmul_mem ht z

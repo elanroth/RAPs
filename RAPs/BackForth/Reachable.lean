@@ -206,6 +206,7 @@ theorem reachablePreMap_eq_mk_anchorMultipleOf (E : AddSubgroup G)
       QuotientAddGroup.mk (reachableAnchorMultipleOf p E β x e he hres) := by
   refine QuotientAddGroup.eq_iff_sub_mem.2 ⟨reachableAnchor p E β x - e,
     ⟨E.sub_mem (reachableAnchor_mem p E β x) he, ?_⟩, smul_sub ..⟩
+  show reachableAnchor p E β x - e ∈ ulmSubgroup p β
   convert (ulmSubgroup p β).sub_mem hres (reachableResidual_mem p E β x) using 1
   abel
 
@@ -513,7 +514,8 @@ theorem roomToReachableKernel_surjective (E : AddSubgroup G)
       ⟨by simp [smul_sub, hpt, ((mem_pSocleAt ..).1 u.2.1).1],
         (ulmSubgroup p β).add_mem (reachableResidual_mem p E β u) ht.2⟩⟩
   refine ⟨(roomSubmodule p E β).mkQ x, Subtype.ext ?_⟩
-  rw [roomToReachableKernel, LinearMap.codRestrict_apply, roomToReachableLinearMap_mk, ← hu]
+  change roomToReachableLinearMap p E β ((roomSubmodule p E β).mkQ x) = _
+  rw [roomToReachableLinearMap_mk, ← hu]
   refine (Submodule.Quotient.eq _).2 ⟨?_, ((reachableNum p E 0 β).sub_mem
     (roomNumToReachable p E β x).2 u.2).1⟩
   show (u : G) - _ + t - u ∈ E

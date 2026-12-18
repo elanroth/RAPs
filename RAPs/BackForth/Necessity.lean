@@ -88,7 +88,9 @@ theorem exists_roomZero_linearIndependent_response
   let y i := toG (src i)
   refine ⟨y, fun i ↦ ?_, Fintype.linearIndependent_iff.mpr fun g hg ↦
     Fintype.linearIndependent_iff.mp hlin g ?_⟩
-  · simpa using congrArg Subtype.val (C'.map_gen (Fin.natAdd n (j i)))
+  · have hm := congrArg Subtype.val (C'.map_gen (Fin.natAdd n (j i)))
+    simp at hm
+    exact hm
   have hT : ((∑ k, g k • y k : pSocleAt p 0 (G := G)) : G) ∈ tupleSubgroup a := by
     have : (roomSubmodule p (tupleSubgroup a) 0).mkQ (∑ k, g k • y k) = 0 := by
       simpa only [map_sum, map_smul] using hg
@@ -177,15 +179,16 @@ private theorem exists_room_linearIndependent_response_core
       constructor
       · have hCmul : p • (C.equiv ⟨e i, he i⟩ : G) =
             C.equiv ⟨p • e i, (tupleSubgroup b).nsmul_mem (he i) p⟩ := by
-          simpa using congrArg Subtype.val (C.equiv.toAddMonoidHom.map_nsmul ⟨e i, he i⟩ p).symm
+          simpa using congrArg Subtype.val (C.equiv.toAddMonoidHom.map_nsmul p ⟨e i, he i⟩).symm
         rw [smul_add, smul_sub, ((mem_pSocleAt p 0 _).1 (y i).2).1, hCmul, hpt i]
         abel
       · exact add_mem (hresponseEquation i ▸ hroot i) (htk i)⟩
   refine ⟨fun i ↦ (roomSubmodule p (tupleSubgroup a) lvl).mkQ (s i),
-    LinearIndependent.of_comp (roomRestriction p (tupleSubgroup a) (zero_le lvl)) ?_⟩
+    LinearIndependent.of_comp (roomRestriction p (tupleSubgroup a) (zero_le (a := lvl))) ?_⟩
   convert hyind using 2 with i
   refine (Submodule.Quotient.eq _).mpr ⟨?_, (pSocleAt p 0).sub_mem
-    (pSocleAt_antitone p (zero_le _) (s i).2) (y i).2⟩
+    (pSocleAt_antitone p zero_le (s i).2) (y i).2⟩
+  show _ ∈ tupleSubgroup a
   convert add_mem (neg_mem (C.equiv ⟨e i, he i⟩).2) (htE i) using 1
   change (y i : G) - _ + t i - y i = _
   abel
@@ -248,8 +251,8 @@ theorem exists_room_linearIndependent_response_of_selectorKernel_block
   refine ⟨c, C', fun i ↦ (mem_ulmSubgroup_add_nat_iff p (ω * alpha) k _).2 ⟨_, ?_, rfl⟩⟩
   rcases eq_or_ne alpha 0 with rfl | halpha
   · simp
-  rw [mem_ulmSubgroup_limit_iff p ((Ordinal.isSuccLimit_iff_omega0_dvd).2
-    ⟨mul_ne_zero omega0_ne_zero halpha, ⟨alpha, rfl⟩⟩)]
+  rw [mem_ulmSubgroup_limit_iff p (Ordinal.isSuccLimit_iff.2
+    ⟨mul_ne_zero omega0_ne_zero halpha, Ordinal.isSuccPrelimit_iff_omega0_dvd.2 ⟨alpha, rfl⟩⟩)]
   intro gamma hgamma
   have hm := congrArg Subtype.val (C'.map_gen (Fin.natAdd n (Fin.natAdd m i)))
   simp only [Fin.append_right] at hm
@@ -412,7 +415,8 @@ theorem exists_tupleIsoMap_oddFloorBelowCap_of_BFRel
       refine ⟨C, fun gamma hgamma ↦ ?_⟩
       obtain ⟨k, rfl⟩ := lt_omega0.1 (by simpa using hgamma)
       exact hnat k
-  | succ alpha ih =>
+  | add_one alpha ih =>
+      rw [← Order.succ_eq_add_one alpha] at h ⊢
       obtain ⟨C⟩ := tupleIsoMap_of_BFRel p (2 * (Order.succ alpha) + 1) h
       refine ⟨C, fun gamma hgamma ↦ ?_⟩
       rw [Ordinal.mul_succ] at hgamma h
@@ -474,7 +478,8 @@ theorem exists_swappedTupleIsoMap_floorBelowBase_of_BFRel_evenBoundary
   | zero =>
       obtain ⟨D⟩ := tupleIsoMap_of_BFRel p 0 (by simpa using h)
       exact ⟨D.symm, by simp⟩
-  | succ alpha _ih =>
+  | add_one alpha _ih =>
+      rw [← Order.succ_eq_add_one alpha] at h ⊢
       have hswap : BFRel (G := H) (H := G) p (2 * alpha + 1) n b a := by
         apply BFRel_swap_of_succ p
         rwa [Order.succ_eq_add_one, add_assoc, one_add_one_eq_two, ← Ordinal.mul_succ]
@@ -584,7 +589,7 @@ theorem ulmSubgroup_nat_ne_bot_of_BFRel_one
     (h : BFRel p 1 n a b) (k : ℕ)
     (hne : ulmSubgroup p (k : Ordinal.{0}) (G := H) ≠ ⊥) :
     ulmSubgroup p (k : Ordinal.{0}) (G := G) ≠ ⊥ := by
-  obtain ⟨x, hx, hx0⟩ := SetLike.exists_of_lt (bot_lt_iff_ne_bot.mpr hne)
+  obtain ⟨x, hx, hx0⟩ := IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hne)
   obtain ⟨y, rfl⟩ := (mem_ulmSubgroup_nat_iff p k x).1 hx
   rw [AddSubgroup.mem_bot] at hx0
   obtain ⟨c, ⟨C⟩⟩ :=
@@ -615,7 +620,7 @@ theorem ulmSubgroup_ne_bot_of_BFRel_odd
     (hgamma : gamma < ω * alpha + ω)
     (hne : ulmSubgroup p gamma (G := H) ≠ ⊥) :
     ulmSubgroup p gamma (G := G) ≠ ⊥ := by
-  obtain ⟨x, hx, hx0⟩ := SetLike.exists_of_lt (bot_lt_iff_ne_bot.mpr hne)
+  obtain ⟨x, hx, hx0⟩ := IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hne)
   rw [AddSubgroup.mem_bot] at hx0
   intro hbot
   have hstep : BFRel p (Order.succ (2 * alpha)) n a b := h
@@ -638,8 +643,8 @@ theorem ulmSubgroup_ne_bot_of_BFRel_odd
   have hroot : (C.equiv (e 1) : G) ∈ ulmSubgroup p (ω * alpha) := by
     rcases eq_or_ne alpha 0 with rfl | halpha
     · simp
-    rw [mem_ulmSubgroup_limit_iff p (Ordinal.isSuccLimit_iff_omega0_dvd.2
-      ⟨mul_ne_zero omega0_ne_zero halpha, ⟨alpha, rfl⟩⟩)]
+    rw [mem_ulmSubgroup_limit_iff p (Ordinal.isSuccLimit_iff.2
+      ⟨mul_ne_zero omega0_ne_zero halpha, Ordinal.isSuccPrelimit_iff_omega0_dvd.2 ⟨alpha, rfl⟩⟩)]
     exact fun eta heta ↦ hfloor eta heta (e 1) (ulmSubgroup_antitone p heta.le hybase)
   have hmem : (C.equiv (e 0) : G) ∈ ulmSubgroup p (ω * alpha + k) :=
     (mem_ulmSubgroup_add_nat_iff p _ k _).2 ⟨_, hroot, by
@@ -896,18 +901,18 @@ private lemma exists_nat_response {n m k : ℕ} {a : Fin n → G} {b : Fin n →
   let Φ := pSocleZeroMap p C.equiv.toAddMonoidHom
   have hΦ i : Φ (responseSocleGen i) = challengeSocleGen i := Subtype.ext (hmap i)
   have hincludeY i : includeResponse (responseSocleGen i) =
-      pSocleRestriction p (zero_le _) (y i) := rfl
+      pSocleRestriction p zero_le (y i) := rfl
   have hincludeX i : includeChallenge (challengeSocleGen i) =
-      pSocleRestriction p (zero_le _) (x i) := rfl
+      pSocleRestriction p zero_le (x i) := rfl
   refine ⟨m + m, c, d, C, y, heightFloorAt_of_heights (α := 0) p C (by simpa using heights)
     _ (by simp [Order.succ_eq_add_one]),
     fun g ↦ ⟨(∑ j, g j • responseSocleGen j :), ?_, ?_⟩⟩
   · have : includeResponse (∑ j, g j • responseSocleGen j) =
-        pSocleRestriction p (zero_le _) (∑ j, g j • y j) := by
+        pSocleRestriction p zero_le (∑ j, g j • y j) := by
       simp only [map_sum, map_smul, hincludeY]
     exact congrArg Subtype.val this
   · have : includeChallenge (Φ (∑ j, g j • responseSocleGen j)) =
-        pSocleRestriction p (zero_le _) (∑ j, g j • x j) := by
+        pSocleRestriction p zero_le (∑ j, g j • x j) := by
       simp only [map_sum, map_smul, hΦ, hincludeX]
     exact congrArg Subtype.val this
 
@@ -1023,19 +1028,19 @@ theorem exists_ulmQuotient_linearIndependent_response_block
   let Φ := pSocleZeroMap p C.equiv.toAddMonoidHom
   have hΦ i : Φ (responseSocleGen i) = challengeSocleGen i := Subtype.ext (hmap i)
   have hincludeY i : includeResponse (responseSocleGen i) =
-      pSocleRestriction p (zero_le _) (y i) := rfl
+      pSocleRestriction p zero_le (y i) := rfl
   have hincludeX i : includeChallenge (challengeSocleGen i) =
-      pSocleRestriction p (zero_le _) (x i) := rfl
+      pSocleRestriction p zero_le (x i) := rfl
   refine ⟨fun i ↦ (ulmDenSubmodule p (ω * delta + k)).mkQ (y i),
     Fintype.linearIndependent_iff.mpr fun g hg i ↦ Fintype.linearIndependent_iff.mp hv g ?_ i⟩
   have hq : (ulmDenSubmodule p (ω * delta + k)).mkQ (∑ j, g j • y j) = 0 := by
     simpa only [map_sum, map_smul] using hg
   have hy := (Submodule.Quotient.mk_eq_zero (ulmDenSubmodule p (ω * delta + k))).1 hq
   have hresponseSum : includeResponse (∑ j, g j • responseSocleGen j) =
-      pSocleRestriction p (zero_le _) (∑ j, g j • y j) := by
+      pSocleRestriction p zero_le (∑ j, g j • y j) := by
     simp only [map_sum, map_smul, hincludeY]
   have himage : includeChallenge (Φ (∑ j, g j • responseSocleGen j)) =
-      pSocleRestriction p (zero_le _) (∑ j, g j • x j) := by
+      pSocleRestriction p zero_le (∑ j, g j • x j) := by
     simp only [map_sum, map_smul, hΦ, hincludeX]
   have hxs : ((∑ j, g j • x j : pSocleAt p _) : H) ∈
       pSocleAt p (Order.succ (ω * delta + k)) :=
@@ -1586,9 +1591,13 @@ theorem exists_finiteSource_embedding_of_BFRel_one
   have hfMarked : Function.Injective fMarked := fun _ _ hxy ↦ Subtype.ext (hfAmbient hxy)
   have hgen : ∀ i : Fin n,
       fMarked ⟨b i, AddSubgroup.subset_closure (Set.mem_range_self i)⟩ = a i := fun i ↦ by
-    simpa using congrArg Subtype.val (C'.map_gen (i.castAdd (Fintype.card H)))
+    have hm := congrArg Subtype.val (C'.map_gen (i.castAdd (Fintype.card H)))
+    simp at hm
+    exact hm
   exact ⟨f, TupleIsoMap.ofInjectiveOnGenerators fMarked hfMarked hgen,
-    fun _ _ hxy ↦ Subtype.ext <| hfAmbient <| by simpa [f] using congrArg Subtype.val hxy,
+    fun _ _ hxy ↦ Subtype.ext <| hfAmbient <| by
+      have h := congrArg Subtype.val hxy
+      exact h,
     fun γ x hx ↦ map_ulmSubgroup_le p fAmbient γ ⟨(x : H), hx, rfl⟩,
     fun x ↦ (TupleIsoMap.ofInjectiveOnGenerators_apply fMarked hfMarked hgen x).symm⟩
 

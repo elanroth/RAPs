@@ -262,7 +262,7 @@ theorem KernelRoomBudgetAt.of_ulmSubgroup_le
   rw [KernelRoomBudgetAt, hroom, (jumpKernelInvariant_eq_zero_iff p φ hsucc hβ).mpr
     (jumpMap_injective_of_source_subsingleton p φ hsucc hβ
       (jumpSpace_subsingleton_of_ulmSubgroup_le p F β htail)), zero_add]
-  exact zero_le _
+  exact zero_le
 
 /-- A stage carrying the quantitative room--kernel invariant rather than the
 refuted old local survival package. -/

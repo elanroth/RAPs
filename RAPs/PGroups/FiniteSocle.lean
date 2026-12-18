@@ -197,7 +197,7 @@ theorem coherent_root_chain_mem_ulmSubgroup
   intro α
   induction α using Ordinal.limitRecOn with
   | zero => simp
-  | succ α ih => exact fun n => (mem_ulmSubgroup_succ_iff p α _).2 ⟨_, ih (n + 1), hstep n⟩
+  | add_one α ih => exact fun n => (mem_ulmSubgroup_succ_iff p α _).2 ⟨_, ih (n + 1), hstep n⟩
   | limit o ho IH => exact fun n => (mem_ulmSubgroup_limit_iff p ho _).2 fun β hβ => IH β hβ n
 
 /-- **Finite socle theorem.** A reduced primary abelian `p`-group with finite

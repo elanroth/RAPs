@@ -188,7 +188,7 @@ theorem exists_challenge_basis_compatibleWithReach
   refine ⟨s, b, hs, r, fun β ↦ ?_⟩
   obtain ⟨I, hI⟩ := hb β
   obtain rfl : I = {i | β ≤ r i} := Set.ext fun i ↦ by
-    rw [Set.mem_setOf_eq, ← hr, ← hI, b.self_mem_span_image]
+    rw [Set.mem_ofPred_eq, ← hr, ← hI, b.self_mem_span_image]
   exact hI.symm
 
 end AmbientReachBasis
@@ -431,6 +431,7 @@ theorem challengeHeightCellReachMap_basis
       challengeTargetAtLevel p φ hfloor b r hcompat hβi := by
   apply reachableToRoomZeroLinearMap_injective p E β
   simp [challengeHeightCellReachMap, challengeTargetAtLevel, reachableRestriction_toRoomZero]
+  exact challengeHeightCellBaseMap_basis p φ hfloor b r hcompat i
 
 /-- Transporting the concrete local basis vector back through the ambient
 reachable equivalence gives its restricted source class. -/
@@ -464,8 +465,8 @@ theorem challengeHeightCellJumpMap_basis
       challengeSelectorMap p φ hfloor (D := D) β
         ⟨b i, challengeReach_antitone p F D hβi
           (challengeBasis_mem_reach p b r hcompat i)⟩ := by
-  rw [challengeHeightCellJumpMap, LinearMap.comp_apply, challengeHeightCellReachMap_basis,
-    challengeSelectorMap, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [challengeHeightCellJumpMap.eq_def, LinearMap.comp_apply, challengeHeightCellReachMap_basis,
+    challengeSelectorMap.eq_def, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
     challengeSourceEquiv_symm_basis]
   exact challengeTargetAtLevel_residue p φ hfloor b r hcompat hβi
 
@@ -501,9 +502,11 @@ theorem ker_challengeResidue_eq_ker_jump
       LinearMap.ker
         (challengeHeightCellJumpMap p φ hfloor b r hcompat β) := by
   ext q
-  rw [LinearMap.mem_ker, LinearMap.mem_ker, challengeHeightCellJumpMap, LinearMap.comp_apply,
-    ← reachableToRoomZero_mem_roomSubspace_iff]
-  exact (Submodule.Quotient.mk_eq_zero _).trans (by simp [challengeHeightCellReachMap])
+  rw [LinearMap.mem_ker, LinearMap.mem_ker, challengeHeightCellJumpMap.eq_def,
+    LinearMap.comp_apply, ← reachableToRoomZero_mem_roomSubspace_iff]
+  exact (Submodule.Quotient.mk_eq_zero _).trans (by
+    simp [challengeHeightCellReachMap]
+    exact Iff.rfl)
 
 /-- Send a vector in the local selector kernel to the same ambient reachable
 class in the global selector kernel. -/

@@ -153,7 +153,9 @@ private noncomputable def overhangBoundaryHom (E : AddSubgroup G) (β : Ordinal.
     hillSubmodule p E β →+ overhangMarkOnlyQuotient p E β where
   toFun s := QuotientAddGroup.mk (overhangBoundaryNum p E β s)
   map_zero' := QuotientAddGroup.eq.mpr <| by
-    simpa using overhangBoundaryNum_spec p E β 0 (zero_mem E) (zero_mem _) (by simp)
+    have h := overhangBoundaryNum_spec p E β 0 (zero_mem E) (zero_mem _) (by simp)
+    simp at h ⊢
+    exact h
   map_add' s r := by
     have h := overhangBoundaryNum_spec p E β (s + r)
       (add_mem (overhangDecomposition_mark_mem p E β s) (overhangDecomposition_mark_mem p E β r))

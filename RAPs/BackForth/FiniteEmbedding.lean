@@ -289,12 +289,11 @@ noncomputable def ulmStageAtOfInjectiveMap
       hφ_succ := ?_
       hφ_succSucc := ?_ }
   · intro x
-    simpa [e, raw, R] using hpres α hα x
+    exact hpres α hα x
   · intro x
-    simpa [e, raw, R] using hpres (Order.succ α) hαsucc x
+    exact hpres (Order.succ α) hαsucc x
   · intro x
-    simpa [e, raw, R] using
-      hpres (Order.succ (Order.succ α)) hαsuccSucc x
+    exact hpres (Order.succ (Order.succ α)) hαsuccSucc x
 
 /-- Kaplansky target selection for an injective finite map that preserves
 heights only below a cutoff.  At a low exact height `α`, the old map is
@@ -321,10 +320,8 @@ theorem exists_kaplanskyTarget_of_heightPresBelow
         (AddMonoidHom.range ((⊤ : AddSubgroup A).subtype.comp φ)) w := by
   let s := ulmStageAtOfInjectiveMap p hHfinite φ hφinj hpres hα hαsucc hαsuccSucc
   by_cases hcaseII : p • x ∈ ulmSubgroup p (Order.succ (Order.succ α)) (G := B)
-  · simpa [s, ulmStageAtOfInjectiveMap] using
-      exists_kaplanskyTarget_caseII p s hinv hpxH hxα hxSucc hxProper hcaseII
-  · simpa [s, ulmStageAtOfInjectiveMap] using
-      exists_kaplanskyTarget_caseI p s hpxH hxα hxSucc hxProper hpxMax hcaseII
+  · exact exists_kaplanskyTarget_caseII p s hinv hpxH hxα hxSucc hxProper hcaseII
+  · exact exists_kaplanskyTarget_caseI p s hpxH hxα hxSucc hxProper hpxMax hcaseII
 
 /-- Kaplansky target selection with standard-Hill supply in place of ambient
 Ulm equality.  The no-gap branch is unchanged.  In the gap branch, subtracting
@@ -378,11 +375,10 @@ theorem exists_kaplanskyTarget_of_heightPresBelow_of_hill
       ((rank_pos_iff_nontrivial (R := ZMod p)).2 ((hillQuotient_nontrivial_iff p H α).2
         fun hle ↦ (isProper_iff_notMem_sup p H q α hqα hqSucc).1 hqProper (hle hqP))).trans_le
         hhill
-    simpa [s, ulmStageAtOfInjectiveMap] using exists_proper_root_of_hillInvariant_pos p s.B _ α
+    exact exists_proper_root_of_hillInvariant_pos p s.B _ α
       (ulmSubgroup_antitone p (Order.le_succ _) ((s.hφ_succSucc ⟨_, hpxH⟩).mp hcaseII))
       htargetPos
-  · simpa [s, ulmStageAtOfInjectiveMap] using
-      exists_kaplanskyTarget_caseI p s hpxH hxα hxSucc hxProper hpxMax hcaseII
+  · exact exists_kaplanskyTarget_caseI p s hpxH hxα hxSucc hxProper hpxMax hcaseII
 
 /-- The one-sided normal-form height calculation at one specified filtration
 level.  Only the height floor at the queried level is used.  This local form

@@ -40,7 +40,7 @@ theorem tupleSubgroup_finite (hG : IsPrimaryPGroup p G) (a : Fin n → G) :
     Set.Finite (tupleSubgroup a : Set G) := by
   have : AddGroup.FG (tupleSubgroup a) := (AddGroup.fg_iff_addSubgroup_fg _).2
     ((AddSubgroup.fg_iff _).2 ⟨_, rfl, Set.finite_range a⟩)
-  have := AddCommGroup.finite_of_fg_torsion (G := tupleSubgroup a) fun x ↦
+  have := AddCommGroup.finite_of_fg_isAddTorsion (G := tupleSubgroup a) fun x ↦
     let ⟨k, hk⟩ := hG x
     isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨p ^ k, pow_pos hp.out.pos k, Subtype.ext hk⟩
   exact Set.finite_coe_iff.mp inferInstance
@@ -228,6 +228,9 @@ theorem TupleIsoMap.append_left_equiv_apply_eq
       (AddSubgroup.inclusion (tupleSubgroup_le_append_left b d))) ?_) x
   rintro ⟨_, _⟩ ⟨i, rfl⟩
   exact (congrArg Subtype.val (g.map_gen i)).trans
-    (by simpa using (congrArg Subtype.val (g'.map_gen (i.castAdd m))).symm)
+    (by
+      have h := (congrArg Subtype.val (g'.map_gen (i.castAdd m))).symm
+      simp at h
+      exact h)
 
 end Tuples

@@ -207,11 +207,11 @@ theorem exists_evenFiniteTupleOddCoreData_of_highMap
   let y : D := forward.equiv.symm x
   have hybase : (y : H) ∈ ulmSubgroup p (ω * α) (G := H) := by
     rw [mem_ulmSubgroup_iff_le_ulmHeight]
-    simpa [reverse, TupleIsoMap.symm, y] using hhigh.2
+    simpa [reverse, y] using hhigh.2
   let yhi : Dhi := ⟨y, AddSubgroup.mem_sup_right ⟨y.property, hybase⟩⟩
   have hmap : (M.map yhi : G) = x :=
     (hfhi yhi).symm.trans (congrArg Subtype.val (forward.equiv.apply_symm_apply x))
-  simpa [hmap, reverse, TupleIsoMap.symm, yhi, y] using M.reverse_floor yhi
+  simpa [hmap, reverse, yhi, y] using M.reverse_floor yhi
 
 /-- The response element, enlarged inverse tuple isomorphism, and full odd
 height clause are unconditional consequences of current even data.  The

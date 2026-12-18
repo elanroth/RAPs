@@ -141,7 +141,7 @@ noncomputable def ofExact
           p initial current hinitial
       exact FiniteEmbedding.exists_kaplanskyTarget_of_heightPresBelow_of_hill
         p hSfinite φ hφinj hpres hγ hγsucc hγsuccSucc
-        (by simpa [current] using hcurrent)
+        hcurrent
         hpx hxγ hxSucc hxProper hpxMax
 
 end Context
@@ -297,7 +297,7 @@ theorem exists_finite_tail_cutoff
   by_contra hxcap
   have hxreach : (x : H) ∉ ulmSubgroup p (base + reach xD) (G := H) := by
     dsimp only [reach]
-    rw [dif_neg hxcap]
+    rw [dite_eq_right hxcap]
     exact Classical.choose_spec (hwitness xD hxcap)
   have hle : reach xD ≤ ∑ x : D, reach x :=
     Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ xD)
@@ -333,7 +333,7 @@ theorem exists_high_target_outside_range
     letI : Finite S := hSfinite.to_subtype
     exact Set.finite_range raw
   obtain ⟨w₂, hw₂P, hw₂out⟩ :=
-    (hPinf.diff (adjoinElem_finite (p := p) hG.primary hRfinite w₁)).nonempty
+    (hPinf.sdiff (adjoinElem_finite (p := p) hG.primary hRfinite w₁)).nonempty
   obtain ⟨hpw₂, hw₂⟩ := (mem_pSocleAt p _ w₂).1 hw₂P
   refine ⟨w₁ + w₂, by simp [smul_add, hpw₁, hpw₂], add_mem hw₁ hw₂, fun hwR ↦ hw₂out ?_⟩
   simpa using sub_mem (le_adjoinElem R w₁ hwR) (mem_adjoinElem_right R w₁)

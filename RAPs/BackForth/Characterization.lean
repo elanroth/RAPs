@@ -92,7 +92,7 @@ theorem AlgBFLimitSufficiencyAt.of_lower
   rw [BFRel_limit p α hα]
   intro β hβα
   rcases Ordinal.zero_odd_even_limit_cases β with rfl | ⟨δ, rfl⟩ | ⟨δ, rfl⟩ | hlimit
-  · exact AlgBFLimitSufficiencyAt.zero p (.inr rfl) hG hH a b ⟨C.restrict p hG hH (zero_le α)⟩
+  · exact AlgBFLimitSufficiencyAt.zero p (.inr rfl) hG hH a b ⟨C.restrict p hG hH (zero_le (a := α))⟩
   · exact hOdd δ hβα hG hH a b ⟨(C.toEven p hG hH
       ((Ordinal.succ_le_two_mul_add_one δ).trans hβα.le)).toOddData p hG hH⟩
   · exact hEven δ hβα hG hH a b ⟨C.toEven p hG hH ((Ordinal.succ_le_two_mul_add_one δ).trans

@@ -113,7 +113,7 @@ noncomputable def BFRelReverse (q : ℕ) (α : Ordinal.{0}) : BFRelation H G :=
       ∀ (m : ℕ) (c : Fin m → H), ∃ d : Fin m → G,
         BFRelReverse q α (k + m) (Fin.append b c) (Fin.append a d) := by
   unfold BFRel BFRelReverse bfRelPair
-  rw [Ordinal.limitRecOn_succ]
+  rw [Order.succ_eq_add_one, Ordinal.limitRecOn_add_one]
 
 @[simp] theorem BFRelReverse_succ
     (q : ℕ) (α : Ordinal.{0}) (k : ℕ) (b : Fin k → H) (a : Fin k → G) :
@@ -121,7 +121,7 @@ noncomputable def BFRelReverse (q : ℕ) (α : Ordinal.{0}) : BFRelation H G :=
       ∀ (m : ℕ) (d : Fin m → G), ∃ c : Fin m → H,
         BFRel q α (k + m) (Fin.append a d) (Fin.append b c) := by
   unfold BFRel BFRelReverse bfRelPair
-  rw [Ordinal.limitRecOn_succ]
+  rw [Order.succ_eq_add_one, Ordinal.limitRecOn_add_one]
 
 @[simp] theorem BFRel_limit
     (q : ℕ) (o : Ordinal.{0}) (ho : Order.IsSuccLimit o)
@@ -150,8 +150,9 @@ theorem BFRelReverse_iff_BFRel_swap (q : ℕ) (α : Ordinal.{0}) :
         BFRel (G := H) (H := G) q α k b a := by
   induction α using Ordinal.limitRecOn with
   | zero => simp
-  | succ α ih =>
+  | add_one α ih =>
       intro G H _ _ k b a
+      rw [← Order.succ_eq_add_one α]
       simp only [BFRelReverse_succ, BFRel_succ, ih]
   | limit o ho ih =>
       intro G H _ _ k b a
@@ -171,8 +172,9 @@ theorem BFRel_reindex (q : ℕ) (α : Ordinal.{0}) :
       intro G H _ _ n m a b e h
       rw [BFRel_zero] at h ⊢
       exact BFBase.reindex e h
-  | succ α ih =>
+  | add_one α ih =>
       intro G H _ _ n m a b e h
+      rw [← Order.succ_eq_add_one α] at h ⊢
       simp only [BFRel_succ, BFRelReverse_iff_BFRel_swap] at h ⊢
       intro r c
       have key : ∀ {X : Type u} (f : Fin n → X) (g : Fin r → X),
@@ -203,8 +205,9 @@ theorem BFRel_succ_self (q : ℕ) (α : Ordinal.{0}) :
       obtain ⟨d, hd⟩ := (BFRel_succ ..).1 h 0 Fin.elim0
       obtain rfl := Subsingleton.elim d Fin.elim0
       exact (BFRel_zero ..).2 (BFBase.symm (by simpa using hd))
-  | succ α ih =>
+  | add_one α ih =>
       intro G H _ _ n a b h
+      rw [← Order.succ_eq_add_one α] at h ⊢
       rw [BFRel_succ] at h ⊢
       simp only [BFRelReverse_iff_BFRel_swap] at h ⊢
       exact fun m c ↦ (h m c).imp fun d ↦ ih _ _
@@ -227,7 +230,7 @@ theorem BFRel_antitone (q : ℕ) :
   | zero =>
       intro β hβ G H _ _ n a b h
       rwa [nonpos_iff_eq_zero.mp hβ]
-  | succ α ih =>
+  | add_one α ih =>
       intro β hβ G H _ _ n a b h
       rcases hβ.eq_or_lt with rfl | hβlt
       · exact h
@@ -286,7 +289,7 @@ theorem tupleIsoMap_of_BFRel
     {G H : Type u} [AddCommGroup G] [AddCommGroup H]
     {n : ℕ} {a : Fin n → G} {b : Fin n → H}
     (h : BFRel q α n a b) : Nonempty (TupleIsoMap a b) :=
-  let ⟨φ, hφ⟩ := (BFRel_zero ..).1 (BFRel_antitone q (zero_le α) a b h)
+  let ⟨φ, hφ⟩ := (BFRel_zero ..).1 (BFRel_antitone q (zero_le (a := α)) a b h)
   ⟨.ofBase φ hφ⟩
 
 /-- A positive-rank relation answers an arbitrary finite challenge already at

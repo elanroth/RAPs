@@ -244,6 +244,7 @@ theorem heightCellReachMap_basis
       targetAtLevel p φ hfloor b r hcompat hβi := by
   apply reachableToRoomZeroLinearMap_injective p E β
   simp [heightCellReachMap, targetAtLevel, reachableRestriction_toRoomZero]
+  exact heightCellBaseMap_basis p φ hfloor b r hcompat i
 
 /-- The source reachable equivalence sends a concrete basis vector at level
 `β` to the corresponding restricted source class. -/
@@ -323,6 +324,7 @@ theorem ker_heightCellResidue_eq_ker_heightCellJump
   rw [LinearMap.mem_ker, LinearMap.mem_ker, heightCellJumpMap, LinearMap.comp_apply,
     ← reachableToRoomZero_mem_roomSubspace_iff]
   simp [HeightRado.residueMap, heightCellReachMap, Submodule.Quotient.mk_eq_zero]
+  exact Iff.rfl
 
 /-- **The missing residue-rank bridge.**  The feasible height-cell base map
 has a residue kernel of exactly the same rank as the concrete group-theoretic

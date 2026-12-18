@@ -70,7 +70,9 @@ noncomputable def markedPartMapAt {α : Ordinal.{0}}
     map_zero' := by
       apply Subtype.ext
       apply Subtype.ext
-      simp
+      change (s.e ⟨(0 : G), s.A.zero_mem⟩ : H) = 0
+      rw [show (⟨(0 : G), s.A.zero_mem⟩ : s.A) = 0 from rfl, map_zero]
+      rfl
     map_add' := by
       intro x y
       apply Subtype.ext

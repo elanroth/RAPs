@@ -133,7 +133,7 @@ open scoped Classical in
 private lemma uncaptured_empty_iff {α : Ordinal.{0}}
     (S : Stage p (A := A) (B := B) α) :
     uncaptured p S = ∅ ↔ SocleCaptured p S := by
-  simp [uncaptured, SocleCaptured, Finset.eq_empty_iff_forall_notMem, SetLike.le_def]
+  simp [uncaptured, SocleCaptured, Finset.eq_empty_iff_forall_notMem, IsConcreteLE.le_iff]
 
 open scoped Classical in
 /-- **Survival drives Phase I to completion.**
@@ -199,7 +199,7 @@ theorem exists_response {α : Ordinal.{0}} (S : Stage p (A := A) (B := B) α)
     (x : B) (hx : x ∈ pSocleAt p β (G := B)) (hxn : x ∉ S.src) :
     ∃ w : A, w ∈ pSocleAt p β (G := A) ∧ w ∉ S.tgt := by
   have h1 := (roomInvariant_ne_zero_iff p S.src β).2 fun h => hxn (h hx)
-  exact SetLike.not_le_iff_exists.1 <| (roomInvariant_ne_zero_iff p S.tgt β).1
+  exact IsConcreteLE.not_le_iff_exists.1 <| (roomInvariant_ne_zero_iff p S.tgt β).1
     fun hz => h1 (nonpos_iff_eq_zero.1 (hz ▸ S.room_dom β hw))
 
 

@@ -74,7 +74,7 @@ noncomputable def markedSocleValue (φ : F →+ E)
     have hxf0 : p • xf = 0 := Subtype.ext hx0
     calc
       p • (φ xf : A) = (φ (p • xf) : A) := by
-        exact congrArg Subtype.val (φ.map_nsmul xf p).symm
+        exact congrArg Subtype.val (φ.map_nsmul p xf).symm
       _ = 0 := by rw [hxf0, map_zero]; rfl
   · simp [ulmSubgroup_zero]
 
