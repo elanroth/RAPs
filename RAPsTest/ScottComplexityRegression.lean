@@ -1,4 +1,4 @@
-import RAPs.Scott.Classification
+import RAPs.Scott.Complexity
 
 /-!
 # Scott-classification boundary regressions
@@ -13,7 +13,7 @@ open Ordinal
 /-- The public Scott entry point carries all three exact rank cases. -/
 example {p : ℕ} [Fact p.Prime] (ξ : Ordinal.{0}) :
     ACMCharacterizationAtRank p ξ :=
-  scottClassification_backAndForth p ξ
+  scottBackAndForth_characterization p ξ
 
 /-- The target catalog preserves the recorded limit class. -/
 example (γ : Ordinal) (n : ℕ) :
