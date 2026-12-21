@@ -24,20 +24,12 @@ let $`g`$ be the map $`b_i\mapsto a_i`$, and let $`\alpha`$ be an ordinal.
 1. $`(\mathcal{A},\bar a)\le_{2\alpha+1}(\mathcal{B},\bar b)`$ if and only if
    - **(a)** $`g`$ extends to an isomorphism $`g\colon\langle\bar b\rangle\to\langle\bar a\rangle`$;
    - **(b)** $`\lambda_{\mathcal{A}}=\lambda_{\mathcal{B}}<\omega\cdot\alpha`$, or $`\omega\cdot\alpha\le\lambda_{\mathcal{B}}`$ and $`\lambda_{\mathcal{A}}\ge\min\{\lambda_{\mathcal{B}},\,\omega\cdot\alpha+\omega\}`$;
-   - **(c)** $`\dim f_\beta(\mathcal{B})=\dim f_\beta(\mathcal{A})`$ for every $`\beta<\omega\cdot\alpha`$;
-   - **(d)** for every $`\beta\in[\omega\cdot\alpha,\,\omega\cdot\alpha+\omega)`$,
-     ```math
-     \dim R_\beta(\mathcal{B},\langle\bar b\rangle)+\dim\ker\bar g_\beta\le\dim R_\beta(\mathcal{A},\langle\bar a\rangle);
-     ```
+   - **(c)** $`\dim\,f_\beta(\mathcal{B})=\dim\,f_\beta(\mathcal{A})`$ for every $`\beta<\omega\cdot\alpha`$;
+   - **(d)** for every $`\beta\in[\omega\cdot\alpha,\,\omega\cdot\alpha+\omega)`$, $`\dim\,R_\beta(\mathcal{B},\langle\bar b\rangle)+\dim\,\ker\bar g_\beta\le\dim\,R_\beta(\mathcal{A},\langle\bar a\rangle)`$;
    - **(e)** for every $`b\in\langle\bar b\rangle`$ and $`a=g(b)`$: $`h(b)=h(a)<\omega\cdot\alpha`$, or $`h(b)\ge\omega\cdot\alpha`$ and $`h(a)\ge\min\{h(b),\,\omega\cdot\alpha+\omega\}`$.
 2. $`(\mathcal{A},\bar a)\le_{2\alpha+2}(\mathcal{B},\bar b)`$ if and only if (a) and (c) hold, and
    - **(b)** $`\lambda_{\mathcal{A}}=\lambda_{\mathcal{B}}<\omega\cdot\alpha+\omega`$, or $`\lambda_{\mathcal{A}},\lambda_{\mathcal{B}}\ge\omega\cdot\alpha+\omega`$;
-   - **(d)** for every $`\beta\in[\omega\cdot\alpha,\,\omega\cdot\alpha+\omega)`$,
-     ```math
-     \dim f_\beta(\mathcal{B},\langle\bar b\rangle)\le\dim f_\beta(\mathcal{A},\langle\bar a\rangle)
-     \quad\text{and}\quad
-     \dim R_\beta(\mathcal{A},\langle\bar a\rangle)\le\dim R_\beta(\mathcal{B},\langle\bar b\rangle);
-     ```
+   - **(d)** for every $`\beta\in[\omega\cdot\alpha,\,\omega\cdot\alpha+\omega)`$, $`\dim\,f_\beta(\mathcal{B},\langle\bar b\rangle)\le\dim\,f_\beta(\mathcal{A},\langle\bar a\rangle) `$ and $`\dim\,R_\beta(\mathcal{A},\langle\bar a\rangle)\le\dim\,R_\beta(\mathcal{B},\langle\bar b\rangle)`$;
    - **(e)** for every $`b\in\langle\bar b\rangle`$ and $`a=g(b)`$: $`h(b)=h(a)<\omega\cdot\alpha+\omega`$, or $`h(b),h(a)\ge\omega\cdot\alpha+\omega`$.
 3. If $`\alpha`$ is a limit or zero, then $`(\mathcal{A},\bar a)\le_\alpha(\mathcal{B},\bar b)`$ if and only if (a) and (c) hold, and
    - **(b)** $`\lambda_{\mathcal{A}}=\lambda_{\mathcal{B}}<\omega\cdot\alpha`$, or $`\lambda_{\mathcal{A}},\lambda_{\mathcal{B}}\ge\omega\cdot\alpha`$;
@@ -60,10 +52,10 @@ $`\lambda_G=\omega\cdot\gamma+n`$ with $`n<\omega`$.
 
 1. If $`n=0`$, then $`G`$ has Scott complexity $`\Pi_{2\gamma+1}`$.
 2. If $`n\ge1`$, then
-   - **(a)** if $`\dim P_{\omega\cdot\gamma}<\aleph_0`$, then $`G`$ has Scott complexity $`\text{d-}\Sigma_{2\gamma+1}`$;
-   - **(b)** if $`\dim f_{\omega\cdot\gamma+k}(G)=\infty`$ for exactly one $`k<n`$, and $`f_{\omega\cdot\gamma+j}(G)=0`$ for every $`j<k`$, then it is $`\Pi_{2\gamma+2}`$;
-   - **(c)** if $`\dim f_{\omega\cdot\gamma+k}(G)=\infty`$ for exactly one $`k<n`$, and $`f_{\omega\cdot\gamma+j}(G)\ne0`$ for some $`j<k`$, then it is $`\text{d-}\Sigma_{2\gamma+2}`$;
-   - **(d)** if $`\dim f_{\omega\cdot\gamma+k}(G)=\infty`$ for at least two $`k<n`$, then it is $`\Pi_{2\gamma+3}`$.
+   - **(a)** if $`\dim\,P_{\omega\cdot\gamma}<\aleph_0`$, then $`G`$ has Scott complexity $`\text{d-}\Sigma_{2\gamma+1}`$;
+   - **(b)** if $`\dim\,f_{\omega\cdot\gamma+k}(G)=\infty`$ for exactly one $`k<n`$, and $`f_{\omega\cdot\gamma+j}(G)=0`$ for every $`j<k`$, then it is $`\Pi_{2\gamma+2}`$;
+   - **(c)** if $`\dim\,f_{\omega\cdot\gamma+k}(G)=\infty`$ for exactly one $`k<n`$, and $`f_{\omega\cdot\gamma+j}(G)\ne0`$ for some $`j<k`$, then it is $`\text{d-}\Sigma_{2\gamma+2}`$;
+   - **(d)** if $`\dim\,f_{\omega\cdot\gamma+k}(G)=\infty`$ for at least two $`k<n`$, then it is $`\Pi_{2\gamma+3}`$.
 
 ## Where it is in Lean
 
