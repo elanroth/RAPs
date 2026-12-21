@@ -1,126 +1,90 @@
-# RAPs: back-and-forth relations on reduced abelian `p`-groups, in Lean 4
+# RAPs: back and forth relations on reduced abelian p-groups, in Lean 4
 
-A Lean 4 / Mathlib formalization of an algebraic characterization of the back-and-forth
-relations `(A, ā) ≤_γ (B, b̄)` between tuples in countable **r**educed **a**belian
-**`p`**-groups, for every countable ordinal `γ`. It accompanies the paper *Extending
-Isomorphisms of Reduced Abelian p-Groups* and builds on a separate formalization of Ulm's
-theorem, [UlmsTheorem](https://github.com/elanroth/UlmsTheorem).
+This library proves, in Lean 4 with Mathlib, an algebraic characterization of the back and
+forth relations between tuples in countable **r**educed **a**belian **p**-groups. It
+accompanies the paper *Extending Isomorphisms of Reduced Abelian p-Groups* and builds on
+[UlmsTheorem](https://github.com/elanroth/UlmsTheorem), a formalization of Ulm's theorem.
 
-These relations are the input to computing Scott complexity: the paper uses the
-characterization to find the Scott complexity of every countable reduced abelian `p`-group,
-continuing work of Alvir, Csima and MacLean. The Scott complexity computation itself is
-not formalized here; see [What is not here](#what-is-not-here).
+[The theorem](#the-theorem) · [Scott complexity](#scott-complexity) · [Where it is in Lean](#where-it-is-in-lean) · [Checking the proofs](#checking-the-proofs) · [License](#license-and-citation)
 
-## The result
+## The theorem
 
-Let `A` and `B` be structures and `ā`, `b̄` tuples of the same length. Then
-`(A, ā) ≤_0 (B, b̄)` if the tuples satisfy the same quantifier-free formulas, and for
-`γ > 0`, `(A, ā) ≤_γ (B, b̄)` if for every `γ' < γ` and every tuple `d̄` in `B` there is a
-tuple `c̄` in `A` with `(B, b̄ d̄) ≤_γ' (A, ā c̄)`. In Lean this is `BFRel γ n a b`
-([`RAPs/BackForth/Relations.lean`](RAPs/BackForth/Relations.lean)), defined by recursion on
-`γ` with its successor and limit equations proved as `bfRel_succ` and `bfRel_limit`.
+Notation, for a countable reduced abelian $`p`$-group $`\mathcal{A}`$ (and the same for $`\mathcal{B}`$):
 
-For an abelian `p`-group `G`, write `G_β = p^β G`, `P_β = G[p] ∩ G_β`, `h(x)` for the height
-of `x`, `λ_G` for the length of `G`, and `f_G(β) = dim P_β / P_{β+1}` for the Ulm invariants.
-For a subgroup `E ≤ G` and an ordinal `β`:
+- $`G_0=\mathcal{A}`$, $`G_{\beta+1}=pG_\beta`$, and $`G_\beta=\bigcap_{\beta'<\beta}G_{\beta'}`$ at limits. The height $`h(x)`$ is the largest $`\beta`$ with $`x\in G_\beta`$, and $`h(0)=\infty`$. The length $`\lambda_{\mathcal{A}}`$ is the least $`\beta`$ with $`G_\beta=0`$.
+- $`P_\beta=\{x\in G_\beta : px=0\}`$, and $`f_\beta(\mathcal{A})=P_\beta/P_{\beta+1}`$ is the Ulm invariant. Dimensions are over $`\mathbb{Z}/p`$.
+- For a subgroup $`E`$: the Hill invariant $`f_\beta(\mathcal{A},E)=P_\beta/((E+G_{\beta+1})\cap P_\beta)`$, the room $`R_\beta(\mathcal{A},E)=P_\beta/(E\cap P_\beta)`$, and the jump space $`S_\beta(\mathcal{A},E)=(pE\cap G_{\beta+1})/p(E\cap G_\beta)`$.
+- An isomorphism $`g\colon F\to E`$ that does not lower heights below $`\beta+1`$ induces the jump map $`\bar g_\beta\colon S_\beta(\mathcal{B},F)\to S_\beta(\mathcal{A},E)`$, $`[x]\mapsto[g(x)]`$.
+- $`(\mathcal{A},\bar a)\le_0(\mathcal{B},\bar b)`$ if $`\bar a`$ and $`\bar b`$ satisfy the same quantifier-free formulas. For $`\gamma>0`$, $`(\mathcal{A},\bar a)\le_\gamma(\mathcal{B},\bar b)`$ if for every $`\gamma'<\gamma`$ and every tuple $`\bar d`$ in $`\mathcal{B}`$ there is a tuple $`\bar c`$ in $`\mathcal{A}`$ with $`(\mathcal{B},\bar b\bar d)\le_{\gamma'}(\mathcal{A},\bar a\bar c)`$.
 
-- the **room** is `R_β(G, E) = P_β / (E ∩ P_β)`;
-- the **Hill invariant** is `dim P_β / (P_β ∩ (E + G_{β+1}))`;
-- the **jump space** is `S_β(G, E) = (pE ∩ G_{β+1}) / p(E ∩ G_β)`, and an isomorphism
-  `g : F → E` between subgroups of `B` and `A` that does not lower heights below `β + 1`
-  induces the **jump map** `ḡ_β : S_β(B, F) → S_β(A, E)`.
+**Theorem.** Let $`\mathcal{A},\mathcal{B}`$ be countable reduced abelian $`p`$-groups, let
+$`\bar a`$ in $`\mathcal{A}`$ and $`\bar b`$ in $`\mathcal{B}`$ be tuples of the same length,
+let $`g`$ be the map $`b_i\mapsto a_i`$, and let $`\alpha`$ be an ordinal.
 
-> **Theorem.** Let `A`, `B` be countable reduced abelian `p`-groups, `ā`, `b̄` tuples of the
-> same length, `g` the map `b_i ↦ a_i`, and `α` an ordinal.
->
-> 1. `(A, ā) ≤_{2α+1} (B, b̄)` if and only if
->    (a) `g` extends to an isomorphism `⟨b̄⟩ → ⟨ā⟩`;
->    (b) `λ_A = λ_B < ωα`, or `ωα ≤ λ_B` and `λ_A ≥ min(λ_B, ωα + ω)`;
->    (c) `f_B(β) = f_A(β)` for every `β < ωα`;
->    (d) `dim R_β(B, ⟨b̄⟩) + dim ker ḡ_β ≤ dim R_β(A, ⟨ā⟩)` for every `β ∈ [ωα, ωα + ω)`;
->    (e) for every `b ∈ ⟨b̄⟩` and `a = g(b)`: `h(b) = h(a) < ωα`, or `h(b) ≥ ωα` and
->    `h(a) ≥ min(h(b), ωα + ω)`.
-> 2. `(A, ā) ≤_{2α+2} (B, b̄)` if and only if (a) and (c) hold as above, together with
->    (b) `λ_A = λ_B < ωα + ω`, or `ωα + ω ≤ λ_A, λ_B`;
->    (d) for every `β ∈ [ωα, ωα + ω)`, the Hill invariant of `⟨b̄⟩` in `B` is at most that of
->    `⟨ā⟩` in `A`, and `dim R_β(A, ⟨ā⟩) ≤ dim R_β(B, ⟨b̄⟩)`;
->    (e) for every `b ∈ ⟨b̄⟩` and `a = g(b)`: `h(b) = h(a) < ωα + ω`, or `h(b), h(a) ≥ ωα + ω`.
-> 3. For `α` a limit ordinal or zero, `(A, ā) ≤_α (B, b̄)` if and only if (a) and (c) hold,
->    `λ_A = λ_B < ωα` or `ωα ≤ λ_A, λ_B`, and for every `b ∈ ⟨b̄⟩` and `a = g(b)`:
->    `h(b) = h(a) < ωα`, or `h(b), h(a) ≥ ωα`.
+1. $`(\mathcal{A},\bar a)\le_{2\alpha+1}(\mathcal{B},\bar b)`$ if and only if
+   - **(a)** $`g`$ extends to an isomorphism $`g\colon\langle\bar b\rangle\to\langle\bar a\rangle`$;
+   - **(b)** $`\lambda_{\mathcal{A}}=\lambda_{\mathcal{B}}<\omega\cdot\alpha`$, or $`\omega\cdot\alpha\le\lambda_{\mathcal{B}}`$ and $`\lambda_{\mathcal{A}}\ge\min\{\lambda_{\mathcal{B}},\,\omega\cdot\alpha+\omega\}`$;
+   - **(c)** $`\dim\,f_\beta(\mathcal{B})=\dim\,f_\beta(\mathcal{A})`$ for every $`\beta<\omega\cdot\alpha`$;
+   - **(d)** for every $`\beta\in[\omega\cdot\alpha,\,\omega\cdot\alpha+\omega)`$, $`\dim\,R_\beta(\mathcal{B},\langle\bar b\rangle)+\dim\,\ker\bar g_\beta\le\dim\,R_\beta(\mathcal{A},\langle\bar a\rangle)`$;
+   - **(e)** for every $`b\in\langle\bar b\rangle`$ and $`a=g(b)`$: $`h(b)=h(a)<\omega\cdot\alpha`$, or $`h(b)\ge\omega\cdot\alpha`$ and $`h(a)\ge\min\{h(b),\,\omega\cdot\alpha+\omega\}`$.
+2. $`(\mathcal{A},\bar a)\le_{2\alpha+2}(\mathcal{B},\bar b)`$ if and only if (a) and (c) hold, and
+   - **(b)** $`\lambda_{\mathcal{A}}=\lambda_{\mathcal{B}}<\omega\cdot\alpha+\omega`$, or $`\lambda_{\mathcal{A}},\lambda_{\mathcal{B}}\ge\omega\cdot\alpha+\omega`$;
+   - **(d)** for every $`\beta\in[\omega\cdot\alpha,\,\omega\cdot\alpha+\omega)`$, $`\dim\,f_\beta(\mathcal{B},\langle\bar b\rangle)\le\dim\,f_\beta(\mathcal{A},\langle\bar a\rangle)`$ and $`\dim\,R_\beta(\mathcal{A},\langle\bar a\rangle)\le\dim\,R_\beta(\mathcal{B},\langle\bar b\rangle)`$;
+   - **(e)** for every $`b\in\langle\bar b\rangle`$ and $`a=g(b)`$: $`h(b)=h(a)<\omega\cdot\alpha+\omega`$, or $`h(b),h(a)\ge\omega\cdot\alpha+\omega`$.
+3. If $`\alpha`$ is a limit or zero, then $`(\mathcal{A},\bar a)\le_\alpha(\mathcal{B},\bar b)`$ if and only if (a) and (c) hold, and
+   - **(b)** $`\lambda_{\mathcal{A}}=\lambda_{\mathcal{B}}<\omega\cdot\alpha`$, or $`\lambda_{\mathcal{A}},\lambda_{\mathcal{B}}\ge\omega\cdot\alpha`$;
+   - **(d)** for every $`b\in\langle\bar b\rangle`$ and $`a=g(b)`$: $`h(b)=h(a)<\omega\cdot\alpha`$, or $`h(b),h(a)\ge\omega\cdot\alpha`$.
 
-Every ordinal is zero, a limit, `2α + 1` or `2α + 2`, so the three parts cover every `γ`.
-In Lean ([`RAPs/BackForth/Characterization.lean`](RAPs/BackForth/Characterization.lean)),
-for `G H : Type u` countable with `hG : IsReducedPGroup p G`, `hH : IsReducedPGroup p H`,
-and tuples `a : Fin n → G`, `b : Fin n → H`:
+Every ordinal is zero, a limit, $`2\alpha+1`$ or $`2\alpha+2`$, so the three parts cover every
+$`\gamma`$. In part 1, clause (e) makes the jump map in (d) well defined.
 
-```lean
-theorem bf_odd_iff_algebraic   : BFRel (2 * α + 1) n a b ↔ AlgBFOddCond p hG hH α a b
-theorem bf_even_iff_algebraic  : BFRel (2 * α + 2) n a b ↔ AlgBFEvenCond p hG hH α a b
-theorem bf_limit_iff_algebraic (hα : Order.IsSuccLimit α ∨ α = 0) :
-                                 BFRel α n a b ↔ AlgBFLimitCond p hG hH α a b
+This is the statement Lean proves. It differs from the paper in two places: the paper states
+the room clause of 2(d) as an equality, and it assumes $`\alpha`$ countable.
+
+## Scott complexity
+
+The paper uses the theorem to compute the Scott complexity of every countable reduced abelian
+$`p`$-group. **This theorem is not formalized: the library has no infinitary formulas or Scott
+sentences, so Lean does not check it.**
+
+**Theorem (paper).** Let $`G`$ be a countable reduced abelian $`p`$-group of length
+$`\lambda_G=\omega\cdot\gamma+n`$ with $`n<\omega`$.
+
+1. If $`n=0`$, then $`G`$ has Scott complexity $`\Pi_{2\gamma+1}`$.
+2. If $`n\ge1`$, then
+   - **(a)** if $`\dim\,P_{\omega\cdot\gamma}<\aleph_0`$, then $`G`$ has Scott complexity $`\text{d-}\Sigma_{2\gamma+1}`$;
+   - **(b)** if $`\dim\,f_{\omega\cdot\gamma+k}(G)=\infty`$ for exactly one $`k<n`$, and $`f_{\omega\cdot\gamma+j}(G)=0`$ for every $`j<k`$, then it is $`\Pi_{2\gamma+2}`$;
+   - **(c)** if $`\dim\,f_{\omega\cdot\gamma+k}(G)=\infty`$ for exactly one $`k<n`$, and $`f_{\omega\cdot\gamma+j}(G)\ne0`$ for some $`j<k`$, then it is $`\text{d-}\Sigma_{2\gamma+2}`$;
+   - **(d)** if $`\dim\,f_{\omega\cdot\gamma+k}(G)=\infty`$ for at least two $`k<n`$, then it is $`\Pi_{2\gamma+3}`$.
+
+## Where it is in Lean
+
+| Part | Theorem | Condition, one field per clause |
+|---|---|---|
+| 1 | [`bf_odd_iff_algebraic`](RAPs/BackForth/Characterization.lean) | [`AlgBFOddCondData`](RAPs/BackForth/Algebraic.lean) |
+| 2 | [`bf_even_iff_algebraic`](RAPs/BackForth/Characterization.lean) | [`AlgBFEvenCondData`](RAPs/BackForth/Algebraic.lean) |
+| 3 | [`bf_limit_iff_algebraic`](RAPs/BackForth/Characterization.lean) | [`AlgBFLimitCondData`](RAPs/BackForth/Algebraic.lean) |
+
+The relation $`(\mathcal{A},\bar a)\le_\gamma(\mathcal{B},\bar b)`$ is `BFRel γ n a b` in
+[`Relations.lean`](RAPs/BackForth/Relations.lean); the groups $`\mathcal{A},\mathcal{B}`$ are
+called `G`, `H` there. [`RAPs.lean`](RAPs.lean) prints the three theorems in full and lists
+the modules in reading order.
+
+## Checking the proofs
+
+Install Lean with [elan](https://github.com/leanprover/elan), download prebuilt Mathlib, and build:
+
+```bash
+curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
+lake exe cache get
+lake build
 ```
 
-The conditions are the structures `AlgBFOddCondData`, `AlgBFEvenCondData` and
-`AlgBFLimitCondData` in [`RAPs/BackForth/Algebraic.lean`](RAPs/BackForth/Algebraic.lean),
-one field per clause. In part 2(d) the paper states the room clause as an equality; the
-Lean condition asks only for the inequality shown above.
+The Lean version is pinned in [`lean-toolchain`](lean-toolchain). The build fails if any
+proof is incomplete, and [`RAPsTest/AxiomGate.lean`](RAPsTest/AxiomGate.lean) checks that the
+three theorems use only Lean's standard axioms. The proofs were written with the help of AI
+coding assistants; Lean's kernel checks every proof.
 
-## What to read
+## License and citation
 
-| To check | Read |
-|---|---|
-| the relation `≤_γ` | `BFBase`, `BFRel`, `bfRel_zero`, `bfRel_succ`, `bfRel_limit` in [`Relations.lean`](RAPs/BackForth/Relations.lean) |
-| room, jump space, jump map | [`JumpSpace.lean`](RAPs/BackForth/JumpSpace.lean), [`JumpMap.lean`](RAPs/BackForth/JumpMap.lean) |
-| the three conditions | [`Algebraic.lean`](RAPs/BackForth/Algebraic.lean), and [`EvenWindow.lean`](RAPs/BackForth/EvenWindow.lean) for clause 2(d) |
-| the three theorems | [`Characterization.lean`](RAPs/BackForth/Characterization.lean) |
-| `p^β G`, `P_β`, heights, Ulm and Hill invariants, length | the [UlmsTheorem](https://github.com/elanroth/UlmsTheorem) library |
-
-## Verifying
-
-1. Install Lean with [elan](https://github.com/leanprover/elan). The version is pinned in
-   `lean-toolchain`.
-2. `lake exe cache get` downloads prebuilt Mathlib.
-3. `lake build` builds the library and the tests.
-
-The build fails if any proof is incomplete. [`RAPsTest/AxiomGate.lean`](RAPsTest/AxiomGate.lean)
-records the axioms each main theorem depends on, and the build checks them against the
-expected list, Lean's three standard axioms:
-
-```
-'bf_odd_iff_algebraic' depends on axioms: [propext, Classical.choice, Quot.sound]
-```
-
-An unfinished proof would add `sorryAx` to that list and the build would stop. The other
-files in [`RAPsTest/`](RAPsTest) are regression tests: small examples that pin the
-definitions. One of them,
-[`JumpKernelCounterexample.lean`](RAPsTest/JumpKernelCounterexample.lean), gives finite
-groups in which clause 1(d) fails although the rooms and the jump spaces have equal
-dimensions, so the kernel term cannot be dropped.
-
-## What is not here
-
-- **Scott complexity.** The library proves the characterization of `≤_γ`. It does not
-  define infinitary formulas or Scott sentences and proves no Scott complexity bounds.
-- **Non-reduced groups.** Work on arbitrary countable abelian `p`-groups is in progress in
-  a pull request on this repository.
-
-## Layout
-
-| Path | Contents |
-|---|---|
-| [`RAPs.lean`](RAPs.lean) | the three theorems, a map of the modules in reading order, and the notation |
-| [`RAPs/BackForth/`](RAPs/BackForth) | tuples and the relations, the room and jump space, Rado's theorem and the finite extension arguments, sufficiency and necessity of the three conditions |
-| [`RAPs/PGroups/`](RAPs/PGroups) | a reduced `p`-group with finite socle is finite |
-| [`RAPsTest/`](RAPsTest) | the axiom check and regression tests |
-
-## How this was made
-
-The proofs were written with the help of AI coding assistants and then cleaned up for
-release. Lean's kernel checks every proof; the statements to read are the definitions and
-the three theorems listed under [What to read](#what-to-read).
-
-## Citing and license
-
-See [`CITATION.cff`](CITATION.cff). Released under the Apache 2.0 license; see
-[`LICENSE`](LICENSE).
+Apache 2.0; see [`LICENSE`](LICENSE). To cite, see [`CITATION.cff`](CITATION.cff).
