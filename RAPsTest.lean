@@ -17,6 +17,7 @@ import RAPsTest.JumpWitness
 import RAPsTest.KernelRoomRegression
 import RAPsTest.LocalFiniteEmbeddingRegression
 import RAPsTest.NonVacuityRegression
+import RAPsTest.PaperClaims
 import RAPsTest.SocleLiftRegression
 import RAPsTest.UlmRegression
 
@@ -28,6 +29,7 @@ not compiled by `lake build` and cannot fail. Every module under `RAPsTest/` mus
 above. Each test module states in its docstring which definition or theorem it pins.
 
 `RAPsTest.AxiomGate` checks that the main theorems use only the standard axioms;
+`RAPsTest.PaperClaims` checks the same for every declaration tagged with a claim of the paper;
 `RAPsTest.NonVacuityRegression`, `RAPsTest.JumpWitness` and
 `RAPsTest.JumpKernelCounterexample` check on concrete finite groups that the hypotheses
 and conditions of the main theorems are not vacuous; the other modules pin the statements
