@@ -64,6 +64,11 @@ The remark after the theorem says that in part 1, clauses (a) and (e) make `g` h
 nondecreasing below `ω·α + ω` (`odd_heights_nondecreasing`), so the jump maps `ḡ_β` of clause
 (d) are defined for every `β < ω·α + ω` (`odd_jump_map_defined`).
 
+The three parts are stated here and proved from the library's finished theorems
+(`bf_odd_iff_algebraic`, `bf_even_iff_algebraic`, `bf_limit_iff_algebraic`), so that the
+statement is available to every module that follows. The paper's own proof of them is what
+those modules walk through, from `RAPs.Paper.BF.BaseLimit` to `RAPs.Paper.BF.EvenNecessity`.
+
 ## The plan of the proof
 
 The proof shows, for every rank `γ` at once and uniformly in the groups and tuples, that the
