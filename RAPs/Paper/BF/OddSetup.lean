@@ -52,9 +52,9 @@ height goal it preserves heights below `β + 2 < ω·α`, and the Ulm–Hill Tra
 isomorphism `B ≅ A`, which carries the rooms onto each other (`short_room`); in the middle and
 long cases `P_β(A)` and `P_β(B)` have dimension `ℵ₀` for `β < ω·α` by Proposition `inf-room`
 (`socles_aleph0`, from `InducedSpaces.rank_pSocleAt_eq_aleph0`), so both rooms have dimension
-`ℵ₀` because `⟨āc̄⟩` and `⟨b̄d̄⟩` are finite (`rooms_aleph0`). So it remains to extend `g` to an isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩` that
-meets the height goal: such an extension satisfies all the goals
-(`succGoals_of_heightGoal`, `limitConditions_of_heightGoal`) and gives the relation
+`ℵ₀` because `⟨āc̄⟩` and `⟨b̄d̄⟩` are finite (`rooms_aleph0`). So it remains to extend `g` to
+an isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩` that meets the height goal: such an extension satisfies all the
+goals (`succGoals_of_heightGoal`, `limitConditions_of_heightGoal`) and gives the relation
 (`bfRel_of_heightGoal`).
 
 ## The short case
@@ -63,11 +63,12 @@ When `λ_A = λ_B < ω·α`, all Ulm invariants of `A` and `B` agree: below `ω�
 the common length on both vanish (`short_ulm_eq`); so `A ≅ B` by Ulm's theorem
 (`HillInvariants.ulm`; `short_iso`).
 Every nonzero `x ∈ ⟨b̄⟩` has height below `λ_B < ω·α`, so 1(e) gives `h(g x) = h(x)`
-(`short_heights`). Kaplansky's Exercise 38 (`BaseLimit.kaplansky_exercise_38_of_iso`) then
-extends `g` to an isomorphism `ι : B ≅ A`, an automorphism of `A` once `B` is identified with `A`
-(`short_extends`). With `c̄ = ι(d̄)` the pairs `(B, b̄d̄)` and `(A, āc̄)` are isomorphic, so
-`(B, b̄d̄) ≤_{2α} (A, āc̄)` by the remark after the definition of the relations
-(`Statement.bf_of_addEquiv`; `short_bfRel_of_iso`; assembled in `short_case_answer`).
+(`short_heights`). Identifying `B` with `A` along an isomorphism `ψ : B ≅ A`, Kaplansky's
+Exercise 38 (`BaseLimit.kaplansky_exercise_38`) extends the transported `g` to an automorphism
+`σ` of `A`, and `ι = σ ∘ ψ : B ≅ A` extends `g` (`short_extends`). With `c̄ = ι(d̄)` the pairs
+`(B, b̄d̄)` and `(A, āc̄)` are isomorphic, so `(B, b̄d̄) ≤_{2α} (A, āc̄)` by the remark after the
+definition of the relations (`Statement.bf_of_addEquiv`; `short_bfRel_of_iso`; assembled in
+`short_case_answer`).
 
 ## Notation for the middle and long cases
 
@@ -111,6 +112,9 @@ repeat private library code).
   The library's stages (`LocalFiniteEmbedding.LocalFreeClimbStage`,
   `LocalFiniteEmbedding.LocalCutoffClimbStage`) also carry height conditions, so they are not
   tagged with this sentence.
+* `thm:bf/proof-odd-middle/c04`, steps (2) and (3): the tag on `stepOneDomain` covers only the
+  definition of `B₁` in step (1). Steps (2) and (3) of the plan have no Lean statement here; they
+  are carried out in `RAPs.Paper.BF.OddRest`.
 * `thm:bf/proof-odd-middle/c02`, `thm:bf/proof-odd-middle/c03`: the plan of the middle case
   (match the order-`p` part of `D_hi` together, then the rest one element at a time). Lean
   follows the same plan in
@@ -119,11 +123,20 @@ repeat private library code).
 
 ## Claims that Lean checks by a different argument
 
-- `thm:bf/proof-odd-goals/c15`: in the short case the paper gets room equality only for the
-  answer coming from the automorphism of the short case; `succGoals_of_heightGoal` proves it for
-  every extension meeting the height goal, by telescoping the rooms along equal marked-graded
-  invariants (`AlgBFEvenStrongCondData.roomInvariant_eq_of_shortLengths`). In the middle and
-  long cases it follows the paper.
+- `thm:bf/proof-odd-goals/c04`: the paper gets the relation from the induction hypothesis at
+  `δ` (part 2); Lean calls the theorem itself (`Statement.bf_even_iff`), which the library
+  proves by its own induction.
+- `thm:bf/proof-odd-goals/c06`: the paper gets the relation from the induction hypothesis at
+  `α` (part 3); Lean calls the theorem itself (`bf_limit_iff_algebraic`), which the library
+  proves by its own induction.
+- `thm:bf/proof-odd-goals/c15`: the paper gets the relation from the induction hypothesis at
+  `δ` (part 2) or at `α` (part 3); `bfRel_of_heightGoal` calls the theorem itself (through
+  `succGoals_give_bfRel` and `limit_goals`), which the library proves by its own induction.
+  Moreover, in the short case the paper gets room equality only for the answer coming from the
+  automorphism of the short case; `succGoals_of_heightGoal` proves it for every extension
+  meeting the height goal, by telescoping the rooms along equal marked-graded invariants
+  (`AlgBFEvenStrongCondData.roomInvariant_eq_of_shortLengths`). In the middle and long cases it
+  follows the paper.
 
 ## Claims of this part that Lean does not check
 
@@ -584,22 +597,43 @@ theorem short_heights (C : AlgBFOddCondData p hA hB α a b) (hshort : OddShortCa
   · exact absurd (h.1.trans_lt ((BaseLimit.ulmHeight_lt_ulmLength p hB hx).trans
       (WithTop.coe_lt_coe.mpr (lt_of_eq_of_lt hshort.1.symm hshort.2)))) (lt_irrefl _)
 
-/-- **Kaplansky's Exercise 38 in the short case.** `g` extends to an isomorphism `ι : B ≅ A`
-(an automorphism of `A` once `B` is identified with `A`). As in the paper: `A ≅ B` by Ulm's
-theorem (`short_iso`), `g` is height preserving (`short_heights`), and Exercise 38 for two
-isomorphic groups (`BaseLimit.kaplansky_exercise_38_of_iso`) extends it. -/
+/-- **Kaplansky's Exercise 38 in the short case.** `g` extends to an isomorphism `ι : B ≅ A`.
+As in the paper: by Ulm's theorem there is `ψ : B ≅ A` (`short_iso`), which identifies `B` with
+`A`; transported along `ψ`, `g` becomes the height-preserving isomorphism
+`g ∘ ψ⁻¹ : ψ(⟨b̄⟩) → ⟨ā⟩` between finite subgroups of `A` (heights from `short_heights` and
+`BaseLimit.ulmHeight_addEquiv`); Exercise 38 (`BaseLimit.kaplansky_exercise_38`) extends it to an
+automorphism `σ` of `A`, and `ι = σ ∘ ψ`. The proof follows `BaseLimit.exists_extension_of_short`,
+which is stated for the limit conditions. -/
 @[paper_claim "thm:bf/proof-odd-short/c03"]
 theorem short_extends [Countable A] [Countable B] (C : AlgBFOddCondData p hA hB α a b)
     (hshort : OddShortCase p hA hB α) :
     ∃ ι : B ≃+ A, ∀ x : tupleSubgroup b, ι x = C.iso.equiv x := by
   obtain ⟨φ⟩ := short_iso p hA hB C hshort
-  refine BaseLimit.kaplansky_exercise_38_of_iso p hB hA ⟨φ.symm⟩ (tupleSubgroup b)
-    (tupleSubgroup a) (tupleSubgroup_finite p hB.primary b) (tupleSubgroup_finite p hA.primary a)
-    C.iso.equiv fun x => ?_
-  by_cases hx : (x : B) = 0
-  · obtain rfl : x = 0 := Subtype.ext hx
-    simp [BaseLimit.ulmHeight_zero_eq_top]
-  · exact (short_heights p hA hB C hshort x hx).1
+  let ψ : B ≃+ A := φ.symm
+  have hgy : ∀ y : tupleSubgroup b, ulmHeight p (C.iso.equiv y : A) = ulmHeight p (y : B) := by
+    intro y
+    by_cases hy : (y : B) = 0
+    · obtain rfl : y = 0 := Subtype.ext hy
+      simp [BaseLimit.ulmHeight_zero_eq_top]
+    · exact (short_heights p hA hB C hshort y hy).1
+  let ι : tupleSubgroup b ≃+ (tupleSubgroup b).map ψ.toAddMonoidHom :=
+    AddSubgroup.equivMapOfInjective (tupleSubgroup b) ψ.toAddMonoidHom ψ.injective
+  let e : (tupleSubgroup b).map ψ.toAddMonoidHom ≃+ tupleSubgroup a := ι.symm.trans C.iso.equiv
+  have hF : (((tupleSubgroup b).map ψ.toAddMonoidHom : AddSubgroup A) : Set A).Finite := by
+    rw [AddSubgroup.coe_map]
+    exact (tupleSubgroup_finite p hB.primary b).image _
+  have hι : ∀ y : tupleSubgroup b, ((ι y : A)) = ψ y := fun _ ↦ rfl
+  have he : ∀ x, ulmHeight p (e x : A) = ulmHeight p (x : A) := by
+    intro x
+    obtain ⟨y, rfl⟩ := ι.surjective x
+    simp only [e, AddEquiv.trans_apply, AddEquiv.symm_apply_apply, hι]
+    rw [hgy, BaseLimit.ulmHeight_addEquiv]
+  obtain ⟨σ, hσ⟩ := BaseLimit.kaplansky_exercise_38 p hA _ _ hF
+    (tupleSubgroup_finite p hA.primary a) e he
+  refine ⟨ψ.trans σ, fun y ↦ ?_⟩
+  have := hσ (ι y)
+  simp only [e, AddEquiv.trans_apply, AddEquiv.symm_apply_apply, hι] at this
+  simpa using this
 
 /-- An isomorphism `ι : B ≅ A` that extends `g` sends `b̄d̄` to `ā ι(d̄)`. -/
 theorem addEquiv_append_eq (C : AlgBFOddCondData p hA hB α a b) (ι : B ≃+ A)
@@ -697,9 +731,10 @@ noncomputable def highPart (α : Ordinal.{0}) (b : Fin n → B) {m : ℕ} (d : F
   tupleSubgroup b ⊔ (tupleSubgroup (Fin.append b d) ⊓ ulmSubgroup p (ω * α) (G := B))
 
 /-- **`B₁ = B + (D_hi ∩ P(B))`**, the domain of the map of Step 1: the library's
-`LocalFiniteEmbedding.challengeSocleDomain` for `F = ⟨b̄⟩` and the challenge `D_hi`. Steps 2
-and 3 of the plan (one element at a time until `D_hi`, then until `D`) are the library's
-`LocalFiniteEmbedding.finite_free_climb_within` and `finite_cutoff_climb_within`. -/
+`LocalFiniteEmbedding.challengeSocleDomain` for `F = ⟨b̄⟩` and the challenge `D_hi`. The tag
+`thm:bf/proof-odd-middle/c04` covers only this definition of `B₁`: steps (2) and (3) of the plan
+(one element at a time until `D_hi`, then until `D`) have no Lean statement here; they are
+carried out in `RAPs.Paper.BF.OddRest`. -/
 @[paper_claim "thm:bf/proof-odd-middle/c04"]
 noncomputable def stepOneDomain (α : Ordinal.{0}) (b : Fin n → B) {m : ℕ} (d : Fin m → B) :
     AddSubgroup B :=

@@ -46,7 +46,7 @@ vector (representative, witness, `z_j`, image `w_j`) are bundled in the structur
 ## The reach and Claim 1
 
 The new elements of order `p` are those of `D_hi ∩ P(B)`, counted modulo `⟨b̄⟩ ∩ P(B)`: this is
-`V` (`V_equiv_quotient`), a vector space over `ℤ/p` (`V_smul_eq_zero`). The reach of `x` is the
+`V` (`V_equiv_quotient`), a vector space over `ℤ/p` (`quotient_isVectorSpace`). The reach of `x` is the
 largest height in the coset `x + ⟨b̄⟩` (`reach`). Two representatives of a class have the same
 reach and the maximum is attained (`reach_eq_of_sub_mem`, `exists_reach_eq`), so the reach of a
 class is defined (`classReach`). Every class has reach at least `ω·α`
@@ -138,6 +138,16 @@ chosen so that `g_1` is injective, this is the paper's "respects".
   `p x_j = p w_j = 0`; Lean (`Step1Choice.exists_g₁`) extends `g` from `⟨b̄⟩ ∩ P(B)` to a linear
   map on `D_hi ∩ P(B)`, corrects it to send `x_j` to `w_j`, and glues it with `g` by
   `LocalFiniteEmbedding.exists_challengeSocleExtension`, without the normal form.
+- `thm:bf/proof-odd-step1-reach/c10`: the paper derives the witness form of `W_β` from the
+  definition of `W_β` through the reach; in Lean the witness form is the library's definition of
+  `W_β` (`FiniteChallenge.mem_challengeReach_iff`), and its equivalence with the reach is c09
+  (`mem_W_iff_le_classReach`).
+- `thm:bf/proof-odd-step1-reach/c12`, `thm:bf/proof-odd-step1-reach/c15`: the paper gets the
+  adapted basis from the finite chain `V = W_{ω·α} ≥ … ≥ W_{λ_B} = 0` (finite because
+  `λ_B = ω·α + k`, `W_chain`); Lean (`claim_one`, `exists_basis_adapted_to_chain`) uses only that
+  `V` is finite-dimensional, through `FiniteChallenge.exists_basis_spans_antitone`, which
+  reindexes any decreasing chain by the dimensions of its members, and never uses `W_chain` or
+  the middle case.
 
 ## Claims of this part that Lean does not check
 
@@ -305,10 +315,27 @@ theorem V_equiv_quotient (α : Ordinal.{0}) (b : Fin n → B) (D : AddSubgroup B
     rfl
   exact ⟨(Submodule.quotEquivOfEq _ _ hker.symm).trans (LinearMap.quotKerEquivRange _)⟩
 
-/-- **`V` is a vector space over `ℤ/p`.** Every element of `V` is killed by `p`; this is what
-makes the `ℤ/p`-module structure of `V` (which Lean carries by construction, `V` being a
-`ZMod p`-submodule) possible. -/
+/-- **`V` is a vector space over `ℤ/p`.** The quotient group `(D_hi ∩ P(B)) / (⟨b̄⟩ ∩ P(B))`,
+formed here as a quotient of additive groups (`⟨b̄⟩ ∩ P(B)` as a subgroup of `D_hi ∩ P(B)`), is
+killed by `p`, because every element of `D_hi ∩ P(B)` has order dividing `p`; so it carries a
+`ℤ/p`-vector space structure (`AddCommGroup.zmodModule`). -/
 @[paper_claim "thm:bf/proof-odd-step1-reach/c03"]
+theorem quotient_isVectorSpace (α : Ordinal.{0}) (b : Fin n → B) (D : AddSubgroup B) :
+    let Q := ↥(Dhi p α b D ⊓ pSocleAt p (0 : Ordinal.{0}) (G := B)) ⧸
+      (tupleSubgroup b ⊓ pSocleAt p (0 : Ordinal.{0}) (G := B)).addSubgroupOf
+        (Dhi p α b D ⊓ pSocleAt p (0 : Ordinal.{0}) (G := B))
+    (∀ q : Q, p • q = 0) ∧ Nonempty (Module (ZMod p) Q) := by
+  intro Q
+  have h : ∀ q : Q, p • q = 0 := by
+    intro q
+    induction q using QuotientAddGroup.induction_on with
+    | H x =>
+      rw [← QuotientAddGroup.mk_nsmul]
+      have hx : p • x = 0 := Subtype.ext ((mem_pSocleAt p 0 _).mp x.2.2).1
+      rw [hx, QuotientAddGroup.mk_zero]
+  exact ⟨h, ⟨AddCommGroup.zmodModule h⟩⟩
+
+/-- Every element of the library's `V` is killed by `p` (true in any `ℤ/p`-module). -/
 theorem V_smul_eq_zero (α : Ordinal.{0}) (b : Fin n → B) (D : AddSubgroup B)
     (v : V p α b D) : p • v = 0 := by
   rw [← Nat.cast_smul_eq_nsmul (ZMod p), ZMod.natCast_self, zero_smul]
@@ -513,11 +540,6 @@ variable {D : AddSubgroup B}
 attribute [paper_claim "thm:bf/proof-odd-step1-heights/c01"]
   LocalFiniteEmbedding.challengeSocleDomain
 
--- The library's chosen representative `x_j` of `v_j` and its anchor `e_j ∈ ⟨b̄⟩` with
--- `x_j - e_j ∈ B_{r_j}`; the paper's witness is `b_j = -e_j`.
-attribute [paper_claim "thm:bf/proof-odd-step1-heights/c02"]
-  LocalSocleLift.sourceBasisSocle LocalSocleLift.sourceBasisAnchor
-
 /-- **Representatives and witnesses.** For a basis `v` of `V` adapted to the filtration with
 reaches `r`, each `v_j` has a representative `x_j ∈ D_hi ∩ P(B)` and a witness `b_j ∈ ⟨b̄⟩` with
 `x_j + b_j ∈ B_{r_j}`. The library's choice is `LocalSocleLift.sourceBasisSocle` with the anchor
@@ -705,10 +727,6 @@ theorem affineAccess_eq {E : AddSubgroup A} {m : ℕ} (v : Basis (Fin m) (ZMod p
   · rintro ⟨w, hw, rfl⟩
     exact ⟨w - w', ((mem_pSocleAt p _ _).mp hw).2, by rw [map_sub]⟩
 
--- The extension `g_1` is glued from `g` and a map on `D_hi ∩ P(B)` by the library's
--- `exists_challengeSocleExtension`.
-attribute [paper_claim "thm:bf/proof-odd-step1-heights/c18"]
-  LocalFiniteEmbedding.exists_challengeSocleExtension
 
 end Images
 
