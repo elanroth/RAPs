@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Elan Roth
 -/
 import RAPs.Paper.Claim
+import RAPs.Paper.HillInvariants
+import RAPs.Paper.InducedSpaces
 import RAPs.BackForth.ExactStageTransfer
 import RAPs.BackForth.FiniteRado
 
@@ -43,14 +45,18 @@ room to be nonzero, so some `z ∈ P_β` lies outside `E` (`room_nontrivial_of_r
 (`room_sup_eq_hill`), and Dedekind's modular law turns `p((E + A_{β+1}) ∩ A_β)` into
 `p(E ∩ A_β) + A_{β+2}` (`jumpDen_sup_eq_dedekind`).
 
-## Height conditions on maps
+## What this file builds on
 
-The paper's definitions are stated literally: `HeightPresBelow p φ λ`
-(`min {h(b), λ} = min {h(φ b), λ}`), `HeightNondecBelow p φ λ` (`≤` in place of `=`) and
-`Respects p φ γ δ` (preserving below `γ` and nondecreasing below `δ`). `heightPresBelow_iff` and
-`heightNondecBelow_iff` give their membership forms (`b ∈ B_γ ↔ φ b ∈ A_γ`, respectively `→`,
-for all `γ ≤ λ`); in the library's vocabulary these are `IsHeightPresBelowOn p φ (λ + 1)` and
-`∀ γ ≤ λ, IsHeightFloorAt p φ γ`.
+The paper's height conditions on maps are those of `RAPs.Paper.HillInvariants`:
+`HillInvariants.HeightPreservingBelow`, `HillInvariants.HeightNondecreasingBelow` and
+`HillInvariants.Respects` (min form), converted to the image form `g(F ∩ B_β) = E ∩ A_β` by
+`HillInvariants.respects_iff` and `HillInvariants.heightPreservingBelow_iff`. The set
+`imageAt p φ β = φ(F ∩ B_β) ⊆ A` is defined here for homomorphisms (the extension `ĝ` below is
+only a homomorphism until it is shown to be injective); for an isomorphism it is the image set of
+`HillInvariants.heightForms` (`imageAt_eq_image`, by `rfl`). The Ulm–Hill transfer is
+`HillInvariants.hill_transfer`, Dedekind's law is `HillInvariants.modular_law`, the second half of
+the lemma on adjoining a proper element is `HillInvariants.adjoin_inf_of_lt`, and the remark that
+the room vanishes exactly when `P_β ⊆ E` is `InducedSpaces.room_eq_zero_iff`.
 
 ## A proper image of the same height
 
@@ -96,7 +102,8 @@ always (`image_add_eq`). If `β > h(x)`, properness of `x` gives `F' ∩ B_β = 
 (`F'_inf_of_lt`), so `ĝ(F' ∩ B_β) = g(F ∩ B_β) ⊆ E' ∩ A_β` (`imageAt_ghat_of_lt`); in case (2)
 `β > γ` and nothing more is needed (`gamma_lt_of_case2`); in case (1) properness of `w` gives
 `E' ∩ A_β = E ∩ A_β` (`E'_inf_of_case1`), hence equality for `β ≤ γ`
-(`imageAt_ghat_eq_of_case1`). So `ĝ` respects `[γ, δ)` (`ghat_respects`). Here `imageAt p φ β`
+(`imageAt_ghat_eq_of_case1`). So the isomorphism `ĝ` (`ghatEquiv`) respects `[γ, δ)`
+(`ghat_respects`). Here `imageAt p φ β`
 is the set `φ(F ∩ B_β) ⊆ A`.
 
 ## Rado's theorem
@@ -111,16 +118,33 @@ Necessity is `card_le_rank_of_linearIndependent`. For sufficiency
 inside the finite-dimensional span `W` of all the `T_J`, the sets `L_j ∩ W` satisfy Rado's
 condition, and the library's `FiniteRado.hasIndependentTransversalOn_of_conditionOn` applies.
 
+## Claims that Lean checks by a different argument
+
+* `lemma:adjoin/c02`: the paper notes that `x` is an integer multiple of `n x` (a `p`-power order
+  argument from Section 3); Lean instead uses that the class of `x` in `B/F` has order exactly
+  `p` because `p x ∈ F` (`dvd_of_zsmul_mem_of_not_mem`), with no `p`-group hypothesis.
+* `lemma:adjoin/c03`: the same for `w` and `E`: Lean uses that `w + E` has order `p` in `A/E`
+  (as `p w ∈ E`), not that `w` is an integer multiple of `n w`.
+* `lemma:adjoin/c11`: the paper reads the image off the normal form `g(b) + n w`, `0 ≤ n < p`,
+  using `p w ∈ E`; Lean writes an element of `⟨E, w⟩` as `e + m w` with `m ∈ ℤ` and uses
+  additivity of `ĝ` (`ghat_add_zsmul`), so `p w ∈ E` enters only through well-definedness.
+* `thm:rado/c01`: the paper cites Rado (via Oxley) without proof; Lean proves it, by reducing to
+  finite subsets of the `L_j` inside a finite-dimensional span and applying the library's
+  `FiniteRado` (a tight-subfamily induction).
+* `thm:rado/c02`: the paper says without argument that the theorem still applies to infinite
+  `L_j`; Lean proves the general statement by the same reduction to finite subsets.
+* `thm:rado/c03`: the paper's reason is that the inequality still makes sense with cardinal
+  dimensions, since only `|J|` independent vectors are needed; Lean proves the theorem for an
+  arbitrary space by the reduction to a finite-dimensional span.
+
 ## Claims of this part that Lean does not check
 
 * `thm:rado/c04`: in Step 1 of the odd middle case, every choice from the affine sets `L_j`
-  keeps the needed heights, so only linear independence is left. This is a preview of the proof
-  of `thm:bf`; its sets `L_j` are defined there, and it belongs to that part of the proof (in the
-  library, `HeightRado` and `SocleLift` carry it, by another route).
+  keeps the needed heights, so only linear independence is left. Preview of Step 1 of the main
+  proof; see `RAPs.Paper.BF.OddRest`, where the sets `L_j` exist.
 * `thm:rado/c05`: by Rado's theorem it remains to check the dimension inequality for every `J`,
-  which comes from condition 1(d). Also a preview of the odd middle case; the library does not
-  check Rado's condition for every `J` directly but derives the transversal in `HeightRado` from
-  a per-height budget.
+  which comes from condition 1(d). Preview of Step 1 of the main proof; see
+  `RAPs.Paper.BF.OddRest`.
 
 The setup sentences `lemma:rel-root/c02`, `lemma:rel-root/c04`, `lemma:proper-image/c10` and
 `lemma:adjoin/c14` only open a case or a contradiction and need no Lean statement.
@@ -161,11 +185,11 @@ theorem mem_succ_of_root {w : A} (hw : w ∈ ulmSubgroup p β (G := A)) (hpw : p
   (mem_ulmSubgroup_succ_iff p β y).2 ⟨w, hw, hpw⟩
 
 /-- The remark after the definition of the room: if `R_β(A, E) = 0` then `P_β ⊆ E`.
-This is one direction of `room_subsingleton_iff`. -/
+This is one direction of `InducedSpaces.room_eq_zero_iff`, which is that remark. -/
 @[paper_claim "lemma:rel-root/c05"]
 theorem pSocle_le_of_room_eq_zero (h : Subsingleton (room p E β)) :
     pSocleAt p β (G := A) ≤ E :=
-  (room_subsingleton_iff p E β).1 h
+  (InducedSpaces.room_eq_zero_iff p E β).1 h
 
 omit hp in
 /-- (⇒) Let `w ∈ A_β` be a root of `y`, let `y ∈ p(E ∩ A_β)` and `P_β ⊆ E`. Then `y = p z` for
@@ -313,92 +337,6 @@ theorem jumpDen_sup_eq_dedekind :
 
 end ProperRoot
 
-/-! ## Height conditions on maps
-
-The paper says that `g : F → E` is height preserving below `λ` if
-`min {h(b), λ} = min {h(g b), λ}` for every `b ∈ F`, and height nondecreasing below `λ` if
-`min {h(b), λ} ≤ min {h(g b), λ}`. We state these literally, with `h = ulmHeight`, and prove the
-membership forms that the proofs below use (the content of the paper's Proposition on the two
-forms of these conditions, for the direction we need). In the library's vocabulary,
-`HeightPresBelow p φ λ` is `IsHeightPresBelowOn p φ (λ + 1)` and `HeightNondecBelow p φ λ` is
-`∀ γ ≤ λ, IsHeightFloorAt p φ γ`. -/
-
-section MapHeights
-
-variable {A B : Type u} [AddCommGroup A] [AddCommGroup B]
-
-/-- `φ : F → E` is **height preserving below `λ`**: `min {h(b), λ} = min {h(φ b), λ}` for every
-`b ∈ F`. -/
-def HeightPresBelow {F : AddSubgroup B} {E : AddSubgroup A} (φ : F →+ E) (lam : Ordinal.{0}) :
-    Prop :=
-  ∀ b : F, min (ulmHeight p (b : B)) (lam : WithTop Ordinal.{0}) =
-    min (ulmHeight p (φ b : A)) (lam : WithTop Ordinal.{0})
-
-/-- `φ : F → E` is **height nondecreasing below `λ`**: `min {h(b), λ} ≤ min {h(φ b), λ}` for
-every `b ∈ F`. -/
-def HeightNondecBelow {F : AddSubgroup B} {E : AddSubgroup A} (φ : F →+ E) (lam : Ordinal.{0}) :
-    Prop :=
-  ∀ b : F, min (ulmHeight p (b : B)) (lam : WithTop Ordinal.{0}) ≤
-    min (ulmHeight p (φ b : A)) (lam : WithTop Ordinal.{0})
-
-/-- `φ : F → E` **respects `[γ, δ)`**: it is height preserving below `γ` and height
-nondecreasing below `δ`. -/
-def Respects {F : AddSubgroup B} {E : AddSubgroup A} (φ : F →+ E) (γ δ : Ordinal.{0}) : Prop :=
-  HeightPresBelow p φ γ ∧ HeightNondecBelow p φ δ
-
-section Aux
-/-! Auxiliary: comparing truncated heights. -/
-
-/-- If two values of `WithTop Ordinal` have the same ordinals `γ ≤ λ` below them, their
-truncations at `λ` agree in the order. -/
-lemma min_le_min_of_forall {m m' : WithTop Ordinal.{0}} {lam : Ordinal.{0}}
-    (h : ∀ γ : Ordinal.{0}, γ ≤ lam → (γ : WithTop Ordinal.{0}) ≤ m →
-      (γ : WithTop Ordinal.{0}) ≤ m') :
-    min m (lam : WithTop Ordinal.{0}) ≤ min m' (lam : WithTop Ordinal.{0}) := by
-  have hle : min m (lam : WithTop Ordinal.{0}) ≤ lam := min_le_right _ _
-  obtain ⟨α, hα⟩ : ∃ α : Ordinal.{0}, min m (lam : WithTop Ordinal.{0}) = α :=
-    WithTop.ne_top_iff_exists.1 (ne_top_of_le_ne_top WithTop.coe_ne_top hle) |>.imp
-      fun _ h => h.symm
-  rw [hα] at hle ⊢
-  have hαm : (α : WithTop Ordinal.{0}) ≤ m := hα ▸ min_le_left _ _
-  exact le_min (h α (WithTop.coe_le_coe.1 hle) hαm) hle
-
-end Aux
-
-/-- The membership form of height preservation below `λ`: `b ∈ B_γ ↔ φ b ∈ A_γ` for every
-`γ ≤ λ`. -/
-theorem heightPresBelow_iff {F : AddSubgroup B} {E : AddSubgroup A} (φ : F →+ E)
-    (lam : Ordinal.{0}) :
-    HeightPresBelow p φ lam ↔ ∀ γ ≤ lam, ∀ b : F,
-      ((b : B) ∈ ulmSubgroup p γ (G := B) ↔ (φ b : A) ∈ ulmSubgroup p γ (G := A)) := by
-  simp only [mem_ulmSubgroup_iff_le_ulmHeight]
-  constructor
-  · intro h γ hγ b
-    have hγ' : (γ : WithTop Ordinal.{0}) ≤ lam := WithTop.coe_le_coe.2 hγ
-    have key : ∀ m : WithTop Ordinal.{0},
-        (γ : WithTop Ordinal.{0}) ≤ m ↔ (γ : WithTop Ordinal.{0}) ≤ min m lam :=
-      fun m => by rw [le_min_iff]; exact (and_iff_left hγ').symm
-    rw [key, key (ulmHeight p (φ b : A)), h b]
-  · intro h b
-    exact le_antisymm (min_le_min_of_forall fun γ hγ => (h γ hγ b).1)
-      (min_le_min_of_forall fun γ hγ => (h γ hγ b).2)
-
-/-- The membership form of height nondecrease below `λ`: `b ∈ B_γ → φ b ∈ A_γ` for every
-`γ ≤ λ`. -/
-theorem heightNondecBelow_iff {F : AddSubgroup B} {E : AddSubgroup A} (φ : F →+ E)
-    (lam : Ordinal.{0}) :
-    HeightNondecBelow p φ lam ↔ ∀ γ ≤ lam, ∀ b : F,
-      ((b : B) ∈ ulmSubgroup p γ (G := B) → (φ b : A) ∈ ulmSubgroup p γ (G := A)) := by
-  simp only [mem_ulmSubgroup_iff_le_ulmHeight]
-  constructor
-  · intro h γ hγ b hb
-    have hγ' : (γ : WithTop Ordinal.{0}) ≤ lam := WithTop.coe_le_coe.2 hγ
-    exact ((le_min hb hγ').trans (h b)).trans (min_le_left _ _)
-  · intro h b
-    exact min_le_min_of_forall fun γ hγ => h γ hγ b
-
-end MapHeights
-
 /-! ## Finding a proper image -/
 
 section ProperImage
@@ -418,8 +356,8 @@ structure ProperImageSetup (A B : Type u) [AddCommGroup A] [AddCommGroup B]
   hF : (F : Set B).Finite
   /-- The isomorphism `g : F → E`. -/
   g : F ≃+ E
-  /-- `g` is height preserving below `β + 2`. -/
-  hg : HeightPresBelow p g.toAddMonoidHom (Order.succ (Order.succ β))
+  /-- `g` is height preserving below `β + 2` (the paper's min form, `HillInvariants`). -/
+  hg : HillInvariants.HeightPreservingBelow p g (Order.succ (Order.succ β))
   /-- The element `x ∈ B`. -/
   x : B
   /-- `x` is proper with respect to `F`. -/
@@ -450,18 +388,7 @@ lemma y_mem : S.y ∈ S.E := (S.g S.px).2
 /-- `g` preserves membership in `B_γ` for `γ ≤ β + 2`. -/
 lemma mem_iff {γ : Ordinal.{0}} (hγ : γ ≤ Order.succ (Order.succ β)) (b : S.F) :
     (b : B) ∈ ulmSubgroup p γ (G := B) ↔ (S.g b : A) ∈ ulmSubgroup p γ (G := A) :=
-  (heightPresBelow_iff p _ _).1 S.hg γ hγ b
-
-/-- The stage of the Ulm library made of `g`, at height `β`. -/
-def stage : UlmStageAt p (G := B) (H := A) β where
-  A := S.F
-  B := S.E
-  hAfinite := S.hF
-  hBfinite := S.hE
-  e := S.g
-  hφ_at := S.mem_iff ((Order.le_succ β).trans (Order.le_succ _))
-  hφ_succ := S.mem_iff (Order.le_succ _)
-  hφ_succSucc := S.mem_iff le_rfl
+  HillInvariants.mem_iff_of_image_eq p ((HillInvariants.heightPreservingBelow_iff p _ _).1 S.hg γ hγ) b
 
 /-- By Proposition `prop:proper`, `x ∉ F + B_{β+1}`; so `x` witnesses `(∗)` in `B` for `p x`. -/
 @[paper_claim "lemma:proper-image/c03"]
@@ -495,11 +422,10 @@ theorem cases :
   S.px_star_star.2
 
 /-- The Ulm–Hill transfer: since `dim U_β(B) ≤ dim U_β(A)` and `g` is height preserving below
-`β + 2`, `dim H_β(B, F) ≤ dim H_β(A, E)`. This is
-`ExactStageTransfer.hillInvariant_le_of_ulmInvariant_le` for the stage made of `g`. -/
+`β + 2`, `dim H_β(B, F) ≤ dim H_β(A, E)`. This is `HillInvariants.hill_transfer`. -/
 @[paper_claim "lemma:proper-image/c07"]
 theorem hill_le : hillInvariant p S.F β ≤ hillInvariant p S.E β :=
-  ExactStageTransfer.hillInvariant_le_of_ulmInvariant_le p S.stage S.hulm
+  (HillInvariants.hill_transfer p S.hE S.hF S.g S.hg).2 S.hulm
 
 /-- First case: if `H_β(B, F) ≠ 0` then `H_β(A, E) ≠ 0`, and `(∗∗)` holds for `y` in `A`. -/
 @[paper_claim "lemma:proper-image/c08"]
@@ -634,50 +560,19 @@ section AdjoinAux
 
 variable {A B G : Type u} [AddCommGroup A] [AddCommGroup B] [AddCommGroup G]
 
-/-- `φ(F ∩ B_β)`, the image of the elements of `F` of height at least `β`, as a subset of `A`. -/
+/-- `φ(F ∩ B_β)`, the image of the elements of `F` of height at least `β`, as a subset of `A`.
+For an isomorphism `g` this is the set `(fun x => (g x : A)) '' {x | x ∈ B_β}` of
+`HillInvariants.heightForms` (`imageAt_eq_image`). -/
 def imageAt {F : AddSubgroup B} {E : AddSubgroup A} (φ : F →+ E) (β : Ordinal.{0}) : Set A :=
-  {a | ∃ b : F, (b : B) ∈ ulmSubgroup p β (G := B) ∧ (φ b : A) = a}
+  (fun x : F => (φ x : A)) '' {x : F | (x : B) ∈ ulmSubgroup p β (G := B)}
 
 omit hp in
-/-- If `φ` preserves membership in the Ulm subgroup at `β` and is onto, then
-`φ(F ∩ B_β) = E ∩ A_β`. -/
-lemma imageAt_eq_of_mem_iff {F : AddSubgroup B} {E : AddSubgroup A} (φ : F →+ E)
-    (hφ : Function.Surjective φ) {β : Ordinal.{0}}
-    (h : ∀ b : F, (b : B) ∈ ulmSubgroup p β (G := B) ↔ (φ b : A) ∈ ulmSubgroup p β (G := A)) :
-    imageAt p φ β = (E : Set A) ∩ ulmSubgroup p β (G := A) := by
-  ext a
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    exact ⟨(φ b).2, (h b).1 hb⟩
-  · rintro ⟨haE, ha⟩
-    obtain ⟨b, hb⟩ := hφ ⟨a, haE⟩
-    exact ⟨b, (h b).2 (by rw [hb]; exact ha), by rw [hb]⟩
-
-omit hp in
-/-- If `φ` is height nondecreasing at `β`, then `φ(F ∩ B_β) ⊆ E ∩ A_β`. -/
-lemma imageAt_subset_of_mem_imp {F : AddSubgroup B} {E : AddSubgroup A} (φ : F →+ E)
-    {β : Ordinal.{0}}
-    (h : ∀ b : F, (b : B) ∈ ulmSubgroup p β (G := B) → (φ b : A) ∈ ulmSubgroup p β (G := A)) :
-    imageAt p φ β ⊆ (E : Set A) ∩ ulmSubgroup p β (G := A) := by
-  rintro _ ⟨b, hb, rfl⟩
-  exact ⟨(φ b).2, h b hb⟩
-
-/-- An injective `φ` with `φ(F ∩ B_β) = E ∩ A_β` for `β ≤ γ` and `φ(F ∩ B_β) ⊆ E ∩ A_β` for
-`β ≤ δ` respects `[γ, δ)`. -/
-lemma respects_of_imageAt {F : AddSubgroup B} {E : AddSubgroup A} (φ : F →+ E)
-    (hinj : Function.Injective φ) {γ δ : Ordinal.{0}}
-    (hpres : ∀ β ≤ γ, imageAt p φ β = (E : Set A) ∩ ulmSubgroup p β (G := A))
-    (hnd : ∀ β ≤ δ, imageAt p φ β ⊆ (E : Set A) ∩ ulmSubgroup p β (G := A)) :
-    Respects p φ γ δ := by
-  refine ⟨(heightPresBelow_iff p φ γ).2 fun β hβ b => ⟨fun hb => ?_, fun hb => ?_⟩,
-    (heightNondecBelow_iff p φ δ).2 fun β hβ b hb => (hnd β hβ ⟨b, hb, rfl⟩).2⟩
-  · have h1 : (φ b : A) ∈ imageAt p φ β := ⟨b, hb, rfl⟩
-    rw [hpres β hβ] at h1
-    exact h1.2
-  · have h1 : (φ b : A) ∈ (E : Set A) ∩ ulmSubgroup p β (G := A) := ⟨(φ b).2, hb⟩
-    rw [← hpres β hβ] at h1
-    obtain ⟨b', hb', hbb'⟩ := h1
-    rwa [← hinj (Subtype.ext hbb')]
+/-- Bridge to `HillInvariants`: for an isomorphism `g`, `imageAt p g β` is the image set used in
+`HillInvariants.heightForms` and `HillInvariants.respects_iff`. -/
+theorem imageAt_eq_image {F : AddSubgroup B} {E : AddSubgroup A} (g : F ≃+ E) (β : Ordinal.{0}) :
+    imageAt p g.toAddMonoidHom β =
+      (fun x : F => (g x : A)) '' {x : F | (x : B) ∈ ulmSubgroup p β (G := B)} :=
+  rfl
 
 /-- For `0 < n < p`: if `p v ∈ H` and `n v ∈ H` then `v ∈ H`, since `v` is an integer multiple of
 `n v` modulo `p v`. -/
@@ -687,38 +582,23 @@ lemma mem_of_nsmul_mem {H : AddSubgroup G} {v : G} (hpv : p • v ∈ H) {n : �
   have hdvd := dvd_of_zsmul_mem_of_not_mem p hv hpv (n : ℤ) (by rwa [natCast_zsmul])
   exact absurd (Nat.le_of_dvd hn0 (Int.natCast_dvd_natCast.1 hdvd)) (not_le.2 hnp)
 
-/-- Dedekind's modular law for `⟨K, v⟩`: if `v ∈ L` then `⟨K, v⟩ ∩ L = ⟨K ∩ L, v⟩`. -/
+/-- Dedekind's modular law (`HillInvariants.modular_law`) for `⟨K, v⟩`: if `v ∈ L` then
+`⟨K, v⟩ ∩ L = ⟨K ∩ L, v⟩`. -/
 lemma adjoinElem_inf_of_mem {K L : AddSubgroup G} {v : G} (hv : v ∈ L) :
     adjoinElem K v ⊓ L = adjoinElem (K ⊓ L) v := by
   have hC : AddSubgroup.closure ({v} : Set G) ≤ L :=
     (AddSubgroup.closure_le L).2 (Set.singleton_subset_iff.2 hv)
-  unfold adjoinElem
-  rw [sup_comm K, sup_inf_assoc_of_le K hC, sup_comm]
+  exact HillInvariants.modular_law hC
 
-/-- A proper `v` with `p v ∈ K` and `h(v) < β`: then `⟨K, v⟩ ∩ G_β = K ∩ G_β` (the second half of
-the lemma on adjoining a proper element). -/
+/-- A proper `v` with `p v ∈ K` and `h(v) < β`: then `⟨K, v⟩ ∩ G_β = K ∩ G_β`. This is the second
+half of the lemma on adjoining a proper element, `HillInvariants.adjoin_inf_of_lt`, with
+`⟨K, v⟩` written as the library's `adjoinElem`. -/
 lemma adjoinElem_inf_of_lt {K : AddSubgroup G} {v : G} (hv : IsProper p K v) (hpv : p • v ∈ K)
     {β : Ordinal.{0}} (hlt : ulmHeight p v < (β : WithTop Ordinal.{0})) :
     adjoinElem K v ⊓ ulmSubgroup p β (G := G) = K ⊓ ulmSubgroup p β (G := G) := by
   obtain ⟨ρ, hρ⟩ := WithTop.ne_top_iff_exists.1 (ne_top_of_lt hlt)
-  have hvρ : v ∈ ulmSubgroup p ρ (G := G) := mem_ulmSubgroup_of_le_ulmHeight p v ρ hρ.le
-  have hvs : v ∉ ulmSubgroup p (Order.succ ρ) (G := G) := fun h => by
-    have := (coe_le_ulmHeight_of_mem p v _ h).trans_eq hρ.symm
-    exact (Order.lt_succ ρ).not_ge (WithTop.coe_le_coe.1 this)
-  have hsucc : Order.succ ρ ≤ β :=
-    Order.succ_le_of_lt (WithTop.coe_lt_coe.1 (hρ ▸ hlt))
-  refine le_antisymm ?_ (inf_le_inf_right _ (le_adjoinElem K v))
-  rintro u ⟨hu, huβ⟩
-  obtain ⟨a, ha, m, rfl⟩ := mem_adjoinElem_iff.1 hu
-  refine ⟨?_, huβ⟩
-  by_cases hm : (p : ℤ) ∣ m
-  · obtain ⟨k, rfl⟩ := hm
-    have : a + ((p : ℤ) * k) • v = a + k • (p • v) := by
-      rw [mul_comm, mul_zsmul, natCast_zsmul]
-    rw [this]
-    exact K.add_mem ha (K.zsmul_mem hpv k)
-  · exact absurd (ulmSubgroup_antitone p hsucc huβ)
-      (not_mem_succ_add_zsmul_of_proper p hvρ hvs hv hpv ⟨a, ha⟩ m hm)
+  rw [adjoinElem_eq_sup_zmultiples]
+  exact HillInvariants.adjoin_inf_of_lt p K hv hpv hρ.symm (WithTop.coe_lt_coe.1 (hρ ▸ hlt))
 
 end AdjoinAux
 
@@ -742,8 +622,8 @@ structure AdjoinSetup (A B : Type u) [AddCommGroup A] [AddCommGroup B] where
   δ : Ordinal.{0}
   /-- `γ ≤ δ`. -/
   hγδ : γ ≤ δ
-  /-- `g` respects `[γ, δ)`. -/
-  hg : Respects p g.toAddMonoidHom γ δ
+  /-- `g` respects `[γ, δ)` (the paper's min form, `HillInvariants.Respects`). -/
+  hg : HillInvariants.Respects p g γ δ
   /-- The element `x ∈ B` to adjoin. -/
   x : B
   /-- `x ∉ F`. -/
@@ -1103,30 +983,25 @@ theorem imageAt_ghat_of_mem {β : Ordinal.{0}} (hx : S.x ∈ ulmSubgroup p β (G
     have hbβ : b ∈ ulmSubgroup p β (G := B) :=
       (add_zsmul_mem_iff_of_mem p hx m).1 (hbm ▸ hu)
     refine ⟨S.g ⟨b, hb⟩, ⟨⟨b, hb⟩, hbβ, rfl⟩, m, ?_⟩
-    rw [hu', S.ghat_add_zsmul]
+    rw [hu']
+    beta_reduce
+    rw [S.ghat_add_zsmul]
   · rintro ⟨_, ⟨b, hb, rfl⟩, m, rfl⟩
     refine ⟨⟨(b : B) + m • S.x, S.mem_F'_add_zsmul b m⟩,
       (add_zsmul_mem_iff_of_mem p hx m).2 hb, ?_⟩
+    beta_reduce
     rw [S.ghat_add_zsmul]
     rfl
 
-lemma g_mem_iff {β : Ordinal.{0}} (hβ : β ≤ S.γ) (b : S.F) :
-    (b : B) ∈ ulmSubgroup p β (G := B) ↔ (S.g b : A) ∈ ulmSubgroup p β (G := A) :=
-  (heightPresBelow_iff p _ _).1 S.hg.1 β hβ b
-
-lemma g_mem_imp {β : Ordinal.{0}} (hβ : β ≤ S.δ) (b : S.F) :
-    (b : B) ∈ ulmSubgroup p β (G := B) → (S.g b : A) ∈ ulmSubgroup p β (G := A) :=
-  (heightNondecBelow_iff p _ _).1 S.hg.2 β hβ b
-
-/-- `g(F ∩ B_β) = E ∩ A_β` for `β ≤ γ`, as `g` respects `[γ, δ)`. -/
+/-- `g(F ∩ B_β) = E ∩ A_β` for `β ≤ γ`, as `g` respects `[γ, δ)` (`HillInvariants.respects_iff`). -/
 lemma imageAt_g_eq {β : Ordinal.{0}} (hβ : β ≤ S.γ) :
     imageAt p S.g.toAddMonoidHom β = (S.E : Set A) ∩ ulmSubgroup p β (G := A) :=
-  imageAt_eq_of_mem_iff p _ S.g.surjective (S.g_mem_iff hβ)
+  ((HillInvariants.respects_iff p S.g S.γ S.δ).1 S.hg).1 β hβ
 
-/-- `g(F ∩ B_β) ⊆ E ∩ A_β` for `β ≤ δ`, as `g` respects `[γ, δ)`. -/
+/-- `g(F ∩ B_β) ⊆ E ∩ A_β` for `β ≤ δ`, as `g` respects `[γ, δ)` (`HillInvariants.respects_iff`). -/
 lemma imageAt_g_subset {β : Ordinal.{0}} (hβ : β ≤ S.δ) :
     imageAt p S.g.toAddMonoidHom β ⊆ (S.E : Set A) ∩ ulmSubgroup p β (G := A) :=
-  imageAt_subset_of_mem_imp p _ (S.g_mem_imp hβ)
+  ((HillInvariants.respects_iff p S.g S.γ S.δ).1 S.hg).2 β hβ
 
 /-- Since `g` respects `[γ, δ)` and `w ∈ A_β` (with `β ≤ δ`), the set `g(F ∩ B_β) + ⟨w⟩` is
 `E' ∩ A_β` when `β ≤ γ`, and is contained in `E' ∩ A_β` in any case. -/
@@ -1196,18 +1071,31 @@ theorem imageAt_ghat_eq_of_case1 (h1 : S.Case1) {β : Ordinal.{0}} (hβ : β ≤
   have := congrArg (fun K : AddSubgroup A => (K : Set A)) (S.E'_inf_of_case1 h1 hlt)
   simpa using this.symm
 
-/-- Therefore, in either case, `ĝ` respects `[γ, δ)`. -/
+/-- In cases (1) and (2), `ĝ` is a bijection `⟨F, x⟩ → ⟨E, w⟩`, so an isomorphism. -/
+noncomputable def ghatEquiv (h : S.Case1 ∨ S.Case2) : S.F' ≃+ S.E' :=
+  AddEquiv.ofBijective S.ghat ⟨S.ghat_injective h, S.ghat_surjective⟩
+
+lemma ghatEquiv_toAddMonoidHom (h : S.Case1 ∨ S.Case2) :
+    (S.ghatEquiv h).toAddMonoidHom = S.ghat :=
+  AddMonoidHom.ext fun _ => rfl
+
+/-- Therefore, in either case, the isomorphism `ĝ` respects `[γ, δ)`
+(in the sense of `HillInvariants.Respects`, checked through `HillInvariants.respects_iff`). -/
 @[paper_claim "lemma:adjoin/c31"]
-theorem ghat_respects (h : S.Case1 ∨ S.Case2) : Respects p S.ghat S.γ S.δ := by
-  refine respects_of_imageAt p S.ghat (S.ghat_injective h) (fun β hβ => ?_) fun β hβ => ?_
-  · rcases le_or_gt (β : WithTop Ordinal.{0}) (ulmHeight p S.x) with hβx | hlt
+theorem ghat_respects (h : S.Case1 ∨ S.Case2) :
+    HillInvariants.Respects p (S.ghatEquiv h) S.γ S.δ := by
+  rw [HillInvariants.respects_iff]
+  refine ⟨fun β hβ => ?_, fun β hβ => ?_⟩
+  · show imageAt p S.ghat β = _
+    rcases le_or_gt (β : WithTop Ordinal.{0}) (ulmHeight p S.x) with hβx | hlt
     · obtain ⟨hx, hw⟩ := S.mem_of_le_height (hβ.trans S.hγδ) hβx h
       rw [S.imageAt_ghat_of_mem hx]
       exact (S.image_add_eq (hβ.trans S.hγδ) hw).1 hβ
     · rcases h with h1 | h2
       · exact S.imageAt_ghat_eq_of_case1 h1 hβ hlt
       · exact absurd hβ (not_le.2 (S.gamma_lt_of_case2 h2 hlt))
-  · rcases le_or_gt (β : WithTop Ordinal.{0}) (ulmHeight p S.x) with hβx | hlt
+  · show imageAt p S.ghat β ⊆ _
+    rcases le_or_gt (β : WithTop Ordinal.{0}) (ulmHeight p S.x) with hβx | hlt
     · obtain ⟨hx, hw⟩ := S.mem_of_le_height hβ hβx h
       rw [S.imageAt_ghat_of_mem hx]
       exact (S.image_add_eq hβ hw).2
@@ -1219,7 +1107,8 @@ theorem ghat_respects (h : S.Case1 ∨ S.Case2) : Respects p S.ghat S.γ S.δ :=
 proper with respect to `F` with `p x ∈ F`, and let `w ∈ A` with `p w = g(p x)`. Then
 `b + n x ↦ g(b) + n w` (for `b ∈ F`, `0 ≤ n < p`) is a well-defined homomorphism from `⟨F, x⟩`
 onto `⟨E, w⟩` that extends `g`; it is injective if and only if `w ∉ E`; and it is injective and
-respects `[γ, δ)` in case (1) and in case (2). The homomorphism is `ghat` above. -/
+respects `[γ, δ)` in case (1) and in case (2): it is then an isomorphism `e` (`ghatEquiv`) with
+`HillInvariants.Respects p e γ δ`. The homomorphism is `ghat` above. -/
 @[paper_claim "lemma:adjoin/c01"]
 theorem adjoin_lemma :
     ∃ φ : S.F' →+ S.E',
@@ -1227,9 +1116,11 @@ theorem adjoin_lemma :
       Function.Surjective φ ∧
       (∀ b : S.F, (φ ⟨b, le_adjoinElem _ _ b.2⟩ : A) = (S.g b : A)) ∧
       (Function.Injective φ ↔ S.w ∉ S.E) ∧
-      (S.Case1 ∨ S.Case2 → Function.Injective φ ∧ Respects p φ S.γ S.δ) :=
+      (S.Case1 ∨ S.Case2 → Function.Injective φ ∧
+        ∃ e : S.F' ≃+ S.E', e.toAddMonoidHom = φ ∧ HillInvariants.Respects p e S.γ S.δ) :=
   ⟨S.ghat, fun b _ hn => S.ghat_mkF b hn, S.ghat_surjective, S.ghat_extends,
-    S.ghat_injective_iff, fun h => ⟨S.ghat_injective h, S.ghat_respects h⟩⟩
+    S.ghat_injective_iff, fun h => ⟨S.ghat_injective h, S.ghatEquiv h,
+      S.ghatEquiv_toAddMonoidHom h, S.ghat_respects h⟩⟩
 
 end AdjoinSetup
 

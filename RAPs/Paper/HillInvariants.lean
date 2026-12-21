@@ -121,6 +121,19 @@ also uses that the invariants of countable groups are at most `ℵ₀` (`invaria
 but cancellation of a finite cardinal holds for all cardinals, so `hill_transfer` does not
 assume `A` and `B` countable. Section 4 then opens with Ulm's theorem (`ulm`).
 
+## Claims that Lean checks by a different argument
+- `lemma:proper-adjoin/c06`: the paper bounds `h(e + n x) ≤ γ` by the properness of `n x`
+  (the remark, `lemma:proper-adjoin/c05`, which needs `A` to be a `p`-group); Lean uses the
+  library's `not_mem_succ_add_zsmul_of_proper` instead (Bézout modulo `p`, using `p x ∈ E`), so
+  `lemma:proper-adjoin/c07` and `lemma:proper-adjoin/c01`, which are assembled from it the
+  paper's way, rest on this route too.
+- `def:hill/c04`: a heuristic preview (the transfer works below `β + 2` because the correction
+  term sees `A_β`, `A_{β+1}`, `A_{β+2}`), tagged with its precise form, the transfer lemma
+  `hill_transfer`.
+- `lemma:hill-transfer/c01`: the paper cancels the finite correction term inside
+  `ℕ ∪ {ℵ₀}`, using countability (`lemma:hill-transfer/c09`); Lean cancels it in all cardinals
+  (`lemma:hill-transfer/c10`) and does not use countability or `lemma:hill-transfer/c09`.
+
 ## Claims of this part that Lean does not check
 
 None: every claim of kind claim, case, appeal or conclusion in this slice is a tagged theorem
@@ -874,14 +887,40 @@ theorem ker_iota :
   change _ ↔ e ∈ E ⊓ ulmSubgroup p (Order.succ β) (G := A)
   exact ⟨fun h => ⟨he.1, h⟩, fun h => h.2⟩
 
-/-- The isomorphism `E'_β / (E ∩ A_{β+1}) ≅ ((E + A_{β+1}) ∩ P_β) / P_{β+1}` induced by `ι`:
-the library's `kaplanskyMap`, with `kaplanskyMap_injective` and `kaplanskyMap_range` (the
-kernel and image computations `ker_iota` and `iota_onto`). -/
+/-- The isomorphism `E'_β / (E ∩ A_{β+1}) ≅ ((E + A_{β+1}) ∩ P_β) / P_{β+1}` induced by `ι`, as
+in the paper: the map induced by `ι` on `E'_β / (E ∩ A_{β+1})` (the library's `kaplanskyMap`) is
+injective because `ker ι = E ∩ A_{β+1}` (`ker_iota`), and its image is the occupied part
+because `ι` is onto it (`iota_onto`) and `ι(e)` is the class of `e + t ∈ (E + A_{β+1}) ∩ P_β`
+(`iota_well_defined`, `add_correction_mem`). -/
 theorem correction_equiv :
-    Nonempty (kaplanskyDomainQuotient p E β ≃ₗ[ZMod p] relativeOccupiedSubmodule p E β) :=
-  ⟨(LinearEquiv.ofInjective (kaplanskyLinearMap p E β (kaplanskyMap p E β))
-      (kaplanskyMap_injective p E β)).trans
-    (LinearEquiv.ofEq _ _ (kaplanskyMap_range p E β))⟩
+    Nonempty (kaplanskyDomainQuotient p E β ≃ₗ[ZMod p] relativeOccupiedSubmodule p E β) := by
+  have hinj : Function.Injective (kaplanskyMap p E β) := by
+    rw [injective_iff_map_eq_zero]
+    refine fun q => Quotient.inductionOn' q fun a ha => ?_
+    have hker : a ∈ (kaplanskyPreMap p E β).ker := ha
+    rw [ker_iota] at hker
+    exact (QuotientAddGroup.eq_zero_iff a).2 hker
+  have hrange : LinearMap.range (kaplanskyLinearMap p E β (kaplanskyMap p E β)) =
+      relativeOccupiedSubmodule p E β := by
+    ext z
+    constructor
+    · rintro ⟨q, rfl⟩
+      induction q using QuotientAddGroup.induction_on with
+      | H a =>
+        obtain ⟨t, ht, hpt⟩ := exists_correction p E β a.2
+        refine Submodule.mem_map.2 ⟨correctedRep p E β a.2 ht hpt, ?_, ?_⟩
+        · show ((correctedRep p E β a.2 ht hpt : pSocleAt p β (G := A)) : A) ∈
+            pSocleAt p β ⊓ (E ⊔ ulmSubgroup p (Order.succ β))
+          exact ⟨(correctedRep p E β a.2 ht hpt).2,
+            (add_correction_mem p E β a.2 ht hpt).2.2.1⟩
+        · exact ((iota_well_defined p E β a.2 ht hpt ht hpt).2.2).symm
+    · intro hz
+      obtain ⟨v, hv, rfl⟩ := Submodule.mem_map.1 hz
+      have hv' : (v : A) ∈ pSocleAt p β ⊓ (E ⊔ ulmSubgroup p (Order.succ β)) := hv
+      obtain ⟨e, he⟩ := iota_onto p E β v hv'.2
+      exact ⟨QuotientAddGroup.mk e, he⟩
+  exact ⟨(LinearEquiv.ofInjective (kaplanskyLinearMap p E β (kaplanskyMap p E β)) hinj).trans
+    (LinearEquiv.ofEq _ _ hrange)⟩
 
 /-- (Correction lemma.) It suffices to show
 `((E + A_{β+1}) ∩ P_β) / P_{β+1} ≅ E'_β / (E ∩ A_{β+1})`: such an isomorphism turns

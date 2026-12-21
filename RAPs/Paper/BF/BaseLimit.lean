@@ -4,9 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Elan Roth
 -/
 import RAPs.BackForth.Characterization
-import RAPs.BackForth.ExactStageTransfer
 import RAPs.PGroups.FiniteSocle
 import RAPs.Paper.Claim
+import RAPs.Paper.HillInvariants
+import RAPs.Paper.InducedSpaces
+import RAPs.Paper.BF.Statement
 import Ulm.Theorem
 
 /-!
@@ -23,6 +25,14 @@ In Lean this is a term `C : AlgBFLimitCondData p hA hB α a b`, whose fields are
 `≤_γ`, where challenges are answered) is the first group and the paper's `B` (where challenges
 are posed) the second, and `g` goes from `⟨b̄⟩` to `⟨ā⟩`.
 
+This file builds on three files above it: `RAPs.Paper.BF.Statement` (Definition `def:bf` in the
+paper's form, `Statement.bf_pos_iff`; the remark that isomorphic pairs are related,
+`Statement.bf_of_addEquiv`; the paper's lists of conditions, `Statement.PartOneConditions` and
+`Statement.PartTwoConditions`), `RAPs.Paper.HillInvariants` (the Ulm–Hill transfer lemma
+`HillInvariants.hill_transfer`, its height predicate `HeightPreservingBelow`, and Ulm's theorem
+`HillInvariants.ulm`) and `RAPs.Paper.InducedSpaces` (long tails leave infinite room,
+`InducedSpaces.roomInvariant_eq_aleph0_of_long`).
+
 **The base case.** At `α = 0` clauses (b), (c), (d) say nothing, since every length and height is
 at least `ω·0 = 0` and there is no `β < 0` (`base_conditions_hold`). The isomorphism `g` alone
 says that `ā` and `b̄` satisfy the same quantifier-free formulas, which is `(A, ā) ≤_0 (B, b̄)`
@@ -30,7 +40,7 @@ says that `ā` and `b̄` satisfy the same quantifier-free formulas, which is `(A
 
 **The limit case.** Let `α` be a nonzero limit. By Definition `def:bf`, `(A, ā) ≤_α (B, b̄)` asks
 that every challenge `d̄` in `B` at every rank `γ' < α` have an answer `c̄` in `A` with
-`(B, b̄d̄) ≤_γ' (A, āc̄)` (`rel_of_answers`). An answer comes from `(A, ā) ≤_{γ'+1} (B, b̄)`
+`(B, b̄d̄) ≤_γ' (A, āc̄)` (`Statement.bf_pos_iff`). An answer comes from `(A, ā) ≤_{γ'+1} (B, b̄)`
 (`answer_of_rel_succ`), so it suffices to show that relation for every `γ' < α`
 (`rel_of_rel_succ`). As `α` is a limit, `γ' + 1 < α` (`succ_lt_of_isSuccLimit`), so the induction
 hypothesis is available at `γ' + 1`. Write `γ' + 1 = 2δ + 1` or `2δ + 2`; then `δ < α` and
@@ -45,8 +55,8 @@ between finite subgroups of a countable reduced `p`-group extends to an automorp
 (`kaplansky_exercise_38`; for two isomorphic groups, `kaplansky_exercise_38_of_iso`). The paper
 identifies `B` with `A`; here the groups stay apart, and `g` extends to an isomorphism
 `g' : B ≅ A` (`exists_extension_of_short`). The answer is `c̄ = g'(d̄)`: `g'` is an isomorphism
-`(B, b̄d̄) ≅ (A, āc̄)`, and isomorphic pairs are related at every rank (`rel_of_extension`, from the
-auxiliary `bfRel_of_addEquiv`). `short_case_answer` puts this subcase together.
+`(B, b̄d̄) ≅ (A, āc̄)`, and isomorphic pairs are related at every rank (`rel_of_extension`, from
+`Statement.bf_of_addEquiv`). `short_case_answer` puts this subcase together.
 
 *Second subcase: `ω·α ≤ λ_A, λ_B`.* Here we check the conditions of part 1 at `δ` (used when
 `γ' + 1 = 2δ + 1`) and of part 2 at `δ` (used when `γ' + 1 = 2δ + 2`). Clause (a) is 3(a), and
@@ -59,15 +69,17 @@ Ulm equality below `ω·δ` comes from 3(c) (`iso_and_ulm_below_of_long`). Since
 defined because `g` does not lower heights below `ω·δ + ω` (`kernel_room_of_long`), and the room
 clause of part 2 (`room_eq_of_long`) hold. For part 2 we also need Hill domination: by 3(c)
 `f_β(B) = f_β(A)`, by 3(d) `g` preserves heights up to `β + 2 < ω·α`, and the Ulm–Hill transfer
-lemma gives `dim f_β(B, ⟨b̄⟩) ≤ dim f_β(A, ⟨ā⟩)` (`hill_le_of_long`). So part 1 and part 2 hold at
+lemma (`HillInvariants.hill_transfer`) gives `dim f_β(B, ⟨b̄⟩) ≤ dim f_β(A, ⟨ā⟩)`
+(`hill_le_of_long`). So part 1 and part 2 hold at
 `δ` (`oddCond_of_long`, `evenCond_of_long`), and the induction hypothesis gives
 `(A, ā) ≤_{γ'+1} (B, b̄)` (`rel_succ_of_long`).
 
 `limit_case` assembles the limit case. The induction hypothesis enters as hypotheses: sufficiency
 of part 1 at `δ` is the library's predicate `AlgBFOddSufficiencyAt`, and sufficiency of part 2 at
-`δ` is `EvenSufficiencyAt`, defined here. Part 2 itself is `PaperEvenCond`: the library's
-`AlgBFEvenCond` states the room clause of 2(d) as an inequality, so the paper's equality of rooms
-is added to it.
+`δ` is `EvenSufficiencyAt`, defined here with the paper's part 2,
+`Statement.PartTwoConditions` (whose room clause is the paper's equality; the library's
+`AlgBFEvenCond` has an inequality there). Part 1 is the library's `AlgBFOddCond`, which is the
+paper's `Statement.PartOneConditions` (`algBFOddCond_iff_partOneConditions`).
 
 ## The paper's route and the library's
 
@@ -80,8 +92,8 @@ the induction hypothesis is assumed, as in the paper.
 
 ## Two places where the paper's justification is brief
 
-* Line 715 derives `ω·δ + ω < ω·α` from `δ < α`; what is used is `δ + 1 < α`, which holds because
-  `δ + 1 ≤ 2δ + 1 ≤ γ' + 1 < α` (`exists_half_of_lt`). Later steps only need
+* Line 715 derives `ω·δ + ω < ω·α` from `δ < α`; the step needs `δ + 1 < α`, which follows from
+  `δ < α` because `α` is a limit (`exists_half_of_lt` goes this way). Later steps only need
   `ω·δ + ω ≤ ω·α`.
 * Line 717 obtains equal Ulm invariants from 3(c), which covers only `β < ω·α`; the invariants at
   `β ≥ ω·α` vanish on both sides because `β` is at least the common length `λ_A = λ_B`
@@ -94,18 +106,26 @@ with `A`, which Lean avoids by working with an isomorphism `B ≅ A`), c12 (Kapl
 c13 (the choice `c̄ = g'(d̄)`, made in `short_case_answer`), c18 (the choice of `β` in the window,
 a hypothesis of the window lemmas) and c21 (the signpost for Hill domination).
 
+## Claims that Lean checks by a different argument
+
+- `thm:bf/proof-base-limit/c20`: for the room condition of part 1 the paper bounds
+  `dim ker ḡ_β` by the countability of `B`; Lean (`kernel_room_of_long`) uses instead that the
+  jump space of the finite subgroup `⟨b̄⟩` is finite
+  (`jumpKernelInvariant_lt_aleph0_of_finite_source`), so `ℵ₀ + dim ker ḡ_β = ℵ₀`.
+
 ## Claims of this part that Lean does not check
 
 None: every claim of the slice that is not a set-up sentence is tagged.
 
 ## Auxiliary results
 
-* `bfRel_of_addEquiv`: isomorphic pairs are related at every rank.
 * `exists_addEquiv_extending_of_backAndForth`, `exists_addEquiv_extending_stage`: the
   back-and-forth construction of `Ulm.Classification` started at a given stage; it extends that
-  stage. Its chain lemmas are repeated here because they are private in the Ulm library.
-* `ulmHeight_zero_eq_top`, `ulmHeight_lt_ulmLength`, `heightPresBelow_of_limitCond`: facts about
-  heights.
+  stage. `exists_addEquiv_extending_stage` is the reusable form: between countable reduced
+  groups with the same Ulm invariants, every finite height-preserving `UlmStage` extends to an
+  isomorphism. The chain lemmas are repeated here because they are private in the Ulm library.
+* `algBFOddCond_iff_partOneConditions`: the library's odd condition is the paper's part 1.
+* `ulmHeight_zero_eq_top`, `ulmHeight_lt_ulmLength`: facts about heights.
 -/
 
 open Ordinal Cardinal
@@ -117,39 +137,6 @@ namespace RAPs.Paper.BF.BaseLimit
 variable (p : ℕ) [Fact p.Prime]
 
 section Auxiliary
-
-/-! ### Auxiliary: isomorphic pairs are related at every rank -/
-
-/-- An isomorphism `ι : M ≅ N` relates every tuple `x̄` of `M` to its image:
-`(M, x̄) ≤_γ (N, ι(x̄))` for every `γ` (the remark after Definition `def:bf`). By induction on
-`γ`: a challenge `d̄` in `N` is answered by `ι⁻¹(d̄)`, and the induction hypothesis is used for
-`ι⁻¹`. -/
-theorem bfRel_of_addEquiv (γ : Ordinal.{0}) :
-    ∀ {M N : Type u} [AddCommGroup M] [AddCommGroup N] (ι : M ≃+ N) {k : ℕ}
-      (x : Fin k → M), BFRel γ k x (ι ∘ x) := by
-  induction γ using Ordinal.limitRecOn with
-  | zero =>
-      intro M N _ _ ι k x
-      rw [bfRel_zero]
-      let f : tupleSubgroup (ι ∘ x) →+ M :=
-        ι.symm.toAddMonoidHom.comp (tupleSubgroup (ι ∘ x)).subtype
-      have hf : Function.Injective f := fun y z h ↦
-        Subtype.ext (ι.symm.injective h)
-      exact (TupleIsoMap.ofInjectiveOnGenerators (a := x) (b := ι ∘ x) f hf
-        fun i ↦ by simp [f]).toBase.exists_of_subtype
-  | add_one γ ih =>
-      intro M N _ _ ι k x
-      rw [← Order.succ_eq_add_one, bfRel_succ]
-      intro m c
-      refine ⟨ι.symm ∘ c, (bfRelReverse_iff_bfRel_swap γ _ _ _).2 ?_⟩
-      have key : ι.symm ∘ Fin.append (ι ∘ x) c = Fin.append x (ι.symm ∘ c) := by
-        ext i
-        cases i using Fin.addCases <;> simp
-      simpa [key] using ih ι.symm (Fin.append (ι ∘ x) c)
-  | limit o ho ih =>
-      intro M N _ _ ι k x
-      rw [bfRel_limit o ho]
-      exact fun β hβ ↦ ih β hβ ι x
 
 /-! ### Auxiliary: the back-and-forth construction started at a given stage
 
@@ -380,28 +367,33 @@ theorem exists_addEquiv_extending_stage
 
 end Auxiliary
 
-/-! ## Part 2 as the paper states it, and the induction hypothesis -/
-
-/-- **Part 2 of the theorem at `δ`, as the paper states it.** The library's even condition
-`AlgBFEvenCond δ` has the paper's clauses (a), (b), (c), (e) and Hill domination, but its room
-clause is the inequality `dim R_β(A, ⟨ā⟩) ≤ dim R_β(B, ⟨b̄⟩)`; the paper's clause 2(d) asks for
-equality `dim R_β(B, ⟨b̄⟩) = dim R_β(A, ⟨ā⟩)` on the window `[ω·δ, ω·δ + ω)`, which is added here. -/
-def PaperEvenCond {G H : Type u} [AddCommGroup G] [AddCommGroup H]
-    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
-    (δ : Ordinal.{0}) {n : ℕ} (a : Fin n → G) (b : Fin n → H) : Prop :=
-  AlgBFEvenCond p hG hH δ a b ∧
-    ∀ β : Ordinal.{0}, ω * δ ≤ β → β < ω * δ + ω →
-      roomInvariant p (tupleSubgroup b) β = roomInvariant p (tupleSubgroup a) β
+/-! ## The induction hypothesis for part 2 -/
 
 /-- Sufficiency of part 2 of the theorem at `δ`, for all countable reduced abelian `p`-groups
-and tuples: part 2 at `δ` (`PaperEvenCond δ`) implies `≤_{2δ+2}`. Together with the library's
-`AlgBFOddSufficiencyAt` (sufficiency of part 1, whose library form is the paper's), this is the
-induction hypothesis of the paper's limit step. -/
+and tuples: the paper's conditions of part 2 at `δ` (`Statement.PartTwoConditions`, with the
+paper's equality of rooms) imply `≤_{2δ+2}`. Together with the library's `AlgBFOddSufficiencyAt`
+(sufficiency of part 1, whose library condition is the paper's,
+`algBFOddCond_iff_partOneConditions`), this is the induction hypothesis of the paper's limit
+step. -/
 def EvenSufficiencyAt (δ : Ordinal.{0}) : Prop :=
   ∀ {G H : Type u} [AddCommGroup G] [AddCommGroup H] [Countable G] [Countable H]
     (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H)
     {n : ℕ} (a : Fin n → G) (b : Fin n → H),
-    PaperEvenCond p hG hH δ a b → BFRel (2 * δ + 2) n a b
+    Statement.PartTwoConditions p hG hH a b δ → BFRel (2 * δ + 2) n a b
+
+/-- The library's odd condition `AlgBFOddCond` is the paper's list of conditions of part 1
+(`Statement.PartOneConditions`): the clauses are the same, and the room–kernel clause does not
+depend on the proofs that the jump map is defined. -/
+theorem algBFOddCond_iff_partOneConditions {G H : Type u} [AddCommGroup G] [AddCommGroup H]
+    (hG : IsReducedPGroup p G) (hH : IsReducedPGroup p H) (δ : Ordinal.{0})
+    {n : ℕ} (a : Fin n → G) (b : Fin n → H) :
+    AlgBFOddCond p hG hH δ a b ↔ Statement.PartOneConditions p hG hH a b δ := by
+  constructor
+  · rintro ⟨C⟩
+    exact ⟨C.iso, C.lengths, C.ulm_below, fun β h₁ h₂ _ _ ↦ C.kernel_room β h₁ h₂, C.heights⟩
+  · rintro ⟨g, hb, hc, hd, he⟩
+    exact ⟨{ iso := g, lengths := hb, ulm_below := hc, heights := he
+             kernel_room := fun β h₁ h₂ ↦ hd β h₁ h₂ _ _ }⟩
 
 /-! ## The claims -/
 
@@ -452,17 +444,6 @@ theorem rel_zero_of_iso (g : TupleIsoMap a b) : BFRel 0 n a b :=
 section LimitReduction
 
 omit [Fact p.Prime] [Countable A] [Countable B] in
-/-- Definition `def:bf` at a positive rank: if every challenge `d̄` in `B` at every rank `γ' < α`
-has an answer `c̄` in `A` with `(B, b̄d̄) ≤_γ' (A, āc̄)`, then `(A, ā) ≤_α (B, b̄)`. This is the
-library's `bfRel_positive_iff`. -/
-theorem rel_of_answers (hα0 : α ≠ 0)
-    (h : ∀ γ' < α, ∀ (m : ℕ) (d : Fin m → B), ∃ c : Fin m → A,
-      BFRel γ' (n + m) (Fin.append b d) (Fin.append a c)) :
-    BFRel α n a b :=
-  (bfRel_positive_iff α hα0 a b).2 fun γ' hγ' m d ↦
-    (h γ' hγ' m d).imp fun _ hc ↦ (bfRelReverse_iff_bfRel_swap γ' _ _ _).2 hc
-
-omit [Fact p.Prime] [Countable A] [Countable B] in
 /-- If `(A, ā) ≤_{γ'+1} (B, b̄)`, then by Definition `def:bf` every challenge `d̄` in `B` has an
 answer `c̄` in `A` with `(B, b̄d̄) ≤_γ' (A, āc̄)`. This is why, at the limit, it suffices to show
 `≤_{γ'+1}`. -/
@@ -474,13 +455,13 @@ theorem answer_of_rel_succ {γ' : Ordinal.{0}} (h : BFRel (Order.succ γ') n a b
 
 omit [Fact p.Prime] [Countable A] [Countable B] in
 /-- At a limit `α` it suffices to show `(A, ā) ≤_{γ'+1} (B, b̄)` for every `γ' < α`: each
-challenge at rank `γ'` is then answered by `answer_of_rel_succ`, and `rel_of_answers` concludes
-`(A, ā) ≤_α (B, b̄)`. -/
+challenge at rank `γ'` is then answered by `answer_of_rel_succ`, and Definition `def:bf` at a
+positive rank (`Statement.bf_pos_iff`) concludes `(A, ā) ≤_α (B, b̄)`. -/
 @[paper_claim "thm:bf/proof-base-limit/c04"]
 theorem rel_of_rel_succ (hα : Order.IsSuccLimit α)
     (h : ∀ γ' < α, BFRel (Order.succ γ') n a b) :
     BFRel α n a b :=
-  rel_of_answers hα.ne_bot fun γ' hγ' _ d ↦ answer_of_rel_succ (h γ' hγ') d
+  (Statement.bf_pos_iff a b α hα.ne_bot).2 fun γ' hγ' _ d ↦ answer_of_rel_succ (h γ' hγ') d
 
 /-- Since `α` is a limit, `γ' < α` gives `γ' + 1 < α`, so the induction hypothesis is available
 at `γ' + 1`. This is Mathlib's `Order.IsSuccLimit.succ_lt`. -/
@@ -489,27 +470,26 @@ theorem succ_lt_of_isSuccLimit {γ' : Ordinal.{0}} (hα : Order.IsSuccLimit α)
     (hγ' : γ' < α) : Order.succ γ' < α :=
   hα.succ_lt hγ'
 
-/-- Write `γ' + 1 = 2δ + 1` or `γ' + 1 = 2δ + 2`; then `δ < α` and `ω·δ + ω < ω·α`. The
+/-- Write `γ' + 1 = 2δ + 1` or `γ' + 1 = 2δ + 2`; then `δ < α`, so `ω·δ + ω < ω·α`. The
 successor `γ' + 1` is neither `0` nor a limit, so `Ordinal.zero_odd_even_limit_cases` leaves
-the two forms; `δ + 1 ≤ 2δ + 1 ≤ γ' + 1 < α`, and `ω·δ + ω = ω·(δ + 1) < ω·α`. -/
+the two forms, and `δ < δ + 1 ≤ 2δ + 1 ≤ γ' + 1 < α`. From `δ < α`: as `α` is a limit,
+`δ + 1 < α`, so `ω·δ + ω = ω·(δ + 1) < ω·α`. -/
 @[paper_claim "thm:bf/proof-base-limit/c06"]
 theorem exists_half_of_lt {γ' : Ordinal.{0}} (hα : Order.IsSuccLimit α) (hγ' : γ' < α) :
     ∃ δ : Ordinal.{0}, (Order.succ γ' = 2 * δ + 1 ∨ Order.succ γ' = 2 * δ + 2) ∧
       δ < α ∧ ω * δ + ω < ω * α := by
   have hs : Order.succ γ' < α := hα.succ_lt hγ'
+  have key : ∀ δ : Ordinal.{0}, 2 * δ + 1 ≤ Order.succ γ' →
+      δ < α ∧ ω * δ + ω < ω * α := fun δ hle ↦ by
+    have hδα : δ < α :=
+      ((Order.lt_succ δ).trans_le ((Ordinal.succ_le_two_mul_add_one δ).trans hle)).trans hs
+    refine ⟨hδα, ?_⟩
+    rw [← Ordinal.mul_succ]
+    exact mul_lt_mul_of_pos_left (hα.succ_lt hδα) omega0_pos
   rcases Ordinal.zero_odd_even_limit_cases (Order.succ γ') with h0 | ⟨δ, hδ⟩ | ⟨δ, hδ⟩ | hlim
   · exact absurd h0 (Order.succ_ne_bot γ')
-  · have hδα : Order.succ δ < α :=
-      (Ordinal.succ_le_two_mul_add_one δ).trans_lt (hδ ▸ hs)
-    refine ⟨δ, .inl hδ, (Order.lt_succ δ).trans hδα, ?_⟩
-    rw [← Ordinal.mul_succ]
-    exact mul_lt_mul_of_pos_left hδα omega0_pos
-  · have hδα : Order.succ δ < α :=
-      ((Ordinal.succ_le_two_mul_add_one δ).trans
-        ((add_lt_add_iff_left _).2 _root_.one_lt_two).le).trans_lt (hδ ▸ hs)
-    refine ⟨δ, .inr hδ, (Order.lt_succ δ).trans hδα, ?_⟩
-    rw [← Ordinal.mul_succ]
-    exact mul_lt_mul_of_pos_left hδα omega0_pos
+  · exact ⟨δ, .inl hδ, key δ hδ.ge⟩
+  · exact ⟨δ, .inr hδ, key δ (hδ ▸ ((add_lt_add_iff_left _).2 _root_.one_lt_two).le)⟩
   · exact absurd hlim (Order.not_isSuccLimit_succ γ')
 
 end LimitReduction
@@ -533,18 +513,6 @@ theorem ulmHeight_lt_ulmLength {x : A} (hx : x ≠ 0) :
   refine WithTop.coe_lt_coe.2 (lt_of_not_ge fun hle ↦ hx ?_)
   have : x ∈ ulmSubgroup p (ulmLength p hA) (G := A) := ulmSubgroup_antitone p hle hβ
   rwa [ulmLength.at_ulmLength, AddSubgroup.mem_bot] at this
-
-omit [Countable A] [Countable B] in
-/-- Condition 3(d) says that `g` preserves heights below `ω·α`: `x ∈ B_γ ↔ g x ∈ A_γ` for
-every `x ∈ ⟨b̄⟩` and every `γ < ω·α`. -/
-theorem heightPresBelow_of_limitCond :
-    IsHeightPresBelowOn p C.iso.equiv.toAddMonoidHom (ω * α) := by
-  intro γ hγ x
-  rw [mem_ulmSubgroup_iff_le_ulmHeight, mem_ulmSubgroup_iff_le_ulmHeight]
-  rcases C.heights x with hlow | hhigh
-  · exact iff_of_eq (congrArg (_ ≤ ·) hlow.1)
-  · have hγ' := WithTop.coe_le_coe.mpr hγ.le
-    exact iff_of_true (hγ'.trans hhigh.1) (hγ'.trans hhigh.2)
 
 end HeightsAux
 
@@ -570,11 +538,11 @@ theorem ulmInvariant_eq_of_short :
       ulmInvariant_eq_zero_of_ulmLength_le p hA β (hshort.2.le.trans h)]
 
 include C hshort in
-/-- If `λ_A = λ_B < ω·α`, then `A ≅ B` by Ulm's theorem (`iso_of_ulm_invariants`), since the
+/-- If `λ_A = λ_B < ω·α`, then `A ≅ B` by Ulm's theorem (`HillInvariants.ulm`), since the
 Ulm invariants agree everywhere (`ulmInvariant_eq_of_short`). -/
 @[paper_claim "thm:bf/proof-base-limit/c08"]
 theorem nonempty_addEquiv_of_short : Nonempty (B ≃+ A) :=
-  iso_of_ulm_invariants p hB hA (ulmInvariant_eq_of_short p hA hB C hshort)
+  (HillInvariants.ulm p hB hA).2 (ulmInvariant_eq_of_short p hA hB C hshort)
 
 omit [Countable A] [Countable B] in
 include hshort in
@@ -641,15 +609,13 @@ end Short
 omit [Fact p.Prime] [Countable A] [Countable B] in
 /-- Let `g' : B ≅ A` send `b̄` to `ā` and put `c̄ = g'(d̄)`. Then `g'` is an isomorphism
 `(B, b̄d̄) ≅ (A, āc̄)`, so `(B, b̄d̄) ≤_γ' (A, āc̄)` by the remark after Definition `def:bf`
-(`bfRel_of_addEquiv`). -/
+(`Statement.bf_of_addEquiv`). -/
 @[paper_claim "thm:bf/proof-base-limit/c14"]
 theorem rel_of_extension (g' : B ≃+ A) (hg' : ∀ i, g' (b i) = a i) (γ' : Ordinal.{0})
     {m : ℕ} (d : Fin m → B) :
     BFRel γ' (n + m) (Fin.append b d) (Fin.append a (g' ∘ d)) := by
-  have key : g' ∘ Fin.append b d = Fin.append a (g' ∘ d) := by
-    ext i
-    cases i using Fin.addCases <;> simp [hg']
-  simpa [key] using bfRel_of_addEquiv γ' g' (Fin.append b d)
+  refine Statement.bf_of_addEquiv γ' g' _ _ fun i ↦ ?_
+  cases i using Fin.addCases <;> simp [hg']
 
 include C in
 /-- The first subcase assembled: if `λ_A = λ_B < ω·α`, every challenge `d̄` in `B` at every rank
@@ -758,15 +724,17 @@ theorem pSocleAt_infinite_of_long {β : Ordinal.{0}} (hβ₁ : ω * δ ≤ β) (
 include hδ hlong in
 /-- For `ω·δ ≤ β < ω·δ + ω`, both rooms `R_β(A, ⟨ā⟩)` and `R_β(B, ⟨b̄⟩)` have dimension `ℵ₀`:
 the socles `P_β` are infinite (`pSocleAt_infinite_of_long`), the groups are countable, and the
-tuple subgroups are finite (`roomInvariant_eq_aleph0_of_infinite`). -/
+tuple subgroups are finite (`InducedSpaces.roomInvariant_eq_aleph0_of_long`, Section 4). -/
 @[paper_claim "thm:bf/proof-base-limit/c19"]
 theorem roomInvariant_eq_aleph0_of_long {β : Ordinal.{0}} (hβ₁ : ω * δ ≤ β)
     (hβ₂ : β < ω * δ + ω) :
     roomInvariant p (tupleSubgroup a) β = ℵ₀ ∧ roomInvariant p (tupleSubgroup b) β = ℵ₀ :=
-  ⟨roomInvariant_eq_aleph0_of_infinite p _ (tupleSubgroup_finite p hA.primary a) β
-      (pSocleAt_infinite_of_long p hA hB hδ hlong hβ₁ hβ₂).1,
-    roomInvariant_eq_aleph0_of_infinite p _ (tupleSubgroup_finite p hB.primary b) β
-      (pSocleAt_infinite_of_long p hA hB hδ hlong hβ₁ hβ₂).2⟩
+  have hβω : β + ω ≤ ω * α :=
+    (AlgBFEvenStrongCondData.add_omega_eq_of_mem_window hβ₁ hβ₂).trans_le hδ.le
+  ⟨InducedSpaces.roomInvariant_eq_aleph0_of_long p hA β (hβω.trans hlong.1) _
+      (tupleSubgroup_finite p hA.primary a),
+    InducedSpaces.roomInvariant_eq_aleph0_of_long p hB β (hβω.trans hlong.2) _
+      (tupleSubgroup_finite p hB.primary b)⟩
 
 include hδ hlong in
 /-- The room condition of part 1 at `δ`: for `ω·δ ≤ β < ω·δ + ω`,
@@ -800,10 +768,8 @@ omit [Countable A] [Countable B] in
 include C hδ in
 /-- Hill domination for part 2 at `δ`: for `ω·δ ≤ β < ω·δ + ω`,
 `dim f_β(B, ⟨b̄⟩) ≤ dim f_β(A, ⟨ā⟩)`. By 3(c), `f_β(B) = f_β(A)` (as `β < ω·α`), and by 3(d),
-`g` preserves membership in `B_β`, `B_{β+1}`, `B_{β+2}` (as `β + 2 < ω·α`), so `g` is a stage at
-height `β`, and the Ulm–Hill transfer lemma
-(`ExactStageTransfer.hillInvariant_le_of_ulmInvariant_le`) turns Ulm equality into Hill
-domination. -/
+`g` is height preserving below `β + 2` (as `β + 2 < ω·α`), so the Ulm–Hill transfer lemma
+(`HillInvariants.hill_transfer`) turns Ulm equality into Hill domination. -/
 @[paper_claim "thm:bf/proof-base-limit/c22"]
 theorem hill_le_of_long (β : Ordinal.{0}) (_hβ₁ : ω * δ ≤ β) (hβ₂ : β < ω * δ + ω) :
     hillInvariant p (tupleSubgroup b) β ≤ hillInvariant p (tupleSubgroup a) β := by
@@ -811,17 +777,18 @@ theorem hill_le_of_long (β : Ordinal.{0}) (_hβ₁ : ω * δ ≤ β) (hβ₂ : 
     Ordinal.isSuccLimit_add (ω * δ) Ordinal.isSuccLimit_omega0
   have h₁ : Order.succ β < ω * δ + ω := hlim.succ_lt hβ₂
   have h₂ : Order.succ (Order.succ β) < ω * δ + ω := hlim.succ_lt h₁
-  have hpres := heightPresBelow_of_limitCond p hA hB C
-  let s : UlmStageAt p (G := B) (H := A) β :=
-    { A := tupleSubgroup b, B := tupleSubgroup a
-      hAfinite := tupleSubgroup_finite p hB.primary b
-      hBfinite := tupleSubgroup_finite p hA.primary a
-      e := C.iso.equiv
-      hφ_at := hpres β (hβ₂.trans hδ)
-      hφ_succ := hpres _ (h₁.trans hδ)
-      hφ_succSucc := hpres _ (h₂.trans hδ) }
-  exact ExactStageTransfer.hillInvariant_le_of_ulmInvariant_le p s
-    (C.ulm_below β (hβ₂.trans hδ)).le
+  have hpres : HillInvariants.HeightPreservingBelow p C.iso.equiv
+      (Order.succ (Order.succ β)) := by
+    intro x
+    rcases C.heights x with h | h
+    · rw [h.1]
+    · have hθ : ((Order.succ (Order.succ β) : Ordinal.{0}) : WithTop Ordinal.{0}) ≤
+          ((ω * α : Ordinal.{0}) : WithTop Ordinal.{0}) :=
+        WithTop.coe_le_coe.2 (h₂.trans hδ).le
+      rw [min_eq_right (hθ.trans h.1), min_eq_right (hθ.trans h.2)]
+  exact (HillInvariants.hill_transfer p (tupleSubgroup_finite p hA.primary a)
+    (tupleSubgroup_finite p hB.primary b) C.iso.equiv hpres).2
+      (C.ulm_below β (hβ₂.trans hδ)).le
 
 include C hδ hlong in
 /-- In the subcase `ω·α ≤ λ_A, λ_B`, the conditions of part 1 hold at `δ`, assembled from
@@ -840,15 +807,12 @@ include C hδ hlong in
 `iso_and_ulm_below_of_long`, `lengths_of_long`, `heights_even_of_long`, `hill_le_of_long` and
 `room_eq_of_long`. -/
 @[paper_claim "thm:bf/proof-base-limit/c15"]
-theorem evenCond_of_long : PaperEvenCond p hA hB δ a b :=
-  ⟨⟨{ iso := C.iso
-      lengths := .inr (lengths_of_long p hA hB hδ hlong).2
-      ulm_below := (iso_and_ulm_below_of_long p hA hB C hδ).2
-      window :=
-        { hill_forward := hill_le_of_long p hA hB C hδ
-          room_reverse := fun β hβ₁ hβ₂ ↦ (room_eq_of_long p hA hB hδ hlong β hβ₁ hβ₂).ge }
-      heights := heights_even_of_long p hA hB C hδ }⟩,
-    room_eq_of_long p hA hB hδ hlong⟩
+theorem evenCond_of_long : Statement.PartTwoConditions p hA hB a b δ :=
+  ⟨C.iso, .inr (lengths_of_long p hA hB hδ hlong).2,
+    (iso_and_ulm_below_of_long p hA hB C hδ).2,
+    fun β hβ₁ hβ₂ ↦ ⟨hill_le_of_long p hA hB C hδ β hβ₁ hβ₂,
+      room_eq_of_long p hA hB hδ hlong β hβ₁ hβ₂⟩,
+    heights_even_of_long p hA hB C hδ⟩
 
 end Long
 
@@ -880,7 +844,7 @@ theorem limit_case (hα : Order.IsSuccLimit α)
     (IHodd : ∀ δ : Ordinal.{0}, 2 * δ + 1 < α → AlgBFOddSufficiencyAt.{u} p δ)
     (IHeven : ∀ δ : Ordinal.{0}, 2 * δ + 2 < α → EvenSufficiencyAt.{u} p δ) :
     BFRel α n a b := by
-  refine rel_of_answers hα.ne_bot fun γ' hγ' m d ↦ ?_
+  refine (Statement.bf_pos_iff a b α hα.ne_bot).2 fun γ' hγ' m d ↦ ?_
   obtain ⟨δ, hsplit, -, hδ⟩ := exists_half_of_lt hα hγ'
   have hs : Order.succ γ' < α := succ_lt_of_isSuccLimit hα hγ'
   rcases C.lengths with hshort | hlong

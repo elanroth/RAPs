@@ -80,7 +80,7 @@ In each case the paper names the subgroups `⟨ā⟩`, `⟨b̄⟩` and `⟨b̄d�
 
 * `def:bf/c09`: Ash and Knight's starting relation `≤_1` through finitary `Σ_1` formulas. The
   library has no formulas.
-* `def:bf/c16`: the signpost saying where Proposition 15.1 is used.
+- `def:bf/c16`: the signpost saying where Proposition 15.1 is used.
 * `thm:bf/c01`: the citation of Calvert for the height clauses.
 * `thm:bf/c02`: the notation `2α` for the ordinal product `2 · α`, written `2 * α` in Lean.
 * `thm:bf/c06`: the hypotheses of the theorem. They are the variables of the section
@@ -88,21 +88,34 @@ In each case the paper names the subgroups `⟨ā⟩`, `⟨b̄⟩` and `⟨b̄d�
   `α : Ordinal.{0}`, which covers it.
 * `thm:bf/proof-overview/c02` to `c07`: the plan of the proof.
 
+## Claims that Lean checks by a different argument
+
+- `def:bf/c01`: the paper defines `≤_0` by equality of quantifier-free types; Lean has no
+  formulas and checks the group-theoretic encoding (an isomorphism of the generated subgroups
+  sending `ā` to `b̄`), without proving that it is the same as the quantifier-free type.
+- `def:bf/c02`: the paper takes the "every `γ' < γ`" form as the definition; Lean defines the
+  relation by a successor/limit recursion (`BFRel`) and proves the paper's form as a theorem
+  (`bfRel_positive_iff`).
+- `thm:bf/proof-overview/c01`: the paper proves the characterization at every rank by one
+  induction on `γ`; here it is assembled from the three finished parts, which the library proves
+  by a well-founded induction for sufficiency only (`algBFSufficiencyAtRank`) and without
+  induction for necessity (`algBFNecessityAtRank`).
+
 ## Claims of this part that Lean does not check
 
-* `def:bf/c10`: for abelian `p`-groups and `γ ≥ 1` the relations of Ash and Knight agree with
+- `def:bf/c10`: for abelian `p`-groups and `γ ≥ 1` the relations of Ash and Knight agree with
   those of the definition. Needs infinitary logic: the library has no formula syntax, no
   satisfaction relation and no Ash–Knight relations.
-* `def:bf/c11`: at `γ = 1`, the paper's relation implies that every finitary `Σ_1` formula true
+- `def:bf/c11`: at `γ = 1`, the paper's relation implies that every finitary `Σ_1` formula true
   of `b̄` in `B` is true of `ā` in `A`. Needs a formula library.
-* `def:bf/c12`: a single quantifier-free formula, listing which small combinations of the
+- `def:bf/c12`: a single quantifier-free formula, listing which small combinations of the
   entries of `b̄d̄` vanish, implies every quantifier-free formula true of `b̄d̄`. Needs a formula
   library (only the finiteness of `⟨b̄d̄⟩`, `tupleSubgroup_finite`, is in Lean).
-* `def:bf/c13`: the existential closure of that formula transfers from `B` to `A` and its
+- `def:bf/c13`: the existential closure of that formula transfers from `B` to `A` and its
   witness answers the challenge. Needs a formula library.
-* `def:bf/c14`: for `γ > 1` the two definitions agree by induction. Needs the Ash–Knight
+- `def:bf/c14`: for `γ > 1` the two definitions agree by induction. Needs the Ash–Knight
   relations; only the ingredient "`≤_1` implies `≤_0`" is in Lean (`bf_antitone`).
-* `def:bf/c15`: Ash and Knight's Proposition 15.1, that `≤_γ` is the transfer of `Σ_γ`
+- `def:bf/c15`: Ash and Knight's Proposition 15.1, that `≤_γ` is the transfer of `Σ_γ`
   formulas from `B` to `A`. Needs infinitary logic (`L_{ω₁ω}`).
 -/
 
@@ -168,11 +181,25 @@ theorem bf_pos_iff (a : Fin n → A) (b : Fin n → B) (γ : Ordinal.{0}) (hγ :
   simp only [bfRelReverse_iff_bfRel_swap]
 
 /-- **Remark after Definition 6.1.** If `(A, ā) ≤_γ (B, b̄)` and `γ' ≤ γ`, then
-`(A, ā) ≤_{γ'} (B, b̄)`. This is `bfRel_antitone`. -/
+`(A, ā) ≤_{γ'} (B, b̄)`. Proved as the paper argues: for `γ' > 0` the conditions at `γ'` are
+among those at `γ` (restrict the quantifier in `bf_pos_iff`); for `γ' = 0 < γ` the empty
+challenge has the empty answer, giving `(B, b̄) ≤_0 (A, ā)`, and `≤_0` is symmetric. The library
+proves the same statement by induction on the rank (`bfRel_antitone`). -/
 @[paper_claim "def:bf/c04"]
 theorem bf_antitone (a : Fin n → A) (b : Fin n → B) {γ γ' : Ordinal.{0}} (hle : γ' ≤ γ)
-    (h : BFRel γ n a b) : BFRel γ' n a b :=
-  bfRel_antitone hle a b h
+    (h : BFRel γ n a b) : BFRel γ' n a b := by
+  rcases eq_or_ne γ' 0 with rfl | hpos
+  · rcases eq_or_ne γ 0 with rfl | hγ
+    · exact h
+    · obtain ⟨c, hc⟩ := (bf_pos_iff a b γ hγ).1 h 0 (pos_iff_ne_zero.mpr hγ) 0 Fin.elim0
+      obtain rfl := Subsingleton.elim c Fin.elim0
+      have h0 : BFRel 0 n b a := by simpa using hc
+      exact (bfRel_zero n a b).2 ((bfRel_zero n b a).1 h0).symm
+  · have hγ : γ ≠ 0 := by
+      rintro rfl
+      exact hpos (nonpos_iff_eq_zero.mp hle)
+    rw [bf_pos_iff a b γ' hpos]
+    exact fun γ'' hγ'' => (bf_pos_iff a b γ hγ).1 h γ'' (hγ''.trans_le hle)
 
 /-- **Remark after Definition 6.1, positive case.** For `0 < γ' ≤ γ`, every condition in the
 definition of `≤_{γ'}` is among the conditions in the definition of `≤_γ`, so `≤_γ` implies
@@ -368,7 +395,9 @@ theorem odd_heights_nondecreasing {α : Ordinal.{0}} {a : Fin n → A} {b : Fin 
 
 /-- **Remark after Theorem 6.2.** Hence, in part 1, the jump map `ḡ_β` of clause (d) is defined
 for every `β < ω·α + ω`: `g` does not lower heights at `β + 1` and at `β`, the two hypotheses of
-the jump map `jumpLinearMap`. Carried by `heightFloorAt_of_heights`. -/
+the jump map `jumpLinearMap`. Proved as the paper argues: by `odd_heights_nondecreasing`, `g` is
+height nondecreasing below `ω·α + ω`, and since `β + 1 ≤ ω·α + ω` this gives the floors at `β + 1`
+and `β` (the easy direction of Proposition `prop:height-forms` (1), redone inline). -/
 @[paper_claim "thm:bf/c11"]
 theorem odd_jump_map_defined {α : Ordinal.{0}} {a : Fin n → A} {b : Fin n → B}
     (g : TupleIsoMap a b)
@@ -379,9 +408,13 @@ theorem odd_jump_map_defined {α : Ordinal.{0}} {a : Fin n → A} {b : Fin n →
           ulmHeight p (g.equiv x : A)))
     {β : Ordinal.{0}} (hβ : β < ω * α + ω) :
     IsHeightFloorAt p g.equiv.toAddMonoidHom (Order.succ β) ∧
-      IsHeightFloorAt p g.equiv.toAddMonoidHom β :=
-  ⟨heightFloorAt_of_heights p g he _ (Order.succ_le_of_lt hβ),
-    heightFloorAt_of_heights p g he _ hβ.le⟩
+      IsHeightFloorAt p g.equiv.toAddMonoidHom β := by
+  have floor : ∀ γ : Ordinal.{0}, γ ≤ ω * α + ω → IsHeightFloorAt p g.equiv.toAddMonoidHom γ := by
+    intro γ hγ x hx
+    rw [mem_ulmSubgroup_iff_le_ulmHeight] at hx ⊢
+    exact (le_min hx (WithTop.coe_le_coe.mpr hγ)).trans
+      ((odd_heights_nondecreasing p g he x).trans (min_le_left _ _))
+  exact ⟨floor _ (Order.succ_le_of_lt hβ), floor _ hβ.le⟩
 
 end Conditions
 
@@ -658,5 +691,20 @@ theorem characterization_at_every_rank (p : ℕ) [Fact p.Prime] (γ : Ordinal.{0
 -- In each case of the proof, the subgroups `⟨ā⟩`, `⟨b̄⟩` and `⟨b̄d̄⟩` (called `A`, `B`, `D` there)
 -- are `tupleSubgroup a`, `tupleSubgroup b` and `tupleSubgroup (Fin.append b d)`.
 attribute [paper_claim "thm:bf/proof-overview/c08"] tupleSubgroup
+
+/-- **Theorem 6.2 (`thm:bf`), in one piece.** Let `A`, `B` be countable reduced abelian
+`p`-groups, `ā`, `b̄` tuples of the same length in `A` and `B`, and `α` an ordinal. Then
+`(A, ā) ≤_{2α+1} (B, b̄)` iff the conditions of part 1 hold, `(A, ā) ≤_{2α+2} (B, b̄)` iff the
+conditions of part 2 hold (with the paper's equality of rooms in 2(d)), and, when `α` is a limit
+or zero, `(A, ā) ≤_α (B, b̄)` iff the conditions of part 3 hold. Assembled from `bf_odd_iff`,
+`bf_even_iff` and `bf_limit_iff`. -/
+theorem main_theorem (p : ℕ) [Fact p.Prime] {A B : Type u} [AddCommGroup A] [AddCommGroup B]
+    [Countable A] [Countable B] (hA : IsReducedPGroup p A) (hB : IsReducedPGroup p B)
+    {n : ℕ} (a : Fin n → A) (b : Fin n → B) (α : Ordinal.{0}) :
+    (BFRel (2 * α + 1) n a b ↔ PartOneConditions p hA hB a b α) ∧
+    (BFRel (2 * α + 2) n a b ↔ PartTwoConditions p hA hB a b α) ∧
+    ((Order.IsSuccLimit α ∨ α = 0) → (BFRel α n a b ↔ PartThreeConditions p hA hB a b α)) :=
+  ⟨bf_odd_iff p hA hB a b α, bf_even_iff p hA hB a b α,
+    fun hα => bf_limit_iff p hA hB a b α hα⟩
 
 end RAPs.Paper.BF.Statement

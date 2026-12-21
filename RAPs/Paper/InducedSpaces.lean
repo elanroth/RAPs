@@ -7,17 +7,18 @@ import RAPs.BackForth.KernelRoom
 import RAPs.BackForth.RoomTail
 import RAPs.PGroups.FiniteSocle
 import RAPs.Paper.Claim
-import Ulm.Extension
+import RAPs.Paper.HillInvariants
 
 /-!
 # Induced vector spaces: the room, the jump space and the jump map
 
 This file follows the first half of Section 4 of the paper ("Induced Vector Spaces"), claim by
-claim. Throughout, `p` is a prime, `A` and `B` are abelian groups (in the paper, countable
-reduced `p`-groups), `A_β = p^β A` are the Ulm subgroups and `P_β = A[p] ∩ A_β`; heights are
-written `h(x)`. A map `g : F → E` between subgroups `F ≤ B` and `E ≤ A` goes from the challenge
-side `B` to the answer side `A`, as in the paper. Each section below states its own standing
-assumptions once, as `variable`s.
+claim. It builds on `RAPs.Paper.HillInvariants` (Sections 2 and 3), whose height conditions in min
+form, Hill representatives and normalizing step it uses. Throughout, `p` is a prime, `A` and `B`
+are abelian groups (in the paper, countable reduced `p`-groups), `A_β = p^β A` are the Ulm
+subgroups and `P_β = A[p] ∩ A_β`; heights are written `h(x)`. A map `g : F → E` between
+subgroups `F ≤ B` and `E ≤ A` goes from the challenge side `B` to the answer side `A`, as in the
+paper. Each section below states its own standing assumptions once, as `variable`s.
 
 ## The room
 
@@ -25,12 +26,12 @@ For `E ≤ A`, the room is `R_β(A,E) = P_β / (E ∩ P_β)`, the library's `roo
 Lifting independent vectors of the Hill space gives independent elements of order `p`, height
 exactly `β` and proper over `E`, while lifting independent vectors of the room gives independent
 elements of order `p`, height at least `β`, outside `E` (`lifts_of_hill_and_room_families`).
-Properness is what makes a one-element extension height preserving
-(`proper_extension_isHeightPres`, Kaplansky's step from the Ulm library). The room is zero exactly
+The room is zero exactly
 when `P_β ⊆ E` (`room_eq_zero_iff`), because a quotient of vector spaces is zero exactly when the
 subspace is everything (`room_eq_zero_iff_steps`), and the room of the zero subgroup is `P_β`
 itself (`room_bot`). When `β + ω` is at most the length, the room of every finite subgroup has
-dimension `ℵ₀` (`roomInvariant_eq_aleph0_of_long`).
+dimension `ℵ₀` (`roomInvariant_eq_aleph0_of_long`, stated after Proposition `prop:inf-room`,
+on which it rests).
 
 ## Zippin's theorem and the dimension of `P_β`
 
@@ -47,16 +48,19 @@ collected, untagged, in `zippin_necessary`.
 
 For Proposition `prop:dim-p-sum` (`dim P_β = ∑_{β ≤ γ < λ} f_γ(A)`), dimensions add along a
 finite chain `P_β ⊇ P_{β+1} ⊇ ⋯ ⊇ P_{β+j}` (`rank_pSocleAt_ge_finite_sum`). In the first case,
-`β + ω ≤ λ`, the sum is `ℵ₀` (`sum_ulmInvariant_eq_aleph0`) and so is `dim P_β`
-(`rank_pSocleAt_eq_aleph0`, which the library proves without Zippin's theorem: a reduced group
-with finite socle is finite). In the second case some `P_{β+j}` is zero
+`β + ω ≤ λ`, the sum is `ℵ₀` (`sum_ulmInvariant_eq_aleph0`), and so is `dim P_β`: it is at
+least every finite partial sum, infinitely many terms are nonzero, and `A` is countable
+(`rank_pSocleAt_eq_aleph0_of_finite_sums`). In the second case some `P_{β+j}` is zero
 (`exists_nat_pSocleAt_eq_bot`), the chain gives `dim P_β = ∑_{i<j} f_{β+i}(A)`
 (`rank_pSocleAt_eq_finite_sum`), and this finite sum is the sum over `[β, λ)`
 (`finite_sum_eq_sum_Ico`). The proposition is `rank_pSocleAt_eq_sum_ulmInvariant`; the two sides
 are cardinals in different universes, so `dim P_β` is lifted. Proposition `prop:inf-room`
-(`dim P_β = ℵ₀` when `β + ω ≤ λ`) is `rank_pSocleAt_eq_aleph0`; the paper's route through the sum
-formula is `rank_pSocleAt_ge_block_sum`, and the bound from countability is
-`rank_pSocleAt_le_aleph0`.
+(`dim P_β = ℵ₀` when `β + ω ≤ λ`) is `rank_pSocleAt_eq_aleph0`, proved as in the paper from the
+sum formula (`rank_pSocleAt_ge_block_sum`) and the bound from countability
+(`rank_pSocleAt_le_aleph0`). It gives the remark of the room section that a long tail leaves
+infinite room (`roomInvariant_eq_aleph0_of_long`, placed after it for that reason). The library
+also proves `dim P_β = ℵ₀` by another route (a reduced group with finite socle is finite,
+`infinite_pSocleAt_of_add_omega_le_ulmLength`), which this file does not use.
 
 ## The jump space
 
@@ -71,7 +75,10 @@ nonzero exactly when `y` has no root of height at least `β` in `E`
 
 The paper's height conditions are stated with heights: `g` is height nondecreasing (preserving)
 below `λ` if `min {h(x), λ} ≤ min {h(g x), λ}` (respectively `=`) for every `x ∈ F`
-(`HeightNondecreasingBelow`, `HeightPreservingBelow`). For an isomorphism `g : F → E` that is
+(`HillInvariants.HeightNondecreasingBelow`, `HillInvariants.HeightPreservingBelow`, owned by
+`RAPs.Paper.HillInvariants`, whose `heightForms` turns them into statements about the
+filtration; `mem_of_nondecreasingBelow` and `mem_of_preservingBelow` restate the pointwise
+consequences). For an isomorphism `g : F → E` that is
 height nondecreasing below `β + 1`, the jump map `ḡ_β : S_β(B,F) → S_β(A,E)`, `[x] ↦ [g(x)]`, is
 `jumpMapOf` (`jumpMapOf_mk`), built on the library's `jumpLinearMap`. Without the hypothesis the
 rule need not be well defined (`rule_not_well_defined_without_floor`, in the example below). The
@@ -117,8 +124,23 @@ main theorem fails at `α = 0`, `β = 1` (`budget_fails`). The whole example is
 Of the remarks after Fuchs' lemma, one is checked: a finite subgroup is nice, since every coset
 has a proper element (`exists_proper_mem_coset`).
 
+## Claims that Lean checks by a different argument
+
+- `ex:kernel/c03`: the paper gets the isomorphism `⟨b⟩ → ⟨a⟩` from `a` and `b` having the same
+  order `p²`; Lean computes both orders but builds `g` as the restriction of the projection
+  `(u, v) ↦ (0, v)` of `M`, shown bijective on `⟨b⟩ → ⟨a⟩` directly.
+- `ex:kernel/c05`: the paper reads "height nondecreasing below every ordinal" off the heights
+  `h(b) = 0`, `h(a) = 1`, `h(p b) = 2`; Lean uses that `g` is the restriction of an endomorphism
+  of `M`, and homomorphisms never lower heights (`map_ulmSubgroup_le`). The failure of height
+  preservation below `1` is read off `h(b) = 0`, `h(a) = 1`, as in the paper.
+
 ## Claims of this part that Lean does not check
 
+* `def:room/c03`: "properness is the tool that ensures height preservation". A heuristic with
+  no precise statement: read precisely it asserts no particular implication. (One precise
+  instance is Kaplansky's one-element step, `socle_extend_build_map_heightPres` in the Ulm
+  library, and the paper's later Lemma `lemma:proper-adjoin`, checked in
+  `RAPs.Paper.HillInvariants`; neither is what the sentence says.)
 * `def:room/c04`: height preservation in the window is a `Σ₂` property relative to `A_{ω·α}`,
   which is why the even case needs it and the odd (`Σ₁`) case cannot. This is a statement about
   the complexity of infinitary formulas; the library has no infinitary logic.
@@ -171,8 +193,8 @@ independent elements of order `p`, height exactly `β`, proper with respect to `
 linearly independent family of the room `R_β(A,E) = P_β / (E ∩ P_β)` gives linearly independent
 elements of order `p`, height at least `β`, not in `E`.
 
-The lifts are independent because their images are; the Hill lifts are proper by Fuchs'
-criterion `isProper_iff_notMem_sup`. -/
+The lifts are independent because their images are; a lift of a nonzero class of the Hill
+space has height exactly `β` and is proper (`HillInvariants.hill_rep_of_ne_zero`). -/
 @[paper_claim "def:room/c02"]
 theorem lifts_of_hill_and_room_families (E : AddSubgroup A) (β : Ordinal.{0}) :
     (∀ {ι : Type v} (q : ι → hillQuotient p E β), LinearIndependent (ZMod p) q →
@@ -188,12 +210,9 @@ theorem lifts_of_hill_and_room_families (E : AddSubgroup A) (β : Ordinal.{0}) :
   · intro ι q hq x hx
     have hcomp : (hillSubmodule p E β).mkQ ∘ x = q := funext hx
     refine ⟨LinearIndependent.of_comp (hillSubmodule p E β).mkQ (hcomp ▸ hq), fun i => ?_⟩
-    have hsup : (x i : A) ∉ E ⊔ ulmSubgroup p (Order.succ β) := fun h =>
-      hq.ne_zero i (by rw [← hx i]; exact (Submodule.Quotient.mk_eq_zero _).2 ⟨(x i).2, h⟩)
-    have hsucc : (x i : A) ∉ ulmSubgroup p (Order.succ β) := fun h =>
-      hsup (AddSubgroup.mem_sup_right h)
-    exact ⟨(x i).2.1, (x i).2.2, hsucc,
-      (isProper_iff_notMem_sup p E (x i) β (x i).2.2 hsucc).2 hsup⟩
+    obtain ⟨hsup, -, -, hprop⟩ := HillInvariants.hill_rep_of_ne_zero p E β (x i)
+      (by rw [hx i]; exact hq.ne_zero i)
+    exact ⟨(x i).2.1, (x i).2.2, fun h => hsup (AddSubgroup.mem_sup_right h), hprop⟩
   · intro ι q hq x hx
     have hcomp : (roomSubmodule p E β).mkQ ∘ x = q := funext hx
     refine ⟨LinearIndependent.of_comp (roomSubmodule p E β).mkQ (hcomp ▸ hq), fun i =>
@@ -244,46 +263,7 @@ lemma roomInvariant_bot (β : Ordinal.{0}) :
     roomInvariant p (⊥ : AddSubgroup A) β = Module.rank (ZMod p) (pSocleAt p β (G := A)) :=
   (roomBotEquiv p β).rank_eq
 
-/-- **A long tail leaves infinite room.** Let `A` be a countable reduced `p`-group of length
-`λ`, and `β + ω ≤ λ`. Then the room of every finite subgroup `E` at `β` has dimension `ℵ₀`; in
-particular a finite subgroup cannot use it up. The library gets `P_β` infinite from "a reduced
-group with finite socle is finite" (`infinite_pSocleAt_of_add_omega_le_ulmLength`) and then
-counts (`roomInvariant_eq_aleph0_of_infinite`). -/
-@[paper_claim "def:room/c08"]
-theorem roomInvariant_eq_aleph0_of_long [Countable A] (hA : IsReducedPGroup p A)
-    (β : Ordinal.{0}) (hlong : β + ω ≤ ulmLength p hA) (E : AddSubgroup A)
-    (hE : Set.Finite (E : Set A)) :
-    roomInvariant p E β = ℵ₀ :=
-  roomInvariant_eq_aleph0_of_infinite p E hE β
-    (infinite_pSocleAt_of_add_omega_le_ulmLength p hA β hlong)
-
 end Room
-
-/-! ### Properness and one-element extensions -/
-
-section Properness
-
-variable {A B : Type u} [AddCommGroup A] [AddCommGroup B]
-
-/-- **Properness makes a one-element extension height preserving.** Let `φ : D → E` be height
-preserving, `x ∉ D` with `p x ∈ D`, and `w` with `p w = φ (p x)`. If `x` and `w` have the same
-exact height `α` and are proper with respect to `D` and `E`, then `d + n x ↦ φ d + n w` is a
-height preserving homomorphism on `D + ⟨x⟩` extending `φ` and sending `x` to `w`. This is the
-precise form of the paper's remark; it is Kaplansky's step, `socle_extend_build_map_heightPres`
-in the Ulm library. -/
-@[paper_claim "def:room/c03"]
-theorem proper_extension_isHeightPres {D : AddSubgroup B} {E : AddSubgroup A} (φ : D →+ E)
-    (hφ : IsHeightPresOn p φ) {x : B} (hx : x ∉ D) {w : A} {α : Ordinal.{0}}
-    (hpx : p • x ∈ D) (hpw : p • w = (φ ⟨p • x, hpx⟩ : A))
-    (hxα : x ∈ ulmSubgroup p α) (hxs : x ∉ ulmSubgroup p (Order.succ α))
-    (hwα : w ∈ ulmSubgroup p α) (hws : w ∉ ulmSubgroup p (Order.succ α))
-    (hxP : IsProper p D x) (hwP : IsProper p E w) :
-    ∃ φ' : adjoinElem D x →+ (⊤ : AddSubgroup A),
-      (∀ d : D, (φ' ⟨d, le_adjoinElem D x d.2⟩ : A) = φ d) ∧
-      (φ' ⟨x, mem_adjoinElem_right D x⟩ : A) = w ∧ IsHeightPresOn p φ' :=
-  socle_extend_build_map_heightPres p φ hφ hx hpx hpw hxα hxs hwα hws hxP hwP
-
-end Properness
 
 /-! ### Remarks on Zippin's theorem -/
 
@@ -671,24 +651,33 @@ theorem sum_ulmInvariant_eq_aleph0 [Countable A] (hA : IsReducedPGroup p A) (β 
     le_antisymm (sum_Ico_le_aleph0 _ (mk_Ico_le_aleph0 p hA β) (ulmInvariant_le_aleph0 p))
       (aleph0_le_sum_Ico _ hlong (infinite_ulmInvariant_ne_zero p hA β hlong))⟩
 
-/-- **Proposition `prop:inf-room`.** Let `A` be a countable reduced `p`-group of length `λ` and
-`β + ω ≤ λ`. Then `dim P_β = ℵ₀`.
-
-The paper proves this through Zippin's theorem (b) and the sum formula of `prop:dim-p-sum`.
-The library takes another route: a reduced `p`-group with finite socle is finite, so
-`P_β` is infinite (`infinite_pSocleAt_of_add_omega_le_ulmLength`), and a countable
-`ℤ/p`-space that is infinite has dimension `ℵ₀` (`roomInvariant_eq_aleph0_of_infinite`, for
-the zero subgroup). The same statement is the conclusion of the first case of the proof of
-`prop:dim-p-sum` ("so `dim P_β` is infinite, and it is `ℵ₀` since `A` is countable"). -/
-@[paper_claim "prop:inf-room/c01", paper_claim "prop:dim-p-sum/c04"]
-theorem rank_pSocleAt_eq_aleph0 [Countable A] (hA : IsReducedPGroup p A) (β : Ordinal.{0})
-    (hlong : β + ω ≤ ulmLength p hA) :
+/-- **The first case of Proposition `prop:dim-p-sum`: `dim P_β` is `ℵ₀`.** If `A` is countable,
+reduced, of length `λ`, and `β + ω ≤ λ`, then `dim P_β = ℵ₀`. As in the paper: for every `j`,
+`dim P_β ≥ ∑_{i<j} f_{β+i}(A)` (`rank_pSocleAt_ge_finite_sum`), and infinitely many of these
+terms are nonzero (`infinite_ulmInvariant_ne_zero`), so `dim P_β` is infinite; it is at most
+`ℵ₀` since `A` is countable. -/
+@[paper_claim "prop:dim-p-sum/c04"]
+theorem rank_pSocleAt_eq_aleph0_of_finite_sums [Countable A] (hA : IsReducedPGroup p A)
+    (β : Ordinal.{0}) (hlong : β + ω ≤ ulmLength p hA) :
     Module.rank (ZMod p) (pSocleAt p β (G := A)) = ℵ₀ := by
-  rw [← roomInvariant_bot]
-  refine roomInvariant_eq_aleph0_of_infinite p ⊥ ?_ β
-    (infinite_pSocleAt_of_add_omega_le_ulmLength p hA β hlong)
-  rw [AddSubgroup.coe_bot]
-  exact Set.finite_singleton 0
+  classical
+  refine le_antisymm ((rank_le_card (ZMod p) _).trans Cardinal.mk_le_aleph0) ?_
+  by_contra hlt
+  push Not at hlt
+  obtain ⟨n, hn⟩ := Cardinal.lt_aleph0.1 hlt
+  obtain ⟨S, hS, hcard⟩ :=
+    (infinite_ulmInvariant_ne_zero p hA β hlong).exists_subset_card_eq (n + 1)
+  have h1 : ((n + 1 : ℕ) : Cardinal) ≤ ∑ i ∈ S, ulmInvariant p (β + i) (G := A) := by
+    have := Finset.card_nsmul_le_sum S (fun i => ulmInvariant p (β + i) (G := A)) 1
+      fun i hi => Cardinal.one_le_iff_ne_zero.2 (hS hi)
+    rwa [nsmul_one, hcard] at this
+  have h2 : ∑ i ∈ S, ulmInvariant p (β + i) (G := A) ≤
+      ∑ i ∈ Finset.range (S.sup id + 1), ulmInvariant p (β + i) (G := A) :=
+    Finset.sum_le_sum_of_subset (Finset.subset_range_sup_succ S)
+  have h3 := (rank_pSocleAt_ge_finite_sum p (A := A) β (S.sup id + 1)).2
+  have h4 := (h1.trans h2).trans h3
+  rw [hn, Nat.cast_le] at h4
+  omega
 
 /-- **Reindexing the finite sum** (proof of Proposition `prop:dim-p-sum`, second case): if
 `λ ≤ β + j`, then `∑_{i<j} f_{β+i}(A) = ∑_{β ≤ γ < λ} f_γ(A)`, since `f_{β+i}(A) = 0` when
@@ -705,7 +694,8 @@ theorem finite_sum_eq_sum_Ico (hA : IsReducedPGroup p A) (β : Ordinal.{0}) (j :
 
 /-- **Proposition `prop:dim-p-sum`.** Let `A` be a countable reduced `p`-group of length `λ`.
 Then for every `β`, `dim P_β = ∑_{β ≤ γ < λ} f_γ(A)` (both sides lifted to a common universe).
-If `β + ω ≤ λ`, both sides are `ℵ₀` (`rank_pSocleAt_eq_aleph0`, `sum_ulmInvariant_eq_aleph0`);
+If `β + ω ≤ λ`, both sides are `ℵ₀` (`rank_pSocleAt_eq_aleph0_of_finite_sums`,
+`sum_ulmInvariant_eq_aleph0`);
 otherwise `P_{β+j} = 0` for some `j < ω` and the finite telescoping applies
 (`exists_nat_pSocleAt_eq_bot`, `rank_pSocleAt_eq_finite_sum`, `finite_sum_eq_sum_Ico`). -/
 @[paper_claim "prop:dim-p-sum/c01"]
@@ -715,7 +705,8 @@ theorem rank_pSocleAt_eq_sum_ulmInvariant [Countable A] (hA : IsReducedPGroup p 
       Cardinal.sum (fun γ : Set.Ico β (ulmLength p hA) =>
         ulmInvariant p (γ : Ordinal.{0}) (G := A)) := by
   rcases le_or_gt (β + ω) (ulmLength p hA) with hlong | hshort
-  · rw [rank_pSocleAt_eq_aleph0 p hA β hlong, (sum_ulmInvariant_eq_aleph0 p hA β hlong).2,
+  · rw [rank_pSocleAt_eq_aleph0_of_finite_sums p hA β hlong,
+      (sum_ulmInvariant_eq_aleph0 p hA β hlong).2,
       Cardinal.lift_aleph0]
   · obtain ⟨j, hj, hle, hbot⟩ := exists_nat_pSocleAt_eq_bot p hA β hshort
     rw [rank_pSocleAt_eq_finite_sum p β j (le_bot_iff.1 (hbot ▸ hle)),
@@ -747,6 +738,36 @@ theorem rank_pSocleAt_ge_block_sum [Countable A] (hA : IsReducedPGroup p A) (β 
       (aleph0_le_sum_Ico _ le_rfl (infinite_ulmInvariant_ne_zero p hA β hlong))⟩
   exact (Cardinal.mk_le_mk_of_subset (Set.Ico_subset_Ico_right hlong)).trans
     (mk_Ico_le_aleph0 p hA β)
+
+/-- **Proposition `prop:inf-room`.** Let `A` be a countable reduced `p`-group of length `λ` and
+`β + ω ≤ λ`. Then `dim P_β = ℵ₀`. As in the paper: by the sum formula,
+`dim P_β = ∑_{β ≤ γ < λ} f_γ(A) ≥ ∑_{β ≤ γ < β+ω} f_γ(A) = ℵ₀`, the last by Zippin's (b)
+(`rank_pSocleAt_ge_block_sum`); and `dim P_β ≤ ℵ₀` since `A` is countable. -/
+@[paper_claim "prop:inf-room/c01"]
+theorem rank_pSocleAt_eq_aleph0 [Countable A] (hA : IsReducedPGroup p A) (β : Ordinal.{0})
+    (hlong : β + ω ≤ ulmLength p hA) :
+    Module.rank (ZMod p) (pSocleAt p β (G := A)) = ℵ₀ := by
+  obtain ⟨heq, hle, hblock⟩ := rank_pSocleAt_ge_block_sum p hA β hlong
+  refine le_antisymm ((rank_le_card (ZMod p) _).trans Cardinal.mk_le_aleph0) ?_
+  have h : ℵ₀ ≤ Cardinal.lift.{1} (Module.rank (ZMod p) (pSocleAt p β (G := A))) := by
+    rw [heq, ← hblock]; exact hle
+  exact Cardinal.aleph0_le_lift.1 h
+
+/-- **A long tail leaves infinite room.** Let `A` be a countable reduced `p`-group of length
+`λ`, and `β + ω ≤ λ`. Then the room of every finite subgroup `E` at `β` has dimension `ℵ₀`; in
+particular a finite subgroup cannot use it up. As the paper says, this is what Proposition
+`prop:inf-room` gives: `P_β` has dimension `ℵ₀` (`rank_pSocleAt_eq_aleph0`), so it is infinite,
+and the room of a finite subgroup of a countable group with infinite `P_β` has dimension `ℵ₀`
+(`roomInvariant_eq_aleph0_of_infinite`). -/
+@[paper_claim "def:room/c08"]
+theorem roomInvariant_eq_aleph0_of_long [Countable A] (hA : IsReducedPGroup p A)
+    (β : Ordinal.{0}) (hlong : β + ω ≤ ulmLength p hA) (E : AddSubgroup A)
+    (hE : Set.Finite (E : Set A)) :
+    roomInvariant p E β = ℵ₀ := by
+  refine roomInvariant_eq_aleph0_of_infinite p E hE β fun hfin => ?_
+  have : Finite (pSocleAt p β (G := A)) := hfin.to_subtype
+  have : Module.Finite (ZMod p) (pSocleAt p β (G := A)) := Module.Finite.of_finite
+  exact (Module.rank_lt_aleph0 (ZMod p) _).ne (rank_pSocleAt_eq_aleph0 p hA β hlong)
 
 /-- **The upper bound in Proposition `prop:inf-room`.** Since `A` is countable,
 `dim P_β ≤ ℵ₀`; so once `dim P_β ≥ ℵ₀`, `dim P_β = ℵ₀`. -/
@@ -883,40 +904,35 @@ section HeightConditions
 
 variable {A B : Type u} [AddCommGroup A] [AddCommGroup B]
 
-omit hp in
-/-- A map `f : F → A` on a subgroup `F ≤ B` is **height nondecreasing below `λ`** if
-`min {h(x), λ} ≤ min {h(f x), λ}` for every `x ∈ F`. -/
-def HeightNondecreasingBelow {F : AddSubgroup B} (f : F → A) (l : Ordinal.{0}) : Prop :=
-  ∀ x : F, min (ulmHeight p (x : B)) (l : WithTop Ordinal.{0}) ≤
-    min (ulmHeight p (f x)) (l : WithTop Ordinal.{0})
+variable {E : AddSubgroup A} {F : AddSubgroup B}
+
+/-! The paper's height conditions in min form are owned by `RAPs.Paper.HillInvariants`
+(`HillInvariants.HeightNondecreasingBelow`, `HillInvariants.HeightPreservingBelow`, with
+Proposition `prop:height-forms` as `HillInvariants.heightForms`). The three lemmas below only
+restate the pointwise consequences used in this file. -/
 
 omit hp in
-/-- A map `f : F → A` on a subgroup `F ≤ B` is **height preserving below `λ`** if
-`min {h(x), λ} = min {h(f x), λ}` for every `x ∈ F`. -/
-def HeightPreservingBelow {F : AddSubgroup B} (f : F → A) (l : Ordinal.{0}) : Prop :=
-  ∀ x : F, min (ulmHeight p (x : B)) (l : WithTop Ordinal.{0}) =
-    min (ulmHeight p (f x)) (l : WithTop Ordinal.{0})
+/-- Height preserving below `λ` implies height nondecreasing below `λ`. -/
+lemma nondecreasingBelow_of_preservingBelow {g : F ≃+ E} {l : Ordinal.{0}}
+    (hg : HillInvariants.HeightPreservingBelow p g l) :
+    HillInvariants.HeightNondecreasingBelow p g l :=
+  fun x => (hg x).le
 
-omit hp in
-lemma HeightPreservingBelow.nondecreasing {F : AddSubgroup B} {f : F → A} {l : Ordinal.{0}}
-    (hf : HeightPreservingBelow p f l) : HeightNondecreasingBelow p f l :=
-  fun x => (hf x).le
+/-- A map that is height nondecreasing below `λ` sends `F ∩ B_γ` into `A_γ` for `γ ≤ λ`
+(Proposition `prop:height-forms`(1), `HillInvariants.heightNondecreasingBelow_iff`). -/
+lemma mem_of_nondecreasingBelow {g : F ≃+ E} {l : Ordinal.{0}}
+    (hg : HillInvariants.HeightNondecreasingBelow p g l) {γ : Ordinal.{0}} (hγ : γ ≤ l)
+    (x : F) (hx : (x : B) ∈ ulmSubgroup p γ) : (g x : A) ∈ ulmSubgroup p γ :=
+  ((HillInvariants.heightNondecreasingBelow_iff p g l).1 hg γ hγ ⟨x, hx, rfl⟩).2
 
-/-- A map that is height nondecreasing below `λ` sends `F ∩ B_γ` into `A_γ` for `γ ≤ λ` (one
-direction of the paper's Proposition `prop:height-forms`(1)). -/
-lemma mem_of_nondecreasingBelow {F : AddSubgroup B} {f : F → A} {l : Ordinal.{0}}
-    (hf : HeightNondecreasingBelow p f l) {γ : Ordinal.{0}} (hγ : γ ≤ l) (x : F)
-    (hx : (x : B) ∈ ulmSubgroup p γ) : f x ∈ ulmSubgroup p γ := by
-  rw [mem_ulmSubgroup_iff_le_ulmHeight] at hx ⊢
-  exact ((le_min hx (WithTop.coe_le_coe.2 hγ)).trans (hf x)).trans (min_le_left _ _)
-
-/-- A map that is height preserving below `λ` reflects membership in `A_γ` for `γ ≤ λ` (one
-direction of the paper's Proposition `prop:height-forms`(2)). -/
-lemma mem_of_preservingBelow {F : AddSubgroup B} {f : F → A} {l : Ordinal.{0}}
-    (hf : HeightPreservingBelow p f l) {γ : Ordinal.{0}} (hγ : γ ≤ l) (x : F)
-    (hx : f x ∈ ulmSubgroup p γ) : (x : B) ∈ ulmSubgroup p γ := by
-  rw [mem_ulmSubgroup_iff_le_ulmHeight] at hx ⊢
-  exact ((le_min hx (WithTop.coe_le_coe.2 hγ)).trans (hf x).ge).trans (min_le_left _ _)
+/-- A map that is height preserving below `λ` reflects membership in `A_γ` for `γ ≤ λ`
+(Proposition `prop:height-forms`(2), `HillInvariants.heightPreservingBelow_iff`). -/
+lemma mem_of_preservingBelow {g : F ≃+ E} {l : Ordinal.{0}}
+    (hg : HillInvariants.HeightPreservingBelow p g l) {γ : Ordinal.{0}} (hγ : γ ≤ l) (x : F)
+    (hx : (g x : A) ∈ ulmSubgroup p γ) : (x : B) ∈ ulmSubgroup p γ := by
+  obtain ⟨x', hx', h⟩ :=
+    ((HillInvariants.heightPreservingBelow_iff p g l).1 hg γ hγ).symm.subset ⟨(g x).2, hx⟩
+  rwa [g.injective (Subtype.ext h)] at hx'
 
 end HeightConditions
 
@@ -930,7 +946,7 @@ variable {E : AddSubgroup A} {F : AddSubgroup B}
 /-- An isomorphism `g : F → E` that is height nondecreasing below `β + 1` is height
 nondecreasing at every `γ ≤ β + 1` in the sense of the library (`IsHeightFloorAt`). -/
 lemma floorAt_of_below (g : F ≃+ E) {β γ : Ordinal.{0}}
-    (hg : HeightNondecreasingBelow p (fun x : F => (g x : A)) (Order.succ β))
+    (hg : HillInvariants.HeightNondecreasingBelow p g (Order.succ β))
     (hγ : γ ≤ Order.succ β) : IsHeightFloorAt p g.toAddMonoidHom γ :=
   fun x hx => mem_of_nondecreasingBelow p hg hγ x hx
 
@@ -939,7 +955,7 @@ that is height nondecreasing below `β + 1`. It is the library's `jumpLinearMap`
 needs the height floors at `β` and `β + 1`. -/
 @[paper_claim "def:inducedmap/c01"]
 noncomputable def jumpMapOf (g : F ≃+ E) (β : Ordinal.{0})
-    (hg : HeightNondecreasingBelow p (fun x : F => (g x : A)) (Order.succ β)) :
+    (hg : HillInvariants.HeightNondecreasingBelow p g (Order.succ β)) :
     jumpSpace p F β →ₗ[ZMod p] jumpSpace p E β :=
   jumpLinearMap p g.toAddMonoidHom (floorAt_of_below p g hg le_rfl)
     (floorAt_of_below p g hg (Order.le_succ β))
@@ -947,7 +963,7 @@ noncomputable def jumpMapOf (g : F ≃+ E) (β : Ordinal.{0})
 /-- **The rule of the jump map:** `ḡ_β([x]) = [g(x)]`. -/
 @[paper_claim "def:inducedmap/c01"]
 theorem jumpMapOf_mk (g : F ≃+ E) (β : Ordinal.{0})
-    (hg : HeightNondecreasingBelow p (fun x : F => (g x : A)) (Order.succ β))
+    (hg : HillInvariants.HeightNondecreasingBelow p g (Order.succ β))
     (c : jumpNum p F β) :
     ∃ c' : jumpNum p E β, (c' : A) = g ⟨c, jumpNum_le_self p F β c.2⟩ ∧
       jumpMapOf p g β hg (QuotientAddGroup.mk c) = QuotientAddGroup.mk c' :=
@@ -957,7 +973,7 @@ theorem jumpMapOf_mk (g : F ≃+ E) (β : Ordinal.{0})
 `β + 1`, then `g(F ∩ B_δ) ⊆ E ∩ A_δ` for every `δ ≤ β + 1`. -/
 @[paper_claim "def:inducedmap/c03"]
 theorem map_inf_ulmSubgroup_le (g : F ≃+ E) (β : Ordinal.{0})
-    (hg : HeightNondecreasingBelow p (fun x : F => (g x : A)) (Order.succ β))
+    (hg : HillInvariants.HeightNondecreasingBelow p g (Order.succ β))
     {δ : Ordinal.{0}} (hδ : δ ≤ Order.succ β) (x : F) (hx : (x : B) ∈ ulmSubgroup p δ) :
     (g x : A) ∈ E ⊓ ulmSubgroup p δ :=
   ⟨(g x).2, mem_of_nondecreasingBelow p hg hδ x hx⟩
@@ -965,7 +981,7 @@ theorem map_inf_ulmSubgroup_le (g : F ≃+ E) (β : Ordinal.{0})
 /-- **The numerator goes to the numerator:** for `x ∈ pF ∩ B_{β+1}`, `g(x) ∈ pE ∩ A_{β+1}`. -/
 @[paper_claim "def:inducedmap/c04"]
 theorem map_mem_jumpNum (g : F ≃+ E) (β : Ordinal.{0})
-    (hg : HeightNondecreasingBelow p (fun x : F => (g x : A)) (Order.succ β))
+    (hg : HillInvariants.HeightNondecreasingBelow p g (Order.succ β))
     (x : F) (hx : (x : B) ∈ jumpNum p F β) : (g x : A) ∈ jumpNum p E β := by
   obtain ⟨⟨y, hyF, hyx⟩, hxs⟩ := hx
   refine ⟨⟨g ⟨y, hyF⟩, (g ⟨y, hyF⟩).2, ?_⟩, (map_inf_ulmSubgroup_le p g β hg le_rfl x hxs).2⟩
@@ -998,7 +1014,7 @@ theorem map_sub_eq_p_smul (g : F ≃+ E) (x x' z : F) (h : (x : B) - x' = p • 
 is height nondecreasing (at `β ≤ β + 1`). -/
 @[paper_claim "def:inducedmap/c07"]
 theorem map_mem_inf_ulmSubgroup (g : F ≃+ E) (β : Ordinal.{0})
-    (hg : HeightNondecreasingBelow p (fun x : F => (g x : A)) (Order.succ β))
+    (hg : HillInvariants.HeightNondecreasingBelow p g (Order.succ β))
     (z : F) (hz : (z : B) ∈ ulmSubgroup p β) : (g z : A) ∈ E ⊓ ulmSubgroup p β :=
   map_inf_ulmSubgroup_le p g β hg (Order.le_succ β) z hz
 
@@ -1006,7 +1022,7 @@ theorem map_mem_inf_ulmSubgroup (g : F ≃+ E) (β : Ordinal.{0})
 `g(x) - g(x') = p g(z) ∈ p(E ∩ A_β)`, so `[g(x)] = [g(x')]` in `S_β(A,E)`. -/
 @[paper_claim "def:inducedmap/c08"]
 theorem jumpMap_well_defined (g : F ≃+ E) (β : Ordinal.{0})
-    (hg : HeightNondecreasingBelow p (fun x : F => (g x : A)) (Order.succ β))
+    (hg : HillInvariants.HeightNondecreasingBelow p g (Order.succ β))
     (x x' : jumpNum p F β)
     (h : (QuotientAddGroup.mk x : jumpSpace p F β) = QuotientAddGroup.mk x') :
     (g ⟨x, jumpNum_le_self p F β x.2⟩ : A) - g ⟨x', jumpNum_le_self p F β x'.2⟩ ∈
@@ -1028,7 +1044,7 @@ theorem jumpMap_well_defined (g : F ≃+ E) (β : Ordinal.{0})
 /-- **The jump map is `ℤ/p`-linear**, since `g` is a homomorphism. -/
 @[paper_claim "def:inducedmap/c09"]
 theorem jumpMap_isLinear (g : F ≃+ E) (β : Ordinal.{0})
-    (hg : HeightNondecreasingBelow p (fun x : F => (g x : A)) (Order.succ β)) :
+    (hg : HillInvariants.HeightNondecreasingBelow p g (Order.succ β)) :
     IsLinearMap (ZMod p) (jumpMap p g.toAddMonoidHom (floorAt_of_below p g hg le_rfl)
       (floorAt_of_below p g hg (Order.le_succ β))) :=
   (jumpMapOf p g β hg).isLinear
@@ -1037,7 +1053,7 @@ theorem jumpMap_isLinear (g : F ≃+ E) (β : Ordinal.{0})
 `p`-th root of height at least `β` in `F`, while `g(y) = p e` for some `e ∈ E ∩ A_β`. -/
 @[paper_claim "def:inducedmap/c11"]
 theorem ker_class_roots (g : F ≃+ E) (β : Ordinal.{0})
-    (hg : HeightNondecreasingBelow p (fun x : F => (g x : A)) (Order.succ β))
+    (hg : HillInvariants.HeightNondecreasingBelow p g (Order.succ β))
     (c : jumpNum p F β) (hc : (QuotientAddGroup.mk c : jumpSpace p F β) ≠ 0)
     (hker : jumpMapOf p g β hg (QuotientAddGroup.mk c) = 0) :
     (¬ ∃ z ∈ F, z ∈ ulmSubgroup p β ∧ p • z = (c : B)) ∧
@@ -1080,19 +1096,21 @@ below `β + 1`, then the jump map `ḡ_β` is injective. The library's
 `jumpMap_injective_of_equiv_of_reflectsAt` only needs that `g` reflects `A_β`. -/
 @[paper_claim "lemma:g-bar-inj/c01"]
 theorem jumpMapOf_injective (g : F ≃+ E) (β : Ordinal.{0})
-    (hg : HeightPreservingBelow p (fun x : F => (g x : A)) (Order.succ β)) :
-    Function.Injective (jumpMapOf p g β hg.nondecreasing) :=
-  jumpMap_injective_of_equiv_of_reflectsAt p g (floorAt_of_below p g hg.nondecreasing le_rfl)
-    (floorAt_of_below p g hg.nondecreasing (Order.le_succ β))
+    (hg : HillInvariants.HeightPreservingBelow p g (Order.succ β)) :
+    Function.Injective (jumpMapOf p g β (nondecreasingBelow_of_preservingBelow p hg)) :=
+  jumpMap_injective_of_equiv_of_reflectsAt p g
+    (floorAt_of_below p g (nondecreasingBelow_of_preservingBelow p hg) le_rfl)
+    (floorAt_of_below p g (nondecreasingBelow_of_preservingBelow p hg) (Order.le_succ β))
     fun x hx => mem_of_preservingBelow p hg (Order.le_succ β) x hx
 
 /-- **Height preserving maps have no jump kernel:** if `g` is height preserving below `β + 1`,
 then `ker ḡ_β = 0` (by `lemma:g-bar-inj`). -/
 @[paper_claim "def:inducedmap/c14"]
 theorem jumpMapOf_ker_eq_bot (g : F ≃+ E) (β : Ordinal.{0})
-    (hg : HeightPreservingBelow p (fun x : F => (g x : A)) (Order.succ β)) :
-    LinearMap.ker (jumpMapOf p g β hg.nondecreasing) = ⊥ ∧
-      Module.rank (ZMod p) (LinearMap.ker (jumpMapOf p g β hg.nondecreasing)) = 0 := by
+    (hg : HillInvariants.HeightPreservingBelow p g (Order.succ β)) :
+    LinearMap.ker (jumpMapOf p g β (nondecreasingBelow_of_preservingBelow p hg)) = ⊥ ∧
+      Module.rank (ZMod p)
+        (LinearMap.ker (jumpMapOf p g β (nondecreasingBelow_of_preservingBelow p hg))) = 0 := by
   have hker := LinearMap.ker_eq_bot.2 (jumpMapOf_injective p g β hg)
   exact ⟨hker, by rw [hker, rank_bot]⟩
 
@@ -1100,7 +1118,7 @@ theorem jumpMapOf_ker_eq_bot (g : F ≃+ E) (β : Ordinal.{0})
 is `z ∈ pF ∩ B_{β+1}` with `z ∉ p(F ∩ B_β)` and `g(z) ∈ p(E ∩ A_β)`. -/
 @[paper_claim "lemma:g-bar-inj/c02"]
 theorem exists_witness_of_ker_ne_zero (g : F ≃+ E) (β : Ordinal.{0})
-    (hg : HeightNondecreasingBelow p (fun x : F => (g x : A)) (Order.succ β))
+    (hg : HillInvariants.HeightNondecreasingBelow p g (Order.succ β))
     (hker : ∃ q, q ≠ 0 ∧ jumpMapOf p g β hg q = 0) :
     ∃ z : jumpNum p F β, (z : B) ∉ jumpDen p F β ∧
       (g ⟨z, jumpNum_le_self p F β z.2⟩ : A) ∈ jumpDen p E β := by
@@ -1115,7 +1133,7 @@ is height preserving below `β + 1`, then `g(F ∩ B_β) = E ∩ A_β`, and henc
 `g(p(F ∩ B_β)) = p(E ∩ A_β)`. -/
 @[paper_claim "lemma:g-bar-inj/c03"]
 theorem map_inf_eq_and_map_jumpDen_eq (g : F ≃+ E) (β : Ordinal.{0})
-    (hg : HeightPreservingBelow p (fun x : F => (g x : A)) (Order.succ β)) :
+    (hg : HillInvariants.HeightPreservingBelow p g (Order.succ β)) :
     (∀ y : A, (y ∈ E ∧ y ∈ ulmSubgroup p β) ↔
       ∃ x : F, (x : B) ∈ ulmSubgroup p β ∧ (g x : A) = y) ∧
     (∀ y : A, y ∈ jumpDen p E β ↔ ∃ z : F, (z : B) ∈ jumpDen p F β ∧ (g z : A) = y) := by
@@ -1125,7 +1143,7 @@ theorem map_inf_eq_and_map_jumpDen_eq (g : F ≃+ E) (β : Ordinal.{0})
     refine ⟨fun ⟨hyE, hyβ⟩ => ⟨g.symm ⟨y, hyE⟩, mem_of_preservingBelow p hg (Order.le_succ β) _
       (by rw [g.apply_symm_apply]; exact hyβ), by rw [g.apply_symm_apply]⟩, ?_⟩
     rintro ⟨x, hxβ, rfl⟩
-    exact map_mem_inf_ulmSubgroup p g β hg.nondecreasing x hxβ
+    exact map_mem_inf_ulmSubgroup p g β (nondecreasingBelow_of_preservingBelow p hg) x hxβ
   refine ⟨h1, fun y => ⟨?_, ?_⟩⟩
   · rintro ⟨e, he, rfl⟩
     obtain ⟨x, hxβ, hxe⟩ := (h1 e).1 he
@@ -1135,13 +1153,14 @@ theorem map_inf_eq_and_map_jumpDen_eq (g : F ≃+ E) (β : Ordinal.{0})
     have hz : z = p • (⟨x, hxF⟩ : F) :=
       Subtype.ext (by rw [AddSubgroup.coe_nsmul]; exact hxz.symm)
     rw [hz, map_nsmul, AddSubgroup.coe_nsmul]
-    exact ⟨_, map_mem_inf_ulmSubgroup p g β hg.nondecreasing ⟨x, hxF⟩ hxβ, rfl⟩
+    exact ⟨_, map_mem_inf_ulmSubgroup p g β (nondecreasingBelow_of_preservingBelow p hg)
+      ⟨x, hxF⟩ hxβ, rfl⟩
 
 /-- **`g(z)` lies in the image of the denominator** (proof of `lemma:g-bar-inj`): if `g` is height
 preserving below `β + 1` and `g(z) ∈ p(E ∩ A_β)`, then `g(z) ∈ g(p(F ∩ B_β))`. -/
 @[paper_claim "lemma:g-bar-inj/c04"]
 theorem map_mem_map_jumpDen (g : F ≃+ E) (β : Ordinal.{0})
-    (hg : HeightPreservingBelow p (fun x : F => (g x : A)) (Order.succ β)) (z : F)
+    (hg : HillInvariants.HeightPreservingBelow p g (Order.succ β)) (z : F)
     (hz : (g z : A) ∈ jumpDen p E β) :
     ∃ z' : F, (z' : B) ∈ jumpDen p F β ∧ g z' = g z := by
   obtain ⟨z', hz', h⟩ := ((map_inf_eq_and_map_jumpDen_eq p g β hg).2 _).1 hz
@@ -1166,12 +1185,12 @@ variable {B : Type u} [AddCommGroup B]
 omit hp in
 /-- **Every finite subgroup is nice:** for finite `F ≤ B`, every coset `x + F` contains an
 element proper with respect to `F` (an element of largest height in the coset). This is
-Kaplansky's normalization `exists_kaplanskyNormalized` in the Ulm library. -/
+`HillInvariants.exists_add_isProper` (the normalizing step of Lemma `lemma:normalize`). -/
 @[paper_claim "lemma:nice-extend/c02"]
 theorem exists_proper_mem_coset (F : AddSubgroup B) (hF : Set.Finite (F : Set B)) (x : B) :
     ∃ y : B, y - x ∈ F ∧ IsProper p F y := by
-  obtain ⟨y, hy, hyP, -⟩ := exists_kaplanskyNormalized p hF x
-  exact ⟨y, hy, hyP⟩
+  obtain ⟨b, hb, hP⟩ := HillInvariants.exists_add_isProper p hF x
+  exact ⟨x + b, by simpa using hb, hP⟩
 
 end Nice
 
@@ -1420,8 +1439,8 @@ lemma ulmHeight_le_g (x : Bsub p) : ulmHeight p (x : M p) ≤ ulmHeight p ((g p 
 /-- **`g` is height nondecreasing below every ordinal, but not height preserving below `1`.** -/
 @[paper_claim "ex:kernel/c05"]
 theorem g_heights :
-    (∀ l : Ordinal.{0}, HeightNondecreasingBelow p (fun x : Bsub p => ((g p x : Asub p) : M p)) l) ∧
-      ¬ HeightPreservingBelow p (fun x : Bsub p => ((g p x : Asub p) : M p)) 1 := by
+    (∀ l : Ordinal.{0}, HillInvariants.HeightNondecreasingBelow p (g p) l) ∧
+      ¬ HillInvariants.HeightPreservingBelow p (g p) 1 := by
   refine ⟨fun l x => min_le_min_right _ (ulmHeight_le_g p x), fun h => ?_⟩
   have hb := h ⟨b p, AddSubgroup.mem_zmultiples _⟩
   simp only [g_b] at hb
@@ -1732,7 +1751,7 @@ theorem target_jump_parts :
 
 /-- `g` is height nondecreasing below `1 + 1`, so `ḡ_1` is defined. -/
 lemma g_below_two :
-    HeightNondecreasingBelow p (fun x : Bsub p => ((g p x : Asub p) : M p)) (Order.succ 1) :=
+    HillInvariants.HeightNondecreasingBelow p (g p) (Order.succ 1) :=
   (g_heights p).1 _
 
 /-- **`ḡ_1 = 0` and `dim ker ḡ_1 = 1`.** -/
@@ -1849,7 +1868,7 @@ every `β`, but `dim ker ḡ_1 = 1`, `g` has no injective height nondecreasing e
 @[paper_claim "ex:kernel/c01"]
 theorem kernel_example :
     (∀ l : Ordinal.{0},
-        HeightNondecreasingBelow p (fun x : Bsub p => ((g p x : Asub p) : M p)) l) ∧
+        HillInvariants.HeightNondecreasingBelow p (g p) l) ∧
       (∀ β : Ordinal.{0}, roomInvariant p (Bsub p) β = roomInvariant p (Asub p) β) ∧
       (∀ (hs : IsHeightFloorAt p (g p).toAddMonoidHom (Order.succ 1))
         (hβ : IsHeightFloorAt p (g p).toAddMonoidHom 1),
@@ -1869,7 +1888,7 @@ classes of `p a` and of `0` in `S_1(A,⟨a⟩)` are equal (that space is zero), 
 `p b` and `0` have different classes in `S_1(B,⟨b⟩)`. -/
 @[paper_claim "def:inducedmap/c02"]
 theorem rule_not_well_defined_without_floor :
-    ¬ HeightNondecreasingBelow p (fun y : Asub p => (((g p).symm y : Bsub p) : M p))
+    ¬ HillInvariants.HeightNondecreasingBelow p (g p).symm
         (Order.succ 1) ∧
       ∃ (x x' : jumpNum p (Asub p) 1) (y y' : jumpNum p (Bsub p) 1),
         (y : M p) = (g p).symm ⟨x, jumpNum_le_self p (Asub p) 1 x.2⟩ ∧
