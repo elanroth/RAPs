@@ -130,6 +130,9 @@ clause (`lengths_of_ulm_eq_below`), and `P_β = 0` exactly when `β ≥ λ`
 - `thm:bf/proof-even-short/c17`: the paper uses that `n` is finite to write
   `n + m₀ - m₁`; Lean cancels the finite `m₀`, `m₁` from sums of cardinals and does not use the
   finiteness of `n`.
+- `thm:bf/proof-even-short/c19`: the paper concludes from its two cases, `n` finite (`c17`) and
+  `n` infinite (`c18`); Lean skips the split and cancels the finite marked parts whatever `n` is
+  (`room_eq_current_of_room_eq_initial`).
 - `thm:bf/proof-even-long/c05`: a heuristic sentence ("we may lose one level at each step"),
   tagged with its precise form, the induction step `even_long_step`.
 - `thm:bf/proof-even-long/c09`: a sentence saying the plan suffices, tagged with its precise
@@ -159,7 +162,9 @@ clause (`lengths_of_ulm_eq_below`), and `P_β = 0` exactly when `β ≥ λ`
   contradiction from the formulas `ρ̂^{n+1}_β(ȳ; ū)`; Lean proves 1(d) by the game
   (`AlgBFNecessity.kernelRoomBudgetAt_of_bfRel_odd`).
 - `thm:bf/proof-nec-kernel-room/c08`: `(⇒)` is assembled from the clause theorems above, which
-  use the game; `(⇐)` is `sufficiency`.
+  use the game; `(⇐)` is `sufficiency`, in which `(⇐)` for parts 1 and 3, and the induction
+  hypothesis of the even case, are the library's characterization through `Statement.bf_odd_iff`
+  and `Statement.bf_limit_iff`, and the even short case is the library's construction.
 
 ## Claims of this part that Lean does not check
 
@@ -202,7 +207,7 @@ clause (`lengths_of_ulm_eq_below`), and `P_β = 0` exactly when `β ≥ λ`
 * `thm:bf/proof-nec-kernel-room/c06`: `ρ̂^{n+1}_β(g(ȳ); g(ū))` holds in `A` iff `dim R_β(A, ⟨ā⟩) ≥
   n + 1`. Needs infinitary logic.
 
-The setup sentences `thm:bf/proof-even-short/c02, c09, c15`,
+The setup sentences `thm:bf/proof-even-goals/c02`, `thm:bf/proof-even-short/c02, c09, c15`,
 `thm:bf/proof-even-long/c06, c07, c14, c16, c34, c37, c42, c52, c63, c71`,
 `thm:bf/proof-nec-iso/c03`, `thm:bf/proof-nec-length/c01`, `thm:bf/proof-nec-heights/c01`,
 `thm:bf/proof-nec-even-window/c01`, `thm:bf/proof-nec-kernel-room/c01` and `thm:bf-nopara/c02`
@@ -264,8 +269,6 @@ theorem two_mul_add_two_eq_succ (α : Ordinal.{0}) :
     2 * α + 2 = Order.succ (2 * α + 1) := by
   rw [Order.succ_eq_add_one, ← one_add_one_eq_two, ← add_assoc]
 
-
-
 omit [Fact p.Prime] in
 /-- `ωα + ω` is a limit. -/
 theorem isSuccLimit_cap (α : Ordinal.{0}) : Order.IsSuccLimit (ω * α + ω) :=
@@ -299,11 +302,6 @@ theorem even_goal_iff (α : Ordinal.{0}) (a : Fin n → A) (b : Fin n → B) :
         BFRel (G := B) (H := A) (2 * α + 1) (n + m) (Fin.append b d) (Fin.append a c) := by
   rw [two_mul_add_two_eq_succ, bfRel_succ]
   simp only [bfRelReverse_iff_bfRel_swap]
-
--- The extension `g'` of `g` to `⟨b̄d̄⟩`, written through its inverse `⟨āc̄⟩ → ⟨b̄d̄⟩`, is the
--- isomorphism stored in the library's answer to a challenge.
-attribute [paper_claim "thm:bf/proof-even-goals/c02"]
-  AlgebraicBFConditions.EvenFiniteTupleOddCoreData
 
 -- The five goals are the five clauses of the odd condition for `(B, b̄d̄)` and `(A, āc̄)`.
 attribute [paper_claim "thm:bf/proof-even-goals/c03"] AlgBFOddCondData.iso
@@ -640,7 +638,7 @@ theorem even_short_room_infinite_case [Countable A] [Countable B]
 /-- **The room goal in the short case.** If `g'⁻¹ : ⟨āc̄⟩ → ⟨b̄d̄⟩` preserves heights below
 `ωα + ω`, then `dim R_β(A, ⟨āc̄⟩) + dim ker ḡ'⁻¹_β ≤ dim R_β(B, ⟨b̄d̄⟩)` for every `β` in the
 window: the kernel vanishes (`even_short_jumpKernel_eq_zero`) and the rooms are equal
-(`room_eq_current_of_room_eq_initial`), as in the paper. -/
+(`room_eq_current_of_room_eq_initial`), without the paper's split on whether `n` is finite. -/
 @[paper_claim "thm:bf/proof-even-short/c19"]
 theorem even_short_room_goal {α : Ordinal.{0}} {a : Fin n → A} {b : Fin n → B}
     (C : PaperEvenCondData p hA hB α a b)
@@ -1875,7 +1873,6 @@ theorem rank_pSocleAt_eq_zero_iff {G : Type u} [AddCommGroup G] (hG : IsReducedP
   rw [rank_zero_iff, ← pSocleAt_eq_bot_iff p hG, ← not_nontrivial_iff_subsingleton,
     AddSubgroup.nontrivial_iff_ne_bot, not_not]
 
-
 /-- **Below the length, some Ulm invariant in each block is nonzero.** If `γ < λ_G`, then
 `f_{γ+k}(G) ≠ 0` for some `k < ω`. From the two halves of Zippin's theorem in
 `InducedSpaces`. -/
@@ -2080,13 +2077,19 @@ theorem nopara_lengths (α : Ordinal.{0})
     · refine .inr ⟨le_of_not_gt hA', le_of_not_gt fun hB' ↦ hA' ?_⟩
       exact (ulmLength_le_of_rank_le p hB hA _ (hP _ hbB hB').ge le_rfl).trans_lt hB'
 
-/-- In each part, condition (c) for the empty tuples is premise (a) of the corollary: the two are
-the same statement, since (c) does not mention the tuples. -/
+/-- In each part, condition (c) is premise (a) of the corollary: for the empty tuples, clause (c)
+of each of the paper's three lists (`Statement.PartOneConditions`, `PartTwoConditions`,
+`PartThreeConditions`) is `dim f_β(B) = dim f_β(A)` for every `β < ωα`, the corollary's premise
+(a). Clause (c) does not mention the tuples, so this is the same condition in all three parts. -/
 @[paper_claim "thm:bf-nopara/c09"]
-theorem nopara_ulm_clause (α : Ordinal.{0}) (C : AlgBFOddCondData p hA hB α
-    (Fin.elim0 : Fin 0 → A) (Fin.elim0 : Fin 0 → B)) :
-    ∀ β < ω * α, ulmInvariant p β (G := B) = ulmInvariant p β (G := A) :=
-  C.ulm_below
+theorem nopara_ulm_clause (α : Ordinal.{0}) :
+    (Statement.PartOneConditions p hA hB (Fin.elim0 : Fin 0 → A) (Fin.elim0 : Fin 0 → B) α →
+      ∀ β < ω * α, ulmInvariant p β (G := B) = ulmInvariant p β (G := A)) ∧
+    (Statement.PartTwoConditions p hA hB (Fin.elim0 : Fin 0 → A) (Fin.elim0 : Fin 0 → B) α →
+      ∀ β < ω * α, ulmInvariant p β (G := B) = ulmInvariant p β (G := A)) ∧
+    (Statement.PartThreeConditions p hA hB (Fin.elim0 : Fin 0 → A) (Fin.elim0 : Fin 0 → B) α →
+      ∀ β < ω * α, ulmInvariant p β (G := B) = ulmInvariant p β (G := A)) :=
+  ⟨fun ⟨_, _, hc, _⟩ ↦ hc, fun ⟨_, _, hc, _⟩ ↦ hc, fun ⟨_, _, hc, _⟩ ↦ hc⟩
 
 include hA hB in
 /-- **Corollary, part 1.** For countable reduced abelian `p`-groups, `A ≤_{2α+1} B` if and only
