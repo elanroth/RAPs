@@ -133,6 +133,11 @@ has a proper element (`exists_proper_mem_coset`).
   `h(b) = 0`, `h(a) = 1`, `h(p b) = 2`; Lean uses that `g` is the restriction of an endomorphism
   of `M`, and homomorphisms never lower heights (`map_ulmSubgroup_le`). The failure of height
   preservation below `1` is read off `h(b) = 0`, `h(a) = 1`, as in the paper.
+- `prop:dim-p-sum/c02`: the paper cites Zippin's theorem, part (b), whose existence half is not
+  formalized (`thm:zippin/c01`); Lean uses only the necessity half of (b), which is proved in
+  this file (`infinite_ulmInvariant_ne_zero`), and is the part the sentence needs.
+- `prop:inf-room/c02`: the same citation of Zippin's theorem, part (b), replaced by the same
+  in-file proof of its necessity half.
 
 ## Claims of this part that Lean does not check
 

@@ -52,9 +52,10 @@ and `B` agree below `ω·α` by 3(c) and vanish from the common length on, so th
 nonzero element has height below the length, hence below `ω·α`, so by 3(d) `g` preserves heights
 (`ulmHeight_eq_of_short`). Kaplansky's Exercise 38 says that a height-preserving isomorphism
 between finite subgroups of a countable reduced `p`-group extends to an automorphism
-(`kaplansky_exercise_38`; for two isomorphic groups, `kaplansky_exercise_38_of_iso`). The paper
-identifies `B` with `A`; here the groups stay apart, and `g` extends to an isomorphism
-`g' : B ≅ A` (`exists_extension_of_short`). The answer is `c̄ = g'(d̄)`: `g'` is an isomorphism
+(`kaplansky_exercise_38`; for two isomorphic groups, `kaplansky_exercise_38_of_iso`). As in the
+paper, `B` is identified with `A` along an isomorphism `ψ : B ≅ A`, Exercise 38 extends the
+transported `g` to an automorphism `σ` of `A`, and `g' = σ ∘ ψ : B ≅ A` extends `g`
+(`exists_extension_of_short`). The answer is `c̄ = g'(d̄)`: `g'` is an isomorphism
 `(B, b̄d̄) ≅ (A, āc̄)`, and isomorphic pairs are related at every rank (`rel_of_extension`, from
 `Statement.bf_of_addEquiv`). `short_case_answer` puts this subcase together.
 
@@ -102,7 +103,7 @@ the induction hypothesis is assumed, as in the paper.
 ## Set-up sentences with no Lean statement
 
 Claims c03 (the limit set-up), c07 (the signpost for the first subcase), c09 (identifying `B`
-with `A`, which Lean avoids by working with an isomorphism `B ≅ A`), c12 (Kaplansky's remark),
+with `A`, done in `exists_extension_of_short` by transport along `ψ : B ≅ A`), c12 (Kaplansky's remark),
 c13 (the choice `c̄ = g'(d̄)`, made in `short_case_answer`), c18 (the choice of `β` in the window,
 a hypothesis of the window lemmas) and c21 (the signpost for Hill domination).
 
@@ -592,17 +593,45 @@ theorem kaplansky_exercise_38 [Fact p.Prime]
     ∃ σ : G ≃+ G, ∀ x : F, σ x = e x :=
   kaplansky_exercise_38_of_iso p hG hG ⟨AddEquiv.refl G⟩ F E hF hE e he
 
+omit [Fact p.Prime] [Countable A] [Countable B] in
+/-- An isomorphism `ψ : B ≅ A` preserves heights: `h(ψ y) = h(y)`, since `ψ` carries `B_γ` onto
+`A_γ` (`ulmSubgroup_map_iso`). -/
+theorem ulmHeight_addEquiv (ψ : B ≃+ A) (y : B) : ulmHeight p (ψ y) = ulmHeight p y := by
+  have hmem : ∀ γ : Ordinal.{0}, ψ y ∈ ulmSubgroup p γ (G := A) ↔ y ∈ ulmSubgroup p γ (G := B) :=
+    fun γ ↦ by
+      rw [← ulmSubgroup_map_iso p ψ γ, AddSubgroup.mem_map_equiv]
+      simp
+  unfold ulmHeight
+  simp_rw [hmem]
+
 include hshort in
-/-- If `λ_A = λ_B < ω·α`, then `g : ⟨b̄⟩ → ⟨ā⟩` extends to an isomorphism `g' : B ≅ A`. The
-paper identifies `B` with `A` (Ulm's theorem, `nonempty_addEquiv_of_short`) and extends `g` to
-an automorphism by Exercise 38; here the two groups are kept apart and Exercise 38 is used in
-the form `kaplansky_exercise_38_of_iso`, with the heights from `ulmHeight_eq_of_short`. -/
+/-- If `λ_A = λ_B < ω·α`, then `g : ⟨b̄⟩ → ⟨ā⟩` extends to an isomorphism `g' : B ≅ A`. As in the
+paper: by Ulm's theorem there is `ψ : B ≅ A` (`nonempty_addEquiv_of_short`), which identifies `B`
+with `A`; transported along `ψ`, `g` becomes the height-preserving isomorphism
+`g ∘ ψ⁻¹ : ψ(⟨b̄⟩) → ⟨ā⟩` between finite subgroups of `A` (heights from `ulmHeight_eq_of_short`
+and `ulmHeight_addEquiv`); Exercise 38 (`kaplansky_exercise_38`) extends it to an automorphism
+`σ` of `A`, and `g' = σ ∘ ψ`. -/
 @[paper_claim "thm:bf/proof-base-limit/c11"]
 theorem exists_extension_of_short :
-    ∃ g' : B ≃+ A, ∀ x : tupleSubgroup b, g' x = C.iso.equiv x :=
-  kaplansky_exercise_38_of_iso p hB hA (nonempty_addEquiv_of_short p hA hB C hshort)
-    (tupleSubgroup b) (tupleSubgroup a) (tupleSubgroup_finite p hB.primary b)
-    (tupleSubgroup_finite p hA.primary a) C.iso.equiv (ulmHeight_eq_of_short p hA hB C hshort)
+    ∃ g' : B ≃+ A, ∀ x : tupleSubgroup b, g' x = C.iso.equiv x := by
+  obtain ⟨ψ⟩ := nonempty_addEquiv_of_short p hA hB C hshort
+  let ι : tupleSubgroup b ≃+ (tupleSubgroup b).map ψ.toAddMonoidHom :=
+    AddSubgroup.equivMapOfInjective (tupleSubgroup b) ψ.toAddMonoidHom ψ.injective
+  let e : (tupleSubgroup b).map ψ.toAddMonoidHom ≃+ tupleSubgroup a := ι.symm.trans C.iso.equiv
+  have hF : (((tupleSubgroup b).map ψ.toAddMonoidHom : AddSubgroup A) : Set A).Finite := by
+    rw [AddSubgroup.coe_map]
+    exact (tupleSubgroup_finite p hB.primary b).image _
+  have hι : ∀ y : tupleSubgroup b, ((ι y : A)) = ψ y := fun _ ↦ rfl
+  have he : ∀ x, ulmHeight p (e x : A) = ulmHeight p (x : A) := by
+    intro x
+    obtain ⟨y, rfl⟩ := ι.surjective x
+    simp only [e, AddEquiv.trans_apply, AddEquiv.symm_apply_apply, hι]
+    rw [ulmHeight_eq_of_short p hA hB C hshort, ulmHeight_addEquiv]
+  obtain ⟨σ, hσ⟩ := kaplansky_exercise_38 p hA _ _ hF (tupleSubgroup_finite p hA.primary a) e he
+  refine ⟨ψ.trans σ, fun y ↦ ?_⟩
+  have := hσ (ι y)
+  simp only [e, AddEquiv.trans_apply, AddEquiv.symm_apply_apply, hι] at this
+  simpa using this
 
 end Short
 

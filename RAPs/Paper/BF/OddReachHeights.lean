@@ -5,6 +5,9 @@ Authors: Elan Roth
 -/
 import RAPs.BackForth.OddFiniteExtension
 import RAPs.Paper.Claim
+import RAPs.Paper.HillInvariants
+import RAPs.Paper.BF.BaseLimit
+import RAPs.Paper.BF.OddSetup
 
 /-!
 # Odd middle case, Step 1: reaches and heights
@@ -23,8 +26,15 @@ Rado step, Claims 3 to 5) is the next part.
 condition at `α` is the library's `C : AlgBFOddCondData p hA hB α a b`; its isomorphism
 `C.iso : ⟨b̄⟩ → ⟨ā⟩` is the paper's `g`, and its height clause (e), `C.heights`, says that `g`
 respects `[ω·α, ω·α + ω)`, which is the invariant `⋆` for `g_0 = g`. The middle case
-`ω·α ≤ λ_B ≤ λ_A < ω·α + ω` is `MiddleCase`. The challenge is a finite subgroup `D ⊇ ⟨b̄⟩` of
-`B` (the paper's `⟨b̄d̄⟩`), and `D_hi = ⟨b̄⟩ + (D ∩ B_{ω·α})` is `Dhi`. These standing
+`ω·α ≤ λ_B ≤ λ_A < ω·α + ω` is `MiddleCase`, an abbreviation of `OddSetup.OddMiddleCase`
+(`middleCase_iff`). The challenge is a finite subgroup `D ⊇ ⟨b̄⟩` of `B` (the paper's `⟨b̄d̄⟩`),
+and `D_hi = ⟨b̄⟩ + (D ∩ B_{ω·α})` is `Dhi`; for `D = ⟨b̄d̄⟩` these are `OddSetup.highPart` and
+`OddSetup.stepOneDomain` (`Dhi_eq_highPart`, `B₁_eq_stepOneDomain`).
+
+This file builds on `RAPs.Paper.BF.OddSetup` (the case split, `highPart`, `stepOneDomain` and the
+invariant `Star`), on `RAPs.Paper.BF.BaseLimit` (`BaseLimit.ulmHeight_lt_ulmLength`) and on
+`RAPs.Paper.HillInvariants` (`HillInvariants.min_le_min_iff_forall`, which turns the min form
+of a height condition into membership in the filtration). These standing
 assumptions appear as hypotheses of the theorems, each theorem taking those it uses. The space
 `V`, its filtration and the domain `B_1` are the library's `FiniteChallenge.challengeRoom`,
 `FiniteChallenge.challengeReach` and `LocalFiniteEmbedding.challengeSocleDomain`, specialized
@@ -74,7 +84,8 @@ Fix the choices (`Step1Choice`). Every element of `B_1` is uniquely `b + Σ_j n_
 `g_1` is height preserving below `ω·α` (`Step1Choice.g₁_min_eq`). If `t ∈ B_β`, the coefficients
 of the basis vectors of reach below `β` vanish (`Step1Choice.coeff_eq_zero`), so `s`, `s'` and
 `b'` lie at level `β` (`Step1Choice.high_parts_mem`) and `g_1(t) ∈ A_β` for `β ≤ ω·α + ω`
-(`Step1Choice.g₁_mem`). This is Claim 2 (`Step1Choice.claim_two`; in the library's vocabulary
+(`Step1Choice.g₁_mem`). This is Claim 2 (`Step1Choice.claim_two`; with the invariant of
+`OddSetup`, `Step1Choice.claim_two_star`; in the library's vocabulary
 `Step1Choice.claim_two_library`).
 
 ## How this differs from the library
@@ -115,6 +126,18 @@ chosen so that `g_1` is injective, this is the paper's "respects".
 * `thm:bf/proof-odd-step1-heights/c14`: the interpretation of `Z` and `Z_β`.
 * `thm:bf/proof-odd-step1-heights/c17` and `c30`: the plan to choose the images by Rado's
   theorem so that `g_1` is injective (done in the continuation).
+
+## Claims that Lean checks by a different argument
+
+- `thm:bf/proof-odd-step1-heights/c15`: the paper defines `Φ(v_j) = [w'_j]` from its own `z_j`;
+  Lean's `Φ` (`FiniteChallenge.challengeHeightCellBaseMap`) is chosen through the jump residue of
+  `v_j`, and `baseMap_basis_eq` shows it has the paper's form by reading a representative off
+  `LocalSocleLift.targetBasisSocle_spec`, not by the paper's construction of `z_j`.
+- `thm:bf/proof-odd-step1-heights/c18`, `thm:bf/proof-odd-step1-heights/c20`: the paper defines
+  `g_1` on the normal form `b + Σ_j n_j x_j` and checks it is a homomorphism using
+  `p x_j = p w_j = 0`; Lean (`Step1Choice.exists_g₁`) extends `g` from `⟨b̄⟩ ∩ P(B)` to a linear
+  map on `D_hi ∩ P(B)`, corrects it to send `x_j` to `w_j`, and glues it with `g` by
+  `LocalFiniteEmbedding.exists_challengeSocleExtension`, without the normal form.
 
 ## Claims of this part that Lean does not check
 
@@ -161,6 +184,18 @@ abbrev cls (α : Ordinal.{0}) (b : Fin n → B) (D : AddSubgroup B) :
 /-- The domain `B_1 = ⟨b̄⟩ + (D_hi ∩ P(B))` of the extension `g_1`. -/
 abbrev B₁ (α : Ordinal.{0}) (b : Fin n → B) (D : AddSubgroup B) : AddSubgroup B :=
   LocalFiniteEmbedding.challengeSocleDomain p (tupleSubgroup b) (Dhi p α b D)
+
+omit [Fact p.Prime] in
+/-- For the challenge `D = ⟨b̄d̄⟩`, `D_hi` is `OddSetup.highPart`. -/
+theorem Dhi_eq_highPart (α : Ordinal.{0}) (b : Fin n → B) {m : ℕ} (d : Fin m → B) :
+    Dhi p α b (tupleSubgroup (Fin.append b d)) = OddSetup.highPart p α b d :=
+  rfl
+
+omit [Fact p.Prime] in
+/-- For the challenge `D = ⟨b̄d̄⟩`, `B_1` is `OddSetup.stepOneDomain`. -/
+theorem B₁_eq_stepOneDomain (α : Ordinal.{0}) (b : Fin n → B) {m : ℕ} (d : Fin m → B) :
+    B₁ p α b (tupleSubgroup (Fin.append b d)) = OddSetup.stepOneDomain p α b d :=
+  rfl
 
 end Objects
 
@@ -239,9 +274,16 @@ section Filtration
 
 variable [Fact p.Prime] {n : ℕ} {α : Ordinal.{0}} {b : Fin n → B} {D : AddSubgroup B}
 
-/-- The odd middle case of the main theorem: `ω·α ≤ λ_B ≤ λ_A < ω·α + ω`. -/
-def MiddleCase (hA : IsReducedPGroup p A) (hB : IsReducedPGroup p B) (α : Ordinal.{0}) : Prop :=
-  ω * α ≤ ulmLength p hB ∧ ulmLength p hB ≤ ulmLength p hA ∧ ulmLength p hA < ω * α + ω
+/-- The odd middle case of the main theorem, `ω·α ≤ λ_B ≤ λ_A < ω·α + ω`: this is
+`OddSetup.OddMiddleCase`, under the name used in this file and the files below it. -/
+abbrev MiddleCase (hA : IsReducedPGroup p A) (hB : IsReducedPGroup p B) (α : Ordinal.{0}) : Prop :=
+  OddSetup.OddMiddleCase p hA hB α
+
+omit [Fact p.Prime] in
+/-- `MiddleCase` is `OddSetup.OddMiddleCase`. -/
+theorem middleCase_iff (hA : IsReducedPGroup p A) (hB : IsReducedPGroup p B) (α : Ordinal.{0}) :
+    MiddleCase p hA hB α ↔ OddSetup.OddMiddleCase p hA hB α :=
+  Iff.rfl
 
 -- The paper's space `V` of Step 1 is the library's challenge space, with `F = ⟨b̄⟩` and the
 -- challenge `D_hi`.
@@ -333,15 +375,6 @@ theorem omega_mul_le_classReach (hB : IsReducedPGroup p B) (q : V p α b D) :
     ((ω * α : Ordinal.{0}) : WithTop Ordinal.{0}) ≤ classReach p (tupleSubgroup b) q :=
   (mem_W_iff_le_classReach p hB q (ω * α)).mp (by rw [W_omega_mul_eq_top]; trivial)
 
-/-- In a reduced group, a nonzero element has height below the Ulm length. -/
-theorem ulmHeight_lt_ulmLength (hB : IsReducedPGroup p B) {y : B} (hy : y ≠ 0) :
-    ulmHeight p y < ((ulmLength p hB : Ordinal.{0}) : WithTop Ordinal.{0}) := by
-  by_contra h
-  refine hy ?_
-  have hmem := (mem_ulmSubgroup_iff_le_ulmHeight p y _).mpr (not_lt.mp h)
-  rw [ulmLength.at_ulmLength p hB] at hmem
-  exact hmem
-
 /-- **Upper bound on the reach.** In the middle case every nonzero class of `V` has reach below
 `ω·α + ω`: each element of its coset is nonzero, so has height below `λ_B`, and
 `λ_B ≤ λ_A < ω·α + ω`. The library never states this bound: in the bounded case it does not
@@ -361,7 +394,7 @@ theorem classReach_lt_cap (hA : IsReducedPGroup p A) (hB : IsReducedPGroup p B)
     show (x : B) ∈ tupleSubgroup b
     rw [eq_neg_of_add_eq_zero_left h0]
     exact neg_mem he
-  exact (ulmHeight_lt_ulmLength p hB hne).trans
+  exact (BaseLimit.ulmHeight_lt_ulmLength p hB hne).trans
     (WithTop.coe_lt_coe.mpr (hmid.2.1.trans_lt hmid.2.2))
 
 /-- **The finite chain.** In the middle case the filtration runs from `W_{ω·α} = V` down to
@@ -934,17 +967,10 @@ omit [Fact p.Prime] in
 theorem min_ulmHeight_le_of_forall [Fact p.Prime] {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
     (x : X) (y : Y) (θ : Ordinal.{0})
     (h : ∀ γ ≤ θ, x ∈ ulmSubgroup p γ (G := X) → y ∈ ulmSubgroup p γ (G := Y)) :
-    min (ulmHeight p x) (θ : WithTop Ordinal.{0}) ≤ min (ulmHeight p y) θ := by
-  rcases le_or_gt (θ : WithTop Ordinal.{0}) (ulmHeight p x) with hθ | hθ
-  · rw [min_eq_right hθ]
-    exact le_min ((mem_ulmSubgroup_iff_le_ulmHeight p y θ).mp
-      (h θ le_rfl ((mem_ulmSubgroup_iff_le_ulmHeight p x θ).mpr hθ))) le_rfl
-  · obtain ⟨μ, hμ⟩ := WithTop.ne_top_iff_exists.mp (ne_top_of_lt hθ)
-    have hμθ : μ ≤ θ := WithTop.coe_le_coe.mp (hμ ▸ hθ.le)
-    rw [min_eq_left hθ.le, ← hμ]
-    exact le_min ((mem_ulmSubgroup_iff_le_ulmHeight p y μ).mp
-      (h μ hμθ ((mem_ulmSubgroup_iff_le_ulmHeight p x μ).mpr hμ.le)))
-      (WithTop.coe_le_coe.mpr hμθ)
+    min (ulmHeight p x) (θ : WithTop Ordinal.{0}) ≤ min (ulmHeight p y) θ :=
+  (HillInvariants.min_le_min_iff_forall _ _ θ).mpr fun γ hγ hx ↦
+    (mem_ulmSubgroup_iff_le_ulmHeight p y γ).mp
+      (h γ hγ ((mem_ulmSubgroup_iff_le_ulmHeight p x γ).mpr hx))
 
 omit [Fact p.Prime] in
 /-- Adding an element of `X_θ` does not change `min {h(·), θ}`. -/
@@ -1130,6 +1156,16 @@ theorem claim_two (g₁ : B₁ p α b D →+ A)
   refine ⟨c.g₁_min_eq g₁ h1 h2, fun t ↦ min_ulmHeight_le_of_forall p _ _ _ fun γ hγ htγ ↦ ?_⟩
   obtain ⟨⟨e, k⟩, ht, -⟩ := c.normal_form t
   exact (c.g₁_mem hγ g₁ h1 h2 t htγ e k ht).2
+
+/-- Claim 2 with `OddSetup.Star`: as a map into `(⊤ : AddSubgroup A)`, `g_1` satisfies the
+homomorphism form of the invariant `⋆` (height preserving below `ω·α`, height nondecreasing below
+`ω·α + ω`). It is `claim_two` with the two conditions bundled. -/
+theorem claim_two_star (g₁ : B₁ p α b D →+ A)
+    (h1 : ∀ e : tupleSubgroup b, g₁ (ofTuple e) = (C.iso.equiv e : A))
+    (h2 : ∀ j, g₁ (c.x₁ j) = c.w j) :
+    OddSetup.Star p α (g₁.codRestrict ⊤ fun _ ↦ trivial) := by
+  obtain ⟨hpres, hfloor⟩ := c.claim_two g₁ h1 h2
+  exact fun t ↦ ⟨hpres t, hfloor t⟩
 
 /-- Claim 2 in the library's vocabulary: as a map into `(⊤ : AddSubgroup A)`, `g_1` satisfies
 `IsHeightPresBelowOn` at `ω·α` and `IsHeightFloorAt` at every `γ ≤ ω·α + ω`. -/
