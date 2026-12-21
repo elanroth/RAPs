@@ -29,7 +29,7 @@ let $`g`$ be the map $`b_i\mapsto a_i`$, and let $`\alpha`$ be an ordinal.
    - **(e)** for every $`b\in\langle\bar b\rangle`$ and $`a=g(b)`$: $`h(b)=h(a)<\omega\cdot\alpha`$, or $`h(b)\ge\omega\cdot\alpha`$ and $`h(a)\ge\min\{h(b),\,\omega\cdot\alpha+\omega\}`$.
 2. $`(\mathcal{A},\bar a)\le_{2\alpha+2}(\mathcal{B},\bar b)`$ if and only if (a) and (c) hold, and
    - **(b)** $`\lambda_{\mathcal{A}}=\lambda_{\mathcal{B}}<\omega\cdot\alpha+\omega`$, or $`\lambda_{\mathcal{A}},\lambda_{\mathcal{B}}\ge\omega\cdot\alpha+\omega`$;
-   - **(d)** for every $`\beta\in[\omega\cdot\alpha,\,\omega\cdot\alpha+\omega)`$, $`\dim\,f_\beta(\mathcal{B},\langle\bar b\rangle)\le\dim\,f_\beta(\mathcal{A},\langle\bar a\rangle) `$ and $`\dim\,R_\beta(\mathcal{A},\langle\bar a\rangle)\le\dim\,R_\beta(\mathcal{B},\langle\bar b\rangle)`$;
+   - **(d)** for every $`\beta\in[\omega\cdot\alpha,\,\omega\cdot\alpha+\omega)`$, $`\dim\,f_\beta(\mathcal{B},\langle\bar b\rangle)\le\dim\,f_\beta(\mathcal{A},\langle\bar a\rangle)`$ and $`\dim\,R_\beta(\mathcal{A},\langle\bar a\rangle)\le\dim\,R_\beta(\mathcal{B},\langle\bar b\rangle)`$;
    - **(e)** for every $`b\in\langle\bar b\rangle`$ and $`a=g(b)`$: $`h(b)=h(a)<\omega\cdot\alpha+\omega`$, or $`h(b),h(a)\ge\omega\cdot\alpha+\omega`$.
 3. If $`\alpha`$ is a limit or zero, then $`(\mathcal{A},\bar a)\le_\alpha(\mathcal{B},\bar b)`$ if and only if (a) and (c) hold, and
    - **(b)** $`\lambda_{\mathcal{A}}=\lambda_{\mathcal{B}}<\omega\cdot\alpha`$, or $`\lambda_{\mathcal{A}},\lambda_{\mathcal{B}}\ge\omega\cdot\alpha`$;
