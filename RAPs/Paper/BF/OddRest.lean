@@ -5,14 +5,23 @@ Authors: Elan Roth
 -/
 import RAPs
 import RAPs.Paper.Claim
+import RAPs.Paper.RootLemmas
+import RAPs.Paper.BF.OddReachHeights
+import RAPs.Paper.BF.OddBudget
 
 /-!
-# The odd case of the main theorem, from the Rado argument to the countdown
+# The odd case of the main theorem, from the Rado argument to the end
 
 This file follows the end of the sufficiency proof of the odd case `γ = 2α + 1` of the main
 theorem: the Rado argument that ends Step 1 of the middle case (Claims 6, 7, 8 and the matching
 of the elements of order `p`), Step 2 (the rest of `D_hi`), Step 3 (the elements below the
-window), and the long case (the countdown).
+window), the long case (the countdown), and the assembly of the three cases.
+
+It builds on `RAPs.Paper.HillInvariants` (the height conditions in min form, Lemma
+`normalize`), `RAPs.Paper.RootLemmas` (Lemma `proper-image`, Lemma `adjoin`, Rado's theorem),
+`RAPs.Paper.BF.BaseLimit`, `RAPs.Paper.BF.OddSetup` (the cases, the invariant `⋆`, the goals of
+the odd case and the short case), `RAPs.Paper.BF.OddReachHeights` (the objects of Step 1, Claims
+1 and 2, the map `g_1`) and `RAPs.Paper.BF.OddBudget` (`π_β`, `Δ_β`, `T_β`, Claim 5).
 
 ## Set-up and notation
 
@@ -20,132 +29,102 @@ window), and the long case (the countdown).
 tuples `a` and `b`. The paper's finite subgroups `A = ⟨ā⟩` and `B = ⟨b̄⟩` are
 `tupleSubgroup a` and `tupleSubgroup b`, and conditions 1(a)–(e) are a term
 `C : AlgBFOddCondData p hA hB α a b` of the library, whose isomorphism `g : ⟨b̄⟩ → ⟨ā⟩` is `g p C`.
-Heights are compared through the Ulm subgroups `𝓑_β = ulmSubgroup p β`. The cases of the proof
-are `MiddleCase` (`ωα ≤ λ_𝓑 ≤ λ_𝓐 < ωα + ω`) and `LongCase` (`λ_𝓑 ≥ ωα`, `λ_𝓐 ≥ ωα + ω`).
-The challenge subgroup is any finite `D ≤ 𝓑` containing `B` (in the paper `D = ⟨b̄d̄⟩`), and
-`D_hi = B + (D ∩ 𝓑_{ωα})` is `Dhi`. A map `f` *respects* `[γ, δ)` (`Respects`) when it is height
-preserving below `γ` and height nondecreasing below `δ`, both written with the Ulm subgroups as
-in the paper's Proposition `height-forms`; the invariant `⋆` of the middle case is
-`Respects f (ωα) (ωα + ω)` and `⋆_k` of the long case is `StarK α k f`. The partial maps
-`g_i : B_i → 𝓐` are homomorphisms into `(⊤ : AddSubgroup A)`, as in the library.
+The cases are `OddSetup.OddMiddleCase` and `OddSetup.OddLongCase`. The challenge subgroup is any
+finite `D ≤ 𝓑` containing `B` (in the paper `D = ⟨b̄d̄⟩`); `D_hi`, `V`, `W_β`, `B_1` are those of
+`OddReachHeights`. A map `f` *respects* `[γ, δ)` (`Respects`) when it is height preserving below
+`γ` and height nondecreasing below `δ`, in the filtration form of Proposition `height-forms`, for
+a homomorphism; for an isomorphism it is `HillInvariants.Respects` (`respects_iff_hill`), at
+`[ωα, ωα + ω)` it is `OddSetup.Star` (`star_iff_respects`), and `⋆_k` is `StarK α k f`. The
+partial maps `g_i : B_i → 𝓐` are homomorphisms into `(⊤ : AddSubgroup A)`, as in the library;
+`onto` makes an injective one an isomorphism onto its image `A_i`.
 
-The objects of Step 1 are those of `RAPs.BackForth.FiniteChallenge`: `V` (the image of
-`D_hi ∩ P(𝓑)` in `P(𝓑) / (B ∩ P(𝓑))`), its filtration `W β`, the space `Z = P(𝓐) / (A ∩ P(𝓐))`
-with the subspaces `Zs a β` (the paper's `Z_β`), a basis `v` of `V` with reaches `r` adapted to
-the filtration (`hv`, Claim 1), and the choices `Choices` of representatives `x_j`, witnesses
-`b_j` and elements `z_j`, from which `w'_j = z_j - g(b_j)`, the map `Φ` with `Φ(v_j) = [w'_j]`,
-and the affine sets `L_j = Φ(v_j) + Z_{r_j}` are built exactly as in the paper. The library's
-`FiniteChallenge.challengeHeightCellBaseMap` is one admissible choice of `Φ`; here the paper's `Φ`
-itself is used, so that Claim 6 can be checked with the paper's representatives. The map
-`Δ β = ḡ_β ∘ π_β` is written with the paper's sign: the library computes `π_β` from an anchor
-`e = -b` and so its selector `FiniteChallenge.challengeSelectorMap` is `-Δ_β`; the kernels
-`T β` agree. Dimensions are cardinals (`Module.rank`), since `Z_β` may be infinite-dimensional,
-except for the finite-dimensional spaces of Claim 7.
+The choices of Step 1 (`Choices`: representatives `x_j`, witnesses `b_j`, elements `z_j`) are
+those of `OddReachHeights.Step1Choice` without the images `w_j` (`Choices.ofStep1`,
+`Choices.toStep1`). From them `w'_j = z_j - g(b_j)`, the map `Φ` with `Φ(v_j) = [w'_j]` and the
+affine sets `L_j = Φ(v_j) + Z_{r_j}` are built as in the paper, in `Z = P(𝓐)/(A ∩ P(𝓐))` with
+subspaces `Zs a β` (`Z_β`). The map `Δ β` is `ḡ_β ∘ π_β` with the paper's sign; on the window it
+is `OddBudget.Delta` (`Δ_eq_Delta`), and `T β = ker Δ_β` is `OddBudget.T` inside `R_0(𝓑, B)`
+(`T_eq_map`). Dimensions are cardinals (`Module.rank`), except for the finite-dimensional spaces
+of Claim 7.
 
 ## Step 1: Rado's condition and the matching
 
 Fix a nonempty `J`, `γ' = min_{j ∈ J} r_j` and `Y = ⟨v_j : j ∈ J⟩ ≤ W_{γ'}` (`Yspan_le_W`), and
-let `Φ̂_{γ'} : Y → Z / Z_{γ'}` be `phiHat`.
+let `Φ̂_{γ'}` be `phiHat`. *Claim 6* (`claim6`) is proved with representatives: for
+`y = ∑ n_j v_j`, `b_y = ∑ n_j b_j`, `z_y = ∑ n_j z_j` (`Choices.bSum`, `Choices.zSum`),
+`Φ(y) = [z_y - g(b_y)]` and `Δ_{γ'}(y) = [p g(b_y)]` (`phi_ySum_and_Δ_ySum`); then
+`exists_decomp_of_phi_mem` and `Δ_eq_zero_of_decomp` give `ker_phiHat_le`, and `Δ_eq_zero_iff`,
+`sub_mem_of_Δ_eq_zero` and `phi_mem_of_Δ_eq_zero` give `le_ker_phiHat`. *Claim 7* (`claim7`)
+follows by rank–nullity (`range_phiHat`, `finrank_Yspan`). *Claim 8* (`claim8`): the span of the
+`L_j` is `Φ(Y) + Z_{γ'}` (`familySpan_eq`, from `map_Yspan_le_familySpan`, `exists_reach_eq_γ'`,
+`Zs_le_familySpan`), Claim 5 (`OddBudget.claim5_rank_T_le_Z`, through `rank_T_le`, at the reach
+`γ'`, which lies in the window by `reach_mem_window`) bounds `dim (Y ∩ T_{γ'})`
+(`claim8_bounds`), and the count is `claim8_count`. With the empty family
+(`rado_condition_empty`) this is Rado's condition (`rado_condition`), and Rado's theorem
+(`RootLemmas.rado`) gives linearly independent `ℓ_j ∈ L_j` (`exists_independent_transversal`).
 
-*Claim 6* (`claim6`), `ker Φ̂_{γ'} = Y ∩ T_{γ'}`, is proved with representatives. For
-`y = ∑ n_j v_j` put `b_y = ∑ n_j b_j` and `z_y = ∑ n_j z_j` (`Choices.bSum`, `Choices.zSum`);
-then `Φ(y) = [z_y - g(b_y)]`, `b_y` witnesses `y ∈ W_{γ'}`, and `Δ_{γ'}(y) = [p g(b_y)]`
-(`phi_ySum_and_Δ_ySum`). If `Φ̂_{γ'}(y) = 0` then `z_y - g(b_y) = u + a` with `u ∈ P_{γ'}(𝓐)` and
-`a ∈ A ∩ P(𝓐)` (`exists_decomp_of_phi_mem`), so `g(b_y) + a ∈ A ∩ 𝓐_{γ'}` has the same `p`-multiple
-as `g(b_y)` and `Δ_{γ'}(y) = 0` (`Δ_eq_zero_of_decomp`, giving `ker_phiHat_le`). Conversely
-`Δ_{γ'}(y) = 0` means `p g(b_y) = p a'` with `a' ∈ A ∩ 𝓐_{γ'}` (`Δ_eq_zero_iff`); then
-`z_y - a' ∈ P_{γ'}(𝓐)` (`sub_mem_of_Δ_eq_zero`) and `Φ(y) = [z_y - a'] ∈ Z_{γ'}`
-(`phi_mem_of_Δ_eq_zero`, giving `le_ker_phiHat`). Every element of `W_γ` is such a combination
-(`exists_ySum`), so the same argument gives `Φ_mem_Zs_iff` on all of `W_γ`.
-
-*Claim 7* (`claim7`): the image of `Φ̂_{γ'}` is `(Φ(Y) + Z_{γ'}) / Z_{γ'}` (`range_phiHat`),
-`dim Y = |J|` (`finrank_Yspan`), and rank–nullity with Claim 6 gives the dimension
-`|J| - dim (Y ∩ T_{γ'})`.
-
-*Claim 8* (`claim8`): `span ⋃_{j ∈ J} L_j = Φ(Y) + Z_{γ'}` (`familySpan_eq`, from
-`map_Yspan_le_familySpan`, `exists_reach_eq_γ'` and `Zs_le_familySpan`). Claim 5 at the reach
-`γ'` (`rank_T_le`, which uses condition 1(d); every reach lies in the window by
-`reach_mem_window`) bounds `dim (Y ∩ T_{γ'}) ≤ dim T_{γ'} ≤ dim Z_{γ'}` (`claim8_bounds`), so
-`dim (Φ(Y) + Z_{γ'}) + dim (Y ∩ T_{γ'}) = dim Z_{γ'} + |J| ≥ |J|` (`claim8_count`). With the empty
-family (`rado_condition_empty`) this is Rado's condition (`rado_condition`), and Rado's theorem
-gives linearly independent `[w_j] ∈ L_j` (`exists_independent_transversal`, through the library's
-`HeightRado.hasInjectiveRealization_affineAccess_of_rank_reach_budget`, which first shrinks the
-`Z_{r_j}` to finite-dimensional subspaces).
-
-Each chosen class has a representative `w_j ∈ w'_j + P_{r_j}(𝓐)` (`exists_rep_of_mem_L`). The map
-`g_1(b + ∑ n_j x_j) = g(b) + ∑ n_j w_j` on `B_1 = B + (D_hi ∩ P(𝓑))` is an isomorphism onto its
-image once it is injective (`exists_iso_onto_range`); every element of `B_1` has this form
-(`exists_rep_B₁`), and `g_1(t) = 0` gives `g(b) = -∑ n_j w_j ∈ A ∩ P(𝓐)`
-(`g_eq_neg_of_g₁_eq_zero`), so `∑ n_j [w_j] = 0` and all `n_j = 0` (`coeffs_eq_zero`), so `b = 0`
-(`g₁_injective`). By Claim 2, re-proved here, `g_1` satisfies `⋆` (`g₁_respects`).
+Each `ℓ_j` has a representative `w_j ∈ w'_j + P_{r_j}(𝓐)` (`exists_rep_of_mem_L`). The map
+`g_1(b + ∑ n_j x_j) = g(b) + ∑ n_j w_j` on `B_1` is an isomorphism onto its image once it is
+injective (`exists_iso_onto_range`); every element of `B_1` has this form (`exists_rep_B₁`),
+`g_1(t) = 0` gives `g(b) ∈ A ∩ P(𝓐)` (`g_eq_neg_of_g₁_eq_zero`), so all `n_j = 0`
+(`coeffs_eq_zero`) and `b = 0` (`g₁_injective`). By Claim 2
+(`OddReachHeights.Step1Choice.claim_two_star`), `g_1` satisfies `⋆` (`g₁_respects`); the preview
+of this in the remark after Rado's theorem is `every_choice_keeps_heights`.
 
 ## One element at a time
 
-Lemma `normalize` (`exists_normalized`) gives the next element `x`, proper with `p x` already in
-the domain; Lemma `adjoin` extends the map (`exists_adjoin_extension`), in case (1), with an image
-`w` proper of the same height (`adjoin_one`), and in case (2), with a new `w` of height at least
-`min {h(x), δ}` (`adjoin_two`). `presAt_of_presBelow` identifies the library's preservation below
-a limit `θ` with the paper's.
+Lemma `normalize` is `HillInvariants.exists_normalized`. Lemma `adjoin` is
+`RootLemmas.AdjoinSetup`, set up for a stage map by `adjoinSetupOf`: it gives the extension
+(`exists_adjoin_extension`), and every extension with `x ↦ w` is the map `ĝ` of the lemma
+(`adjoin_hom_ext`), so it is injective and respects `[γ, δ)` in case (1) (`adjoin_one`) and in
+case (2) (`adjoin_two`). Lemma `proper-image` is `RootLemmas.ProperImageSetup.proper_image`,
+applied to a stage map by `proper_image_step`. `climb` is the iteration: an invariant kept by
+every one-element extension holds on all of `D`, since `|D| - |B_i|` decreases
+(`card_adjoinElem`).
 
-## Step 2: the rest of `D_hi`
+## Step 2, Step 3 and the middle case
 
-For `x ∈ D_hi \ B_i` normalized of height `β`: `x = b + d` with `d ∈ D ∩ 𝓑_{ωα}`
-(`step2_decomp`), so `β ≥ h(d) ≥ ωα` (`step2_height_d`, `step2_height_ge`), and `β < ωα + ω`
-(`step2_height_lt`). Then `g_i(p x) ∈ 𝓐_{β+1}` (`step2_image_px`) has a root `w ∈ 𝓐_β`
-(`step2_exists_root`), and the extension `g_{i+1}` with `g_{i+1}(x) = w` has no element of order
-`p` in its kernel (`step2_ker_no_order_p`); a `p`-group with no element of order `p` is trivial
-(`subsingleton_of_no_order_p`), so `g_{i+1}` is injective (`step2_injective`), `w ∉ A_i`
-(`step2_w_not_mem`), and `g_{i+1}` satisfies `⋆` by Lemma `adjoin`(2). Repeating,
-`step2_conclusion`.
-
-## Step 3: below the window
-
-Now `x ∈ D \ B_i` has `h(x) < ωα` (`step3_height_lt`), so `⋆` makes `g_i` height preserving below
-`h(x) + 2 < ωα` and condition 1(c) gives equal Ulm invariants at `h(x)` (`pres_below_succ_succ`).
-Lemma `proper-image` gives `w`, which this file does not check (see below), and Lemma `adjoin`(1)
-gives an injective extension satisfying `⋆` (`adjoin_one`); repeating, `step3_conclusion`, and
-Steps 1–3 together, `step3_extension`. The response `c̄ = g_i(d̄)` with `⟨āc̄⟩ = A_i`
-(`tuple_response`) meets the height goal (`height_goal`), and the odd middle case is done
-(`middle_case_done`).
+Step 2: for `x ∈ D_hi \ B_i` normalized of height `β`, `x = b + d` (`step2_decomp`), so
+`ωα ≤ h(d) ≤ β` (`step2_height_d`, `step2_height_ge`) and `β < ωα + ω` (`step2_height_lt`);
+`g_i(p x) ∈ 𝓐_{β+1}` (`step2_image_px`) has a root `w ∈ 𝓐_β` (`step2_exists_root`); the
+extension has no element of order `p` in its kernel (`step2_ker_no_order_p`), so it is injective
+(`subsingleton_of_no_order_p`, `step2_injective`), `w ∉ A_i` (`step2_w_not_mem`), and Lemma
+`adjoin`(2) keeps `⋆`. Iterating, `step2_conclusion`. Step 3: `x ∈ D \ B_i` has `h(x) < ωα`
+(`step3_height_lt`), `⋆` and 1(c) give the hypotheses of Lemma `proper-image`
+(`pres_below_succ_succ`, `proper_image_step`), and Lemma `adjoin`(1) keeps `⋆`; iterating,
+`step3_conclusion`. Steps 1–3 together are `step3_extension`. The response `c̄ = g_i(d̄)`
+(`tuple_response`) meets the height goal (`height_goal`), so `(𝓑, b̄d̄) ≤_{2α} (𝓐, āc̄)`
+(`OddSetup.bfRel_of_heightGoal`), and the odd middle case is done (`middle_case_done`).
 
 ## The long case: the countdown
 
-`⋆_k` is `StarK`, and `⋆_{k+1}` implies `⋆_k` (`StarK.lower`). A step may lose one level: for
-`h(x) > ωα + k`, `⋆_{k+1}` only puts `g_i(p x)` in `𝓐_{ωα+k+1}`, so the root is only in
-`𝓐_{ωα+k}` (`long_high_root`, `exists_root_of_floor`); in the middle case no level is lost, since
-all heights stay below `λ_𝓑 < ωα + ω` (`middle_heights_lt`). By 1(e), `g` respects
-`[ωα, ωα + ω)` (`g_respects`), so `g_0 = g` satisfies `⋆_n` for every `n` (`g_starK`). If each step
-goes from `⋆_{k+1}` to `⋆_k`, then after `i` of the `n = log_p [D : B]` steps the map satisfies
-`⋆_{n-i}` (`countdown_chain`), so the last one satisfies `⋆_0`, which is height preservation
-below `ωα` (`countdown_suffices`, `starK_zero`), and after `n` steps the domain is `D`
-(`countdown_fills_D`, with `card_adjoinElem`). The response and the height goal are as in the
-middle case.
+`⋆_k` is `StarK`, and `⋆_{k+1}` implies `⋆_k` (`StarK.lower`). A high element costs a level
+(`long_high_root`, `exists_root_of_floor`); in the middle case this does not happen
+(`middle_heights_lt`). By 1(e) `g` respects `[ωα, ωα + ω)` (`OddSetup.g_star`), so `g` satisfies
+`⋆_n` (`g_starK`), with `n = log_p [D : B]` (`exists_pow_index`). One step of the countdown
+(`countdown_step`) takes `⋆_{k+1}` to `⋆_k`: if `h(x) < ωα`, Lemma `proper-image` and Lemma
+`adjoin`(1) with `[ωα, ωα + k + 1)` (`long_low_exists`, `long_low_case`); if `h(x) ≥ ωα`, with
+`β' = min {h(x), ωα + k}`, the Relative Root Lemma (`exists_root_of_room`, from `long_px_mem`,
+`long_y_mem`, `long_room_nontrivial`) gives `w` (`long_exists_w`) and Lemma `adjoin`(2) with
+`[ωα, ωα + k)` gives `⋆_k` (`long_high_case`). So the `i`-th map satisfies `⋆_{n-i}` (`countdown`;
+the bare counting is `countdown_chain`), after `n` steps the domain is `D` (`countdown_fills_D`),
+and the last map satisfies `⋆_0` (`long_extension`), which is height preservation below `ωα`
+(`starK_zero`). With `tuple_response` and `height_goal` the odd long case is done
+(`long_case_done`), and with the short case (`OddSetup.short_case_answer`) the odd case of `(⇐)`
+(`odd_case_done`).
 
-In the step, if `h(x) = β < ωα`, Lemma `adjoin`(1) with `[ωα, ωα + k + 1)` (`adjoin_one`, after
-`pres_below_succ_succ`) keeps `⋆_{k+1}` and hence `⋆_k` (`long_low_case`). If `β ≥ ωα`, put
-`β' = min {β, ωα + k}`; by the Relative Root Lemma (`exists_root_of_room`) it suffices that
-`p x ∈ 𝓑_{β'+1}` (`long_px_mem`), so `y = g_i(p x) ∈ 𝓐_{β'+1}` (`long_y_mem`), and that the room
-`R_{β'}(𝓐, A_i)` is nonzero, as `P_{β'}(𝓐)` is infinite (`long_room_nontrivial`); this gives `w`
-(`long_exists_w`), and Lemma `adjoin`(2) with `[ωα, ωα + k)` gives `⋆_k` (`adjoin_two`,
-`long_high_case`). This finishes the odd long case and the odd case of `(⇐)` (`long_case_done`,
-`odd_case_done`).
+## Claims that Lean checks by a different argument
+
+- `thm:bf/proof-odd-long/c03`: a heuristic sentence ("each extension may lose one level"),
+  tagged with its precise form, the countdown step `countdown_step`.
+- `thm:bf/proof-odd-long/c31`: the paper gets `P_{β'}(𝓐)` infinite from Proposition `inf-room`
+  (through Zippin's theorem, for countable groups); Lean uses the library's
+  `AlgBFEvenStrongCondData.infinite_pSocleAt_of_longWindow` (a reduced group with finite socle is
+  finite), which needs no countability.
 
 ## Claims of this part that Lean does not check
 
-* `thm:bf/proof-odd-step3/c06` and `thm:bf/proof-odd-long/c23`: Lemma `proper-image` gives `w`
-  proper with respect to `A_i` with `p w = g_i(p x)` and `h(w) = h(x)`. The library proves this
-  lemma only when `h(p x)` is also maximal among the proper representatives of `x + B_i`
-  (Kaplansky's normalization, `FiniteEmbedding.exists_kaplanskyTarget_of_heightPresBelow`), which
-  Lemma `normalize` does not give; the variant with this extra hypothesis is
-  `proper_image_of_normalized`. Proving the lemma as stated (its two cases go through the Proper
-  Root Lemma and the Ulm–Hill Transfer Lemma) belongs to that lemma's own part of the paper.
-* `thm:bf/proof-odd-long/c21`: the case `β < ωα` produces its `w` by Lemma `proper-image`, as
-  above; the rest of the case is `long_low_case`.
-* `thm:bf/proof-odd-long/c11`: the induction step from `⋆_{k+1}` to `⋆_k`. Its case `β ≥ ωα` is
-  `long_high_case`; its case `β < ωα` needs Lemma `proper-image`. With Kaplansky's normalization
-  of `x` the step is `countdown_step_normalized` (a variant, not tagged).
-* `thm:bf/proof-odd-long/c03`: the remark that each extension may lose one level; its precise
-  form is `thm:bf/proof-odd-long/c11`.
+None.
 -/
 
 noncomputable section
@@ -161,34 +140,12 @@ variable {A B : Type u} [AddCommGroup A] [AddCommGroup B]
 
 /-! ## Set-up -/
 
+open RAPs.Paper.BF.OddReachHeights (Dhi V W cls B₁)
+open RAPs.Paper.BF.OddSetup (OddMiddleCase OddLongCase)
+
 section Objects
 
 variable {n : ℕ}
-
-/-- The high part `D_hi = B + (D ∩ 𝓑_{ωα})` of the challenge subgroup `D`, where `B = ⟨b̄⟩`. -/
-abbrev Dhi (α : Ordinal.{0}) (b : Fin n → B) (D : AddSubgroup B) : AddSubgroup B :=
-  tupleSubgroup b ⊔ (D ⊓ ulmSubgroup p (ω * α) (G := B))
-
-/-- The space `V = (D_hi ∩ P(𝓑)) / (B ∩ P(𝓑))`, realized as the image of `D_hi ∩ P(𝓑)` in
-`P(𝓑) / (B ∩ P(𝓑))` (`FiniteChallenge.challengeRoom`). -/
-abbrev V (α : Ordinal.{0}) (b : Fin n → B) (D : AddSubgroup B) :
-    Submodule (ZMod p) (room p (tupleSubgroup b) 0) :=
-  FiniteChallenge.challengeRoom p (tupleSubgroup b) (Dhi p α b D)
-
-/-- The filtration `W_β` of `V`: the classes with a representative `x` and a witness `b ∈ B`
-with `x + b ∈ 𝓑_β` (`FiniteChallenge.challengeReach`). -/
-abbrev W (α : Ordinal.{0}) (b : Fin n → B) (D : AddSubgroup B) (β : Ordinal.{0}) :
-    Submodule (ZMod p) (V p α b D) :=
-  FiniteChallenge.challengeReach p (tupleSubgroup b) (Dhi p α b D) β
-
-/-- The class in `V` of an element of `D_hi ∩ P(𝓑)`. -/
-abbrev cls (α : Ordinal.{0}) (b : Fin n → B) (D : AddSubgroup B) :
-    FiniteChallenge.challengeSocle p (Dhi p α b D) →ₗ[ZMod p] V p α b D :=
-  FiniteChallenge.challengeQuotientMap p (tupleSubgroup b) (Dhi p α b D)
-
-/-- The domain `B_1 = B + (D_hi ∩ P(𝓑))` of the extension `g_1`. -/
-abbrev B₁ (α : Ordinal.{0}) (b : Fin n → B) (D : AddSubgroup B) : AddSubgroup B :=
-  LocalFiniteEmbedding.challengeSocleDomain p (tupleSubgroup b) (Dhi p α b D)
 
 /-- The space `Z = P(𝓐) / (A ∩ P(𝓐))`, with `A = ⟨ā⟩`. -/
 abbrev Z (a : Fin n → A) : Type u := room p (tupleSubgroup a) 0
@@ -208,6 +165,36 @@ def Respects {F : AddSubgroup B} {E : AddSubgroup A} (f : F →+ E) (γ δ : Ord
   (∀ β ≤ γ, ∀ x : F, (x : B) ∈ ulmSubgroup p β (G := B) ↔ (f x : A) ∈ ulmSubgroup p β (G := A)) ∧
     ∀ β ≤ δ, IsHeightFloorAt p f β
 
+/-- For an isomorphism, `Respects` is the paper's `HillInvariants.Respects` (min form), through
+Proposition `height-forms`. -/
+theorem respects_iff_hill {F : AddSubgroup B} {E : AddSubgroup A} (e : F ≃+ E)
+    (γ δ : Ordinal.{0}) :
+    Respects p e.toAddMonoidHom γ δ ↔ HillInvariants.Respects p e γ δ := by
+  unfold Respects HillInvariants.Respects HillInvariants.HeightPreservingBelow
+    HillInvariants.HeightNondecreasingBelow IsHeightFloorAt
+  simp only [le_antisymm_iff, HillInvariants.min_le_min_iff_forall,
+    mem_ulmSubgroup_iff_le_ulmHeight, AddEquiv.coe_toAddMonoidHom]
+  constructor
+  · intro h
+    exact ⟨fun x ↦ ⟨fun β hβ ↦ (h.1 β hβ x).1, fun β hβ ↦ (h.1 β hβ x).2⟩,
+      fun x β hβ ↦ h.2 β hβ x⟩
+  · intro h
+    exact ⟨fun β hβ x ↦ ⟨(h.1 x).1 β hβ, (h.1 x).2 β hβ⟩, fun β hβ x ↦ h.2 x β hβ⟩
+
+/-- The invariant `⋆` of `OddSetup` is `Respects` at `[ωα, ωα + ω)` (`OddSetup.star_iff`). -/
+theorem star_iff_respects (α : Ordinal.{0}) {F : AddSubgroup B} {E : AddSubgroup A}
+    (f : F →+ E) : OddSetup.Star p α f ↔ Respects p f (ω * α) (ω * α + ω) :=
+  OddSetup.star_iff p α f
+
+omit hp in
+variable {p} in
+/-- `Respects` depends only on the values of the map in `𝓐`. -/
+theorem Respects.congr {F : AddSubgroup B} {E₁ E₂ : AddSubgroup A} {f₁ : F →+ E₁}
+    {f₂ : F →+ E₂} (h : ∀ x, (f₁ x : A) = (f₂ x : A)) {γ δ : Ordinal.{0}} :
+    Respects p f₁ γ δ ↔ Respects p f₂ γ δ := by
+  unfold Respects IsHeightFloorAt
+  simp only [h]
+
 variable {hA : IsReducedPGroup p A} {hB : IsReducedPGroup p B}
 variable {α : Ordinal.{0}} {n : ℕ} {a : Fin n → A} {b : Fin n → B}
 
@@ -215,63 +202,22 @@ variable {α : Ordinal.{0}} {n : ℕ} {a : Fin n → A} {b : Fin n → B}
 abbrev g (C : AlgBFOddCondData p hA hB α a b) : tupleSubgroup b →+ tupleSubgroup a :=
   C.iso.equiv.toAddMonoidHom
 
-/-- The odd middle case `ωα ≤ λ_𝓑 ≤ λ_𝓐 < ωα + ω`. -/
-def MiddleCase (hA : IsReducedPGroup p A) (hB : IsReducedPGroup p B) (α : Ordinal.{0}) : Prop :=
-  ω * α ≤ ulmLength p hB ∧ ulmLength p hB ≤ ulmLength p hA ∧ ulmLength p hA < ω * α + ω
-
-/-- The odd long case `λ_𝓑 ≥ ωα` and `λ_𝓐 ≥ ωα + ω`. -/
-def LongCase (hA : IsReducedPGroup p A) (hB : IsReducedPGroup p B) (α : Ordinal.{0}) : Prop :=
-  ω * α ≤ ulmLength p hB ∧ ω * α + ω ≤ ulmLength p hA
-
 section MiddleBasics
 
 variable (C : AlgBFOddCondData p hA hB α a b)
 
 /-- In the middle case `𝓑_{ωα+ω} = 0`, so `g` is height nondecreasing at every level. -/
-theorem floor_of_middle (hmid : MiddleCase p hA hB α) : IsHeightFloorOn p (g p C) :=
+theorem floor_of_middle (hmid : OddMiddleCase p hA hB α) : IsHeightFloorOn p (g p C) :=
   AlgBFOddCondData.heightFloorOn_of_targetLength_lt_cap p hA hB C hmid.2.2
 
 omit hp in
 /-- In the middle case `𝓑_{ωα+ω} = 0`. -/
-theorem tail_eq_bot_of_middle (hmid : MiddleCase p hA hB α) :
+theorem tail_eq_bot_of_middle (hmid : OddMiddleCase p hA hB α) :
     ulmSubgroup p (ω * α + ω) (G := B) = ⊥ :=
   le_bot_iff.mp <| (ulmSubgroup_antitone p (hmid.2.1.trans hmid.2.2.le)).trans
     (ulmLength.at_ulmLength (p := p) (hred := hB)).le
 
 end MiddleBasics
-
-omit hp in
-/-- Preservation below a limit (or zero) `θ` gives preservation at `θ` too: `𝓑_θ` is the
-intersection of the `𝓑_β` with `β < θ`. So for such `θ` the library's `IsHeightPresBelowOn`
-(levels `β < θ`) is the paper's "height preserving below `θ`" (levels `β ≤ θ`). -/
-theorem presAt_of_presBelow {F : AddSubgroup B} {E : AddSubgroup A} {f : F →+ E}
-    {θ : Ordinal.{0}} (hθ : Order.IsSuccPrelimit θ) (h : IsHeightPresBelowOn p f θ) :
-    ∀ β ≤ θ, ∀ x : F,
-      (x : B) ∈ ulmSubgroup p β (G := B) ↔ (f x : A) ∈ ulmSubgroup p β (G := A) := by
-  intro β hβ x
-  rcases hβ.lt_or_eq with hlt | rfl
-  · exact h β hlt x
-  · by_cases h0 : IsMin β
-    · rw [h0.eq_bot, Ordinal.bot_eq_zero]
-      simp [ulmSubgroup_zero]
-    · have hlim : Order.IsSuccLimit β := (Order.isSuccLimit_iff β).2 ⟨h0, hθ⟩
-      rw [mem_ulmSubgroup_limit_iff p hlim, mem_ulmSubgroup_limit_iff p hlim]
-      exact forall₂_congr fun γ hγ ↦ h γ hγ x
-
-omit hp in
-variable {p} in
-theorem Respects.presBelow {F : AddSubgroup B} {E : AddSubgroup A} {f : F →+ E}
-    {γ δ : Ordinal.{0}} (h : Respects p f γ δ) : IsHeightPresBelowOn p f γ :=
-  fun β hβ x ↦ h.1 β hβ.le x
-
-omit hp in
-variable {p} in
-/-- A map preserving heights below a limit (or zero) `γ` and nondecreasing below `δ` respects
-`[γ, δ)`. -/
-theorem Respects.of_presBelow {F : AddSubgroup B} {E : AddSubgroup A} {f : F →+ E}
-    {γ δ : Ordinal.{0}} (hγ : Order.IsSuccPrelimit γ) (hpres : IsHeightPresBelowOn p f γ)
-    (hfloor : ∀ β ≤ δ, IsHeightFloorAt p f β) : Respects p f γ δ :=
-  ⟨presAt_of_presBelow p hγ hpres, hfloor⟩
 
 omit hp in
 variable {p} in
@@ -280,14 +226,14 @@ theorem Respects.mono {F : AddSubgroup B} {E : AddSubgroup A} {f : F →+ E}
     {γ δ δ' : Ordinal.{0}} (h : Respects p f γ δ) (hδ : δ' ≤ δ) : Respects p f γ δ' :=
   ⟨h.1, fun β hβ ↦ h.2 β (hβ.trans hδ)⟩
 
-/-- By condition 1(e), `g` is height preserving below `ωα` and height nondecreasing below
-`ωα + ω`: `g` respects `[ωα, ωα + ω)`. -/
-@[paper_claim "thm:bf/proof-odd-long/c18"]
+-- By 1(e), `g` is height preserving below `ωα` and height nondecreasing below `ωα + ω`, so `g`
+-- respects `[ωα, ωα + ω)`: this is `OddSetup.g_star`.
+attribute [paper_claim "thm:bf/proof-odd-long/c18"] OddSetup.g_star
+
+/-- `OddSetup.g_star` in the filtration form `Respects`. -/
 theorem g_respects (C : AlgBFOddCondData p hA hB α a b) :
     Respects p (g p C) (ω * α) (ω * α + ω) :=
-  Respects.of_presBelow (Ordinal.isSuccPrelimit_mul_left Ordinal.isSuccLimit_omega0)
-    (heightPresBelowOn_of_heights p C.iso C.heights)
-    fun β hβ ↦ heightFloorAt_of_heights p C.iso C.heights β hβ
+  (OddSetup.star_iff p α _).1 (OddSetup.g_star p hA hB C)
 
 
 /-! ## Step 1: the data fixed before the Rado argument -/
@@ -330,14 +276,30 @@ abbrev ySum (J : Finset ι) (k : ι → ℕ) : V p α b D := ∑ j ∈ J, k j �
 /-- The map `Δ_β = ḡ_β ∘ π_β : W_β → S_β(𝓐, A)`, with the paper's sign: `π_β([x]) = [p b]` for a
 witness `b ∈ B` with `x + b ∈ 𝓑_β`. The library's `FiniteChallenge.challengeSelectorMap`
 computes `π_β` from an anchor `e = -b`, so it is `-Δ_β`; the kernels agree. -/
-def Δ (hmid : MiddleCase p hA hB α) (β : Ordinal.{0}) :
+def Δ (hmid : OddMiddleCase p hA hB α) (β : Ordinal.{0}) :
     W p α b D β →ₗ[ZMod p] jumpSpace p (tupleSubgroup a) β :=
   -(FiniteChallenge.challengeSelectorMap p (g p C) (floor_of_middle p C hmid)
     (D := Dhi p α b D) β)
 
-/-- The kernel `T_β = ker Δ_β`, a subspace of `W_β`. -/
-abbrev T (hmid : MiddleCase p hA hB α) (β : Ordinal.{0}) : Submodule (ZMod p) (W p α b D β) :=
+/-- On the window, `Δ_β` is `OddBudget.Delta`, the owner's `ḡ_β ∘ π_β` (here defined at every
+level through the library's selector, since in the middle case `g` is height nondecreasing at
+every level). -/
+theorem Δ_eq_Delta (hmid : OddMiddleCase p hA hB α) {β : Ordinal.{0}}
+    (hβ : KernelRoom.InWindow α β) : Δ p C D hmid β = OddBudget.Delta p α b D C β hβ :=
+  (OddBudget.Delta_eq_neg_challengeSelectorMap p C hβ (floor_of_middle p C hmid) (D := D)).symm
+
+/-- The kernel `T_β = ker Δ_β`, a subspace of `W_β`. Its image in `R_0(𝓑, B)` is
+`OddBudget.T` (`T_eq_map`). -/
+abbrev T (hmid : OddMiddleCase p hA hB α) (β : Ordinal.{0}) : Submodule (ZMod p) (W p α b D β) :=
   LinearMap.ker (Δ p C D hmid β)
+
+/-- `T_β`, carried into `R_0(𝓑, B)` by the inclusion `W_β ≤ V ≤ R_0(𝓑, B)`, is `OddBudget.T`. -/
+theorem T_eq_map (hmid : OddMiddleCase p hA hB α) {β : Ordinal.{0}}
+    (hβ : KernelRoom.InWindow α β) :
+    (T p C D hmid β).map (OddBudget.incW p α b D β) = OddBudget.T p α b D C β hβ := by
+  show (LinearMap.ker (Δ p C D hmid β)).map _ = _
+  rw [Δ_eq_Delta p C D hmid hβ]
+  rfl
 
 namespace Choices
 
@@ -447,7 +409,7 @@ theorem Φ_ySum (J : Finset ι) (k : ι → ℕ) :
   rw [← h, map_sum]
   simp only [map_sum, map_nsmul, Φ_basis]
 
-theorem p_g_bSum_mem_jumpNum (hmid : MiddleCase p hA hB α) {J : Finset ι} {γ : Ordinal.{0}}
+theorem p_g_bSum_mem_jumpNum (hmid : OddMiddleCase p hA hB α) {J : Finset ι} {γ : Ordinal.{0}}
     (hγ : ∀ j ∈ J, γ ≤ r j) (k : ι → ℕ) :
     p • (g p C (X.bSum J k) : A) ∈ jumpNum p (tupleSubgroup a) γ := by
   refine ⟨⟨_, (g p C (X.bSum J k)).2, rfl⟩, ?_⟩
@@ -479,7 +441,7 @@ theorem reachable_symm_ySum {J : Finset ι} {γ : Ordinal.{0}} (hγ : ∀ j ∈ 
   rw [← X.cls_xSum]
   rfl
 
-theorem Δ_ySum (hmid : MiddleCase p hA hB α) {J : Finset ι} {γ : Ordinal.{0}}
+theorem Δ_ySum (hmid : OddMiddleCase p hA hB α) {J : Finset ι} {γ : Ordinal.{0}}
     (hγ : ∀ j ∈ J, γ ≤ r j) (k : ι → ℕ) :
     Δ p C D hmid γ ⟨ySum p D v J k, X.ySum_mem_W hγ k⟩ =
       QuotientAddGroup.mk ⟨_, X.p_g_bSum_mem_jumpNum hmid hγ k⟩ := by
@@ -534,7 +496,7 @@ namespace Choices
 `x_y + b_y ∈ 𝓑_γ` for the representative `x_y = ∑ n_j x_j` of `y`; and `Δ_γ(y) = [p g(b_y)]`.
 By linearity from the choices of `x_j, b_j, z_j`. -/
 @[paper_claim "thm:bf/proof-odd-step1-rado/c07"]
-theorem phi_ySum_and_Δ_ySum (hmid : MiddleCase p hA hB α) {J : Finset ι} {γ : Ordinal.{0}}
+theorem phi_ySum_and_Δ_ySum (hmid : OddMiddleCase p hA hB α) {J : Finset ι} {γ : Ordinal.{0}}
     (hγ : ∀ j ∈ J, γ ≤ r j) (k : ι → ℕ) :
     X.Φ (ySum p D v J k) =
         (roomSubmodule p (tupleSubgroup a) 0).mkQ ⟨_, X.zSum_sub_mem J k⟩ ∧
@@ -567,7 +529,7 @@ theorem exists_decomp_of_phi_mem {J : Finset ι} {γ : Ordinal.{0}} (k : ι → 
 `a ∈ A ∩ P(𝓐)`, then `g(b_y) + a = z_y - u ∈ A ∩ 𝓐_γ` and `p(g(b_y) + a) = p g(b_y)`, so
 `Δ_γ(y) = [p g(b_y)] = 0`. -/
 @[paper_claim "thm:bf/proof-odd-step1-rado/c09"]
-theorem Δ_eq_zero_of_decomp (hmid : MiddleCase p hA hB α) {J : Finset ι} {γ : Ordinal.{0}}
+theorem Δ_eq_zero_of_decomp (hmid : OddMiddleCase p hA hB α) {J : Finset ι} {γ : Ordinal.{0}}
     (hγ : ∀ j ∈ J, γ ≤ r j) (k : ι → ℕ) {u a' : A} (hu : u ∈ pSocleAt p γ (G := A))
     (ha' : a' ∈ tupleSubgroup a ⊓ pSocleAt p (0 : Ordinal.{0}) (G := A))
     (heq : X.zSum J k - (g p C (X.bSum J k) : A) = u + a') :
@@ -592,7 +554,7 @@ theorem Δ_eq_zero_of_decomp (hmid : MiddleCase p hA hB α) {J : Finset ι} {γ 
 `p g(b_y) = p a'` for some `a' ∈ A ∩ 𝓐_γ`: the class `[p g(b_y)]` vanishes in
 `S_γ(𝓐, A) = (pA ∩ 𝓐_{γ+1}) / p(A ∩ 𝓐_γ)`. -/
 @[paper_claim "thm:bf/proof-odd-step1-rado/c10"]
-theorem Δ_eq_zero_iff (hmid : MiddleCase p hA hB α) {J : Finset ι} {γ : Ordinal.{0}}
+theorem Δ_eq_zero_iff (hmid : OddMiddleCase p hA hB α) {J : Finset ι} {γ : Ordinal.{0}}
     (hγ : ∀ j ∈ J, γ ≤ r j) (k : ι → ℕ) :
     Δ p C D hmid γ ⟨ySum p D v J k, X.ySum_mem_W hγ k⟩ = 0 ↔
       ∃ a' ∈ tupleSubgroup a ⊓ ulmSubgroup p γ (G := A),
@@ -669,7 +631,7 @@ namespace Choices
 include hv in
 /-- For `y ∈ W_γ`: `Φ(y) ∈ Z_γ` iff `Δ_γ(y) = 0`. This combines the two directions of the proof
 of Claim 6, after writing `y = ∑ n_j v_j`. -/
-theorem Φ_mem_Zs_iff (hmid : MiddleCase p hA hB α) {γ : Ordinal.{0}} (y : V p α b D)
+theorem Φ_mem_Zs_iff (hmid : OddMiddleCase p hA hB α) {γ : Ordinal.{0}} (y : V p α b D)
     (hy : y ∈ W p α b D γ) :
     X.Φ y ∈ Zs p a γ ↔ Δ p C D hmid γ ⟨y, hy⟩ = 0 := by
   obtain ⟨J, k, hγ, -, rfl⟩ := exists_ySum hv hy
@@ -686,7 +648,7 @@ include hv in
 and `γ = γ'`): `ker Φ̂_γ ⊆ Y ∩ T_γ`. From `exists_decomp_of_phi_mem` and
 `Δ_eq_zero_of_decomp`. -/
 @[paper_claim "thm:bf/proof-odd-step1-rado/c09"]
-theorem ker_phiHat_le (hmid : MiddleCase p hA hB α) {γ : Ordinal.{0}}
+theorem ker_phiHat_le (hmid : OddMiddleCase p hA hB α) {γ : Ordinal.{0}}
     {Y : Submodule (ZMod p) (V p α b D)} (hY : Y ≤ W p α b D γ) :
     (LinearMap.ker (X.phiHat Y γ)).map Y.subtype ≤
       Y ⊓ (T p C D hmid γ).map (W p α b D γ).subtype := by
@@ -700,7 +662,7 @@ include hv in
 `Y ∩ T_γ ⊆ ker Φ̂_γ`. From `Δ_eq_zero_iff`,
 `sub_mem_of_Δ_eq_zero` and `phi_mem_of_Δ_eq_zero`. -/
 @[paper_claim "thm:bf/proof-odd-step1-rado/c12"]
-theorem le_ker_phiHat (hmid : MiddleCase p hA hB α) {γ : Ordinal.{0}}
+theorem le_ker_phiHat (hmid : OddMiddleCase p hA hB α) {γ : Ordinal.{0}}
     {Y : Submodule (ZMod p) (V p α b D)} :
     Y ⊓ (T p C D hmid γ).map (W p α b D γ).subtype ≤
       (LinearMap.ker (X.phiHat Y γ)).map Y.subtype := by
@@ -734,7 +696,7 @@ include hv in
 `le_ker_phiHat`. The paper's argument with representatives is carried out in
 `phi_ySum_and_Δ_ySum` through `phi_mem_of_Δ_eq_zero`. -/
 @[paper_claim "thm:bf/proof-odd-step1-rado/c05"]
-theorem claim6 (hmid : MiddleCase p hA hB α) (J : Finset ι) (hJ : J.Nonempty) :
+theorem claim6 (hmid : OddMiddleCase p hA hB α) (J : Finset ι) (hJ : J.Nonempty) :
     (LinearMap.ker (X.phiHat (Yspan p D v J) (γ' r J hJ))).map (Yspan p D v J).subtype =
       Yspan p D v J ⊓ (T p C D hmid (γ' r J hJ)).map (W p α b D (γ' r J hJ)).subtype :=
   le_antisymm (X.ker_phiHat_le hv hmid (Yspan_le_W hv J hJ))
@@ -749,7 +711,7 @@ omit [Fintype ι] in
 include hv in
 /-- Every reach lies in the window: `ωα ≤ r_j < ωα + ω`. Every class of `V` has a translate in
 `D ∩ 𝓑_{ωα}`, and a nonzero class cannot reach `ωα + ω` since `𝓑_{ωα+ω} = 0`. -/
-theorem reach_mem_window (hmid : MiddleCase p hA hB α) (j : ι) :
+theorem reach_mem_window (hmid : OddMiddleCase p hA hB α) (j : ι) :
     ω * α ≤ r j ∧ r j < ω * α + ω := by
   constructor
   · have hall : ∀ q : V p α b D, q ∈ W p α b D (ω * α) := by
@@ -778,24 +740,17 @@ theorem reach_mem_window (hmid : MiddleCase p hA hB α) (j : ι) :
     exact e.2
 
 omit [Fintype ι] in
-/-- **Claim 5** at a level of the window (outside this part of the paper; used here):
-`dim T_β ≤ dim Z_β`. The kernel of `Δ_β` on `W_β` embeds in the kernel of `ḡ_β ∘ π_β` on all of
-`C_β(𝓑, B)`, whose dimension is `dim R_β(𝓑, B) + dim ker ḡ_β ≤ dim R_β(𝓐, A) = dim Z_β` by
-condition 1(d). -/
-theorem rank_T_le (hmid : MiddleCase p hA hB α) {β : Ordinal.{0}} (hβ : ω * α ≤ β)
+/-- **Claim 5** at a level of the window, for `T_β ≤ W_β`: `dim T_β ≤ dim Z_β`. This is
+`OddBudget.claim5_rank_T_le_Z`, through the injective inclusion `W_β → R_0(𝓑, B)`
+(`T_eq_map`). -/
+theorem rank_T_le (hmid : OddMiddleCase p hA hB α) {β : Ordinal.{0}} (hβ : ω * α ≤ β)
     (hβ' : β < ω * α + ω) :
     Module.rank (ZMod p) (T p C D hmid β) ≤ Module.rank (ZMod p) (Zs p a β) := by
-  have hT : T p C D hmid β = LinearMap.ker (FiniteChallenge.challengeSelectorMap p (g p C)
-      (floor_of_middle p C hmid) (D := Dhi p α b D) β) := by
-    ext q
-    show Δ p C D hmid β q = 0 ↔ _
-    rw [Δ.eq_def, LinearMap.neg_apply, neg_eq_zero, LinearMap.mem_ker]
-  rw [hT, roomSubspace_rank]
-  exact ((FiniteChallenge.challengeKernelToGlobal p (g p C) (floor_of_middle p C hmid)
-    (D := Dhi p α b D) β).rank_le_of_injective
-      (FiniteChallenge.challengeKernelToGlobal_injective p _ _ β)).trans
-    ((KernelRoom.KernelRoomBudgetAt.iff_selectorKernelRank_le p (g p C) β _ _).mp
-      (AlgBFOddCondData.kernelRoomBudgetAt p hA hB C β ⟨hβ, hβ'⟩))
+  have hw : KernelRoom.InWindow α β := ⟨hβ, hβ'⟩
+  have hinj : Function.Injective (OddBudget.incW p α b D β) :=
+    Subtype.val_injective.comp Subtype.val_injective
+  rw [(Submodule.equivMapOfInjective _ hinj (T p C D hmid β)).rank_eq, T_eq_map p C D hmid hw]
+  exact OddBudget.claim5_rank_T_le_Z p C hw (D := D)
 
 namespace Choices
 
@@ -826,7 +781,7 @@ quotient is the image of `Φ(Y) + Z_{γ'}` in `Z / Z_{γ'}`; `Y` is finite-dimen
 dimensions are finite. -/
 @[paper_claim "thm:bf/proof-odd-step1-rado/c13",
   paper_claim "thm:bf/proof-odd-step1-rado/c16"]
-theorem claim7 (hmid : MiddleCase p hA hB α) (J : Finset ι) (hJ : J.Nonempty) :
+theorem claim7 (hmid : OddMiddleCase p hA hB α) (J : Finset ι) (hJ : J.Nonempty) :
     finrank (ZMod p) ((Zs p a (γ' r J hJ) ⊔ (Yspan p D v J).map X.Φ).map
         (Zs p a (γ' r J hJ)).mkQ) =
       J.card - finrank (ZMod p)
@@ -915,7 +870,7 @@ include hv in
 `dim (Y ∩ T_{γ'}) ≤ dim T_{γ'} ≤ dim Z_{γ'}` (`rank_T_le`, at the reach `γ' = r_{j_0}`, which
 lies in the window). -/
 @[paper_claim "thm:bf/proof-odd-step1-rado/c22"]
-theorem claim8_bounds (hmid : MiddleCase p hA hB α) (J : Finset ι) (hJ : J.Nonempty) :
+theorem claim8_bounds (hmid : OddMiddleCase p hA hB α) (J : Finset ι) (hJ : J.Nonempty) :
     finrank (ZMod p) ((Zs p a (γ' r J hJ) ⊔ (Yspan p D v J).map X.Φ).map
         (Zs p a (γ' r J hJ)).mkQ) =
       J.card - finrank (ZMod p)
@@ -948,7 +903,7 @@ subtraction is written as an addition on the left, which is the same statement s
 and `claim8_bounds`. The library never computes this cardinal: it first replaces `Z_{γ'}` by a
 finite-dimensional subspace (`HeightRado.hasInjectiveRealization_affineAccess_of_rank_reach_budget`). -/
 @[paper_claim "thm:bf/proof-odd-step1-rado/c23"]
-theorem claim8_count (hmid : MiddleCase p hA hB α) (J : Finset ι) (hJ : J.Nonempty) :
+theorem claim8_count (hmid : OddMiddleCase p hA hB α) (J : Finset ι) (hJ : J.Nonempty) :
     Module.rank (ZMod p) ↥((Yspan p D v J).map X.Φ ⊔ Zs p a (γ' r J hJ)) +
         Module.rank (ZMod p)
           ↥(Yspan p D v J ⊓ (T p C D hmid (γ' r J hJ)).map (W p α b D (γ' r J hJ)).subtype :
@@ -1008,7 +963,7 @@ include hv in
 `familySpan_eq` and `claim8_count`. -/
 @[paper_claim "thm:bf/proof-odd-step1-rado/c17",
   paper_claim "thm:bf/proof-odd-step1-rado/c24"]
-theorem claim8 (hmid : MiddleCase p hA hB α) (J : Finset ι) (hJ : J.Nonempty) :
+theorem claim8 (hmid : OddMiddleCase p hA hB α) (J : Finset ι) (hJ : J.Nonempty) :
     (J.card : Cardinal) ≤ Module.rank (ZMod p) (FiniteRado.familySpan (K := ZMod p) X.L J) := by
   rw [X.familySpan_eq J hJ]
   exact (X.claim8_count hv hmid J hJ).2
@@ -1027,34 +982,12 @@ include hv in
 `J ⊆ {1, …, m}`, `dim span ⋃_{j ∈ J} L_j ≥ |J|`, with dimensions as cardinals. The empty family
 is `rado_condition_empty`, a nonempty one is Claim 8. The library's `FiniteRado.Condition`
 measures dimensions with `finrank` and is only used inside a finite-dimensional space. -/
-@[paper_claim "thm:bf/proof-odd-step1-rado/c01"]
-theorem rado_condition (hmid : MiddleCase p hA hB α) (J : Finset ι) :
+@[paper_claim "thm:bf/proof-odd-step1-rado/c01", paper_claim "thm:rado/c05"]
+theorem rado_condition (hmid : OddMiddleCase p hA hB α) (J : Finset ι) :
     (J.card : Cardinal) ≤ Module.rank (ZMod p) (FiniteRado.familySpan (K := ZMod p) X.L J) := by
   rcases J.eq_empty_or_nonempty with rfl | hJ
   · exact X.rado_condition_empty
   · exact X.claim8 hv hmid J hJ
-
-include hv in
-/-- **Applying Rado's theorem.** There are linearly independent classes `[w_j] ∈ L_j`, one for
-each `j`. The library's Rado theorem is for finite-dimensional spaces, and it is applied after
-shrinking each `Z_{r_j}` to a finite-dimensional subspace
-(`HeightRado.hasInjectiveRealization_affineAccess_of_rank_reach_budget`); its hypothesis is the
-kernel bound `dim ker Φ̂_{r_j} ≤ dim Z_{r_j}` at the reaches, which is Claim 6 (with `Y = W_{r_j}`)
-together with Claim 5. -/
-@[paper_claim "thm:bf/proof-odd-step1-rado/c25"]
-theorem exists_independent_transversal (hmid : MiddleCase p hA hB α) :
-    ∃ w : ι → Z p a, (∀ j, w j ∈ X.L j) ∧ LinearIndependent (ZMod p) w := by
-  have : FiniteDimensional (ZMod p) (V p α b D) := Module.Finite.of_basis v
-  have hker : ∀ β, LinearMap.ker (HeightRado.residueMap X.Φ (W p α b D) (Zs p a) β) =
-      T p C D hmid β := fun β ↦ by
-    ext q
-    rw [LinearMap.mem_ker, LinearMap.mem_ker, ← X.Φ_mem_Zs_iff hv hmid _ q.2]
-    exact Submodule.Quotient.mk_eq_zero _
-  obtain ⟨L, hL, hacc⟩ := HeightRado.hasInjectiveRealization_affineAccess_of_rank_reach_budget
-    X.Φ (W p α b D) (Zs p a) v r hv fun i ↦ by
-      rw [hker]
-      exact rank_T_le hmid (reach_mem_window hv hmid i).1 (reach_mem_window hv hmid i).2
-  exact ⟨L ∘ v, hacc, v.linearIndependent.map' L (LinearMap.ker_eq_bot.2 hL)⟩
 
 end Choices
 
@@ -1184,100 +1117,99 @@ theorem g₁_injective (X : Choices p C D v r) (w : ι → pSocleAt p (0 : Ordin
 end Choices
 
 
-/-! ### `g_1` satisfies `⋆` -/
+/-! ### Step 1 with the basis `v_1, …, v_m` of `OddReachHeights`
+
+The paper's basis is indexed by `{1, …, m}`; from here on `ι = Fin m`, and the choices of this
+file are those of `OddReachHeights.Step1Choice` without the images `w_j` (`Choices.ofStep1`,
+`Choices.toStep1`). -/
+
+section FinBasis
+
+variable {m : ℕ} {v' : Basis (Fin m) (ZMod p) (V p α b D)} {r' : Fin m → Ordinal.{0}}
+
+/-- The choices of a `Step1Choice`, forgetting the images `w_j`. -/
+def Choices.ofStep1 (c : OddReachHeights.Step1Choice p α C.iso D) : Choices p C D c.v c.r :=
+  ⟨c.x, c.x_cls, c.wit, c.wit_mem, c.z, c.z_mem, c.z_smul⟩
+
+/-- The choices together with images `w_j ∈ w'_j + P_{r_j}(𝓐)` are a `Step1Choice`. -/
+def Choices.toStep1 (X : Choices p C D v' r') (hv : HeightRado.CompatibleWithReach v' r' (W p α b D))
+    (w : Fin m → A) (hw : ∀ j, w j - (X.z j - (C.iso.equiv (X.wit j) : A)) ∈
+      pSocleAt p (r' j) (G := A)) :
+    OddReachHeights.Step1Choice p α C.iso D :=
+  ⟨m, v', r', hv, X.x, X.cls_x, X.wit, X.wit_mem, X.z, X.z_mem, X.z_root, w, hw⟩
 
 namespace Choices
 
-include hv in
+variable (X' : Choices p C D v' r') (hv' : HeightRado.CompatibleWithReach v' r' (W p α b D))
+
+include hv' in
+/-- **Applying Rado's theorem.** There are linearly independent classes `ℓ_j ∈ L_j`, one for each
+`j`: Rado's theorem (`RootLemmas.rado`, which allows infinite `L_j` and an infinite-dimensional
+`Z`) with the condition `rado_condition`. -/
+@[paper_claim "thm:bf/proof-odd-step1-rado/c25"]
+theorem exists_independent_transversal (hmid : OddMiddleCase p hA hB α) :
+    ∃ ℓ : Fin m → Z p a, (∀ j, ℓ j ∈ X'.L j) ∧ LinearIndependent (ZMod p) ℓ :=
+  (RootLemmas.rado p m X'.L).2 fun J ↦ by
+    rw [show (⋃ j ∈ J, X'.L j) = ⋃ i ∈ (↑J : Set (Fin m)), X'.L i by ext; simp]
+    exact X'.rado_condition hv' hmid J
+
+include hv' in
 /-- **By Claim 2, `g_1` satisfies `⋆`.** For every choice of `w_j ∈ w'_j + P_{r_j}(𝓐)`, the map
-`g_1(b + ∑ n_j x_j) = g(b) + ∑ n_j w_j` respects `[ωα, ωα + ω)`. This re-proves Claim 2 (which
-belongs to the earlier part of Step 1): write `t = b' + s` and `g_1(t) = g(b') + s'` with
-`s = ∑ n_j (x_j + b_j)` and `s' = ∑ n_j (w_j + g(b_j))`, which lie in `𝓑_{ωα}` and `𝓐_{ωα}`; above
-`ωα`, `t ∈ 𝓑_β` puts the class of `∑ n_j x_j` in `W_β`, so `n_j = 0` whenever `r_j < β`. The
-library proves only that its `g_1` is height nondecreasing, and recovers preservation below `ωα`
-later, for the map on `D_hi`. -/
+`g_1(b + ∑ n_j x_j) = g(b) + ∑ n_j w_j` satisfies `⋆`. This is
+`OddReachHeights.Step1Choice.claim_two_star` for the `Step1Choice` made of these choices. -/
 @[paper_claim "thm:bf/proof-odd-step1-rado/c31"]
-theorem g₁_respects (hmid : MiddleCase p hA hB α) (w : ι → pSocleAt p (0 : Ordinal.{0}) (G := A))
-    (hw : ∀ j, (w j : A) - (X.w' j : A) ∈ pSocleAt p (r j) (G := A))
+theorem g₁_respects (w : Fin m → pSocleAt p (0 : Ordinal.{0}) (G := A))
+    (hw : ∀ j, (w j : A) - (X'.w' j : A) ∈ pSocleAt p (r' j) (G := A))
     (g₁ : B₁ p α b D →+ (⊤ : AddSubgroup A))
-    (hg₁ : ∀ (t : B₁ p α b D) (e : tupleSubgroup b) (k : ι → ℕ), (∀ j, k j < p) →
-      (t : B) = e + ∑ j, k j • ((X.x j : pSocleAt p (0 : Ordinal.{0}) (G := B)) : B) →
+    (hg₁ : ∀ (t : B₁ p α b D) (e : tupleSubgroup b) (k : Fin m → ℕ), (∀ j, k j < p) →
+      (t : B) = e + ∑ j, k j • ((X'.x j : pSocleAt p (0 : Ordinal.{0}) (G := B)) : B) →
         (g₁ t : A) = (g p C e : A) + ∑ j, k j • (w j : A)) :
-    Respects p g₁ (ω * α) (ω * α + ω) := by
-  have hwj : ∀ j, (w j : A) + (g p C (X.wit j) : A) ∈ ulmSubgroup p (r j) (G := A) := fun j ↦ by
-    have h1 := ((mem_pSocleAt p (r j) _).1 (hw j)).2
-    have h2 := X.z_mem j
-    convert add_mem h1 h2 using 1
-    simp only [w']
-    abel
-  -- the decomposition `t = b' + s`, `g₁ t = g b' + s'`
-  have key : ∀ t : B₁ p α b D, ∃ (e : tupleSubgroup b) (k : ι → ℕ), (∀ j, k j < p) ∧
-      (t : B) = ((e - ∑ j, k j • X.wit j : tupleSubgroup b) : B) +
-        ∑ j, k j • (((X.x j : pSocleAt p (0 : Ordinal.{0}) (G := B)) : B) + (X.wit j : B)) ∧
-      (g₁ t : A) = (g p C (e - ∑ j, k j • X.wit j) : A) +
-        ∑ j, k j • ((w j : A) + (g p C (X.wit j) : A)) ∧
-      (t : B) = e + ∑ j, k j • ((X.x j : pSocleAt p (0 : Ordinal.{0}) (G := B)) : B) := by
-    intro t
-    obtain ⟨e, k, hk, ht⟩ := X.exists_rep_B₁ t
-    refine ⟨e, k, hk, ?_, ?_, ht⟩
-    · rw [ht]
-      simp only [AddSubgroup.coe_sub, AddSubmonoidClass.coe_finsetSum, AddSubgroup.coe_nsmul,
-        smul_add, Finset.sum_add_distrib]
-      abel
-    · rw [hg₁ t e k hk ht]
-      simp only [map_sub, map_sum, map_nsmul, AddSubgroup.coe_sub,
-        AddSubmonoidClass.coe_finsetSum, AddSubgroup.coe_nsmul, smul_add, Finset.sum_add_distrib]
-      abel
-  -- `s` and `s'` lie in `𝓑_γ`, `𝓐_γ` as soon as every `j` with `n_j ≠ 0` has `γ ≤ r_j`
-  have hs : ∀ (k : ι → ℕ) (γ : Ordinal.{0}), (∀ j, k j ≠ 0 → γ ≤ r j) →
-      ∑ j, k j • (((X.x j : pSocleAt p (0 : Ordinal.{0}) (G := B)) : B) + (X.wit j : B)) ∈
-        ulmSubgroup p γ (G := B) ∧
-      ∑ j, k j • ((w j : A) + (g p C (X.wit j) : A)) ∈ ulmSubgroup p γ (G := A) := by
-    intro k γ hγ
-    refine ⟨sum_mem fun j _ ↦ ?_, sum_mem fun j _ ↦ ?_⟩
-    · by_cases hk : k j = 0
-      · simp [hk]
-      · exact nsmul_mem (ulmSubgroup_antitone p (hγ j hk) (X.wit_mem j)) _
-    · by_cases hk : k j = 0
-      · simp [hk]
-      · exact nsmul_mem (ulmSubgroup_antitone p (hγ j hk) (hwj j)) _
-  have hlow : ∀ k : ι → ℕ, ∀ γ ≤ ω * α, ∀ j, k j ≠ 0 → γ ≤ r j :=
-    fun _ γ hγ j _ ↦ hγ.trans (reach_mem_window hv hmid j).1
-  have hpres : ∀ β ≤ ω * α, ∀ t : B₁ p α b D,
-      (t : B) ∈ ulmSubgroup p β (G := B) ↔ (g₁ t : A) ∈ ulmSubgroup p β (G := A) := by
-    intro β hβ t
-    obtain ⟨e, k, -, ht, hgt, -⟩ := key t
-    obtain ⟨h1, h2⟩ := hs k β (hlow k β hβ)
-    rw [ht, hgt, add_mem_cancel_right h1, add_mem_cancel_right h2]
-    exact (g_respects p C).1 β hβ _
-  refine ⟨hpres, fun β hβ t htβ ↦ ?_⟩
-  rcases le_or_gt β (ω * α) with hβα | hαβ
-  · exact (hpres β hβα t).1 htβ
-  obtain ⟨e, k, hk, ht, hgt, ht'⟩ := key t
-  -- the class of `∑ n_j x_j` lies in `W_β`, so `n_j = 0` when `r_j < β`
-  have hyW : ySum p D v Finset.univ k ∈ W p α b D β := by
-    rw [← X.cls_xSum]
-    refine (FiniteChallenge.mem_challengeReach_iff p _ β).2 ⟨-e, ?_⟩
-    rw [coe_xSum]
-    simpa [ht', add_comm] using htβ
-  have hk0 : ∀ j, k j ≠ 0 → β ≤ r j := by
-    intro j hkj
-    rw [hv β] at hyW
-    have hsupp := v.mem_span_image.1 hyW
-    have hrepr : v.repr (ySum p D v Finset.univ k) j = (k j : ZMod p) := by
-      have : ySum p D v Finset.univ k = ∑ i, (k i : ZMod p) • v i := by
-        simp [ySum, Nat.cast_smul_eq_nsmul]
-      rw [this, Basis.repr_sum_self]
-    by_contra hlt
-    have hj : j ∉ (v.repr (ySum p D v Finset.univ k)).support := fun hj ↦ hlt (hsupp hj)
-    rw [Finsupp.notMem_support_iff, hrepr, ZMod.natCast_eq_zero_iff] at hj
-    exact hkj (Nat.eq_zero_of_dvd_of_lt hj (hk j))
-  obtain ⟨h1, h2⟩ := hs k β hk0
-  rw [hgt]
-  rw [ht, add_mem_cancel_right h1] at htβ
-  exact add_mem ((g_respects p C).2 β hβ _ htβ) h2
+    OddSetup.Star p α g₁ := by
+  let c := X'.toStep1 hv' (fun j ↦ (w j : A)) hw
+  let g₁' : B₁ p α b D →+ A := (⊤ : AddSubgroup A).subtype.comp g₁
+  have h1 : ∀ e : tupleSubgroup b, g₁' (OddReachHeights.ofTuple e) = (C.iso.equiv e : A) :=
+    fun e ↦ (hg₁ (OddReachHeights.ofTuple e) e 0 (fun _ ↦ hp.out.pos) (by simp)).trans (by simp)
+  have hsum : ∀ {M : Type u} [AddCommGroup M] (j : Fin m) (y : Fin m → M),
+      ∑ i, (Pi.single j 1 : Fin m → ℕ) i • y i = y j := fun j y ↦ by
+    rw [Finset.sum_eq_single j (fun i _ hij ↦ by rw [Pi.single_eq_of_ne hij, zero_smul])
+      (by simp)]
+    simp
+  have h2 : ∀ j : Fin m, g₁' (c.x₁ j) = c.w j := by
+    intro j
+    have hk : ∀ i, (Pi.single j 1 : Fin m → ℕ) i < p := fun i ↦ by
+      rcases eq_or_ne i j with rfl | hij
+      · rw [Pi.single_eq_same]
+        exact hp.out.one_lt
+      · rw [Pi.single_eq_of_ne hij]
+        exact hp.out.pos
+    have := hg₁ (c.x₁ j) 0 (Pi.single j 1) hk (by rw [hsum]; simp [c, toStep1])
+    rw [hsum] at this
+    simp only [map_zero, ZeroMemClass.coe_zero, zero_add] at this
+    exact this
+  have hstar := c.claim_two_star g₁' h1 h2
+  have heq : g₁'.codRestrict ⊤ (fun _ ↦ AddSubgroup.mem_top _) = g₁ :=
+    AddMonoidHom.ext fun _ ↦ rfl
+  rwa [heq] at hstar
+
+include hv' in
+/-- **The preview of Step 1 in the remark after Rado's theorem.** Every choice from the `L_j`
+keeps the heights needed (`g₁_respects`), so it suffices to choose linearly independent classes:
+then `g_1` is injective (`g₁_injective`). -/
+@[paper_claim "thm:rado/c04"]
+theorem every_choice_keeps_heights (w : Fin m → pSocleAt p (0 : Ordinal.{0}) (G := A))
+    (hw : ∀ j, (w j : A) - (X'.w' j : A) ∈ pSocleAt p (r' j) (G := A))
+    (g₁ : B₁ p α b D →+ (⊤ : AddSubgroup A))
+    (hg₁ : ∀ (t : B₁ p α b D) (e : tupleSubgroup b) (k : Fin m → ℕ), (∀ j, k j < p) →
+      (t : B) = e + ∑ j, k j • ((X'.x j : pSocleAt p (0 : Ordinal.{0}) (G := B)) : B) →
+        (g₁ t : A) = (g p C e : A) + ∑ j, k j • (w j : A)) :
+    OddSetup.Star p α g₁ ∧
+      (LinearIndependent (ZMod p) (fun j ↦ (roomSubmodule p (tupleSubgroup a) 0).mkQ (w j)) →
+        Function.Injective g₁) :=
+  ⟨X'.g₁_respects hv' w hw g₁ hg₁, fun hind ↦ g₁_injective X' w hind g₁ hg₁⟩
 
 end Choices
+
+end FinBasis
 
 end Claim6
 
@@ -1287,96 +1219,110 @@ end Claim6
 section OneStep
 
 omit hp in
-/-- An element of `⟨F, x⟩` is `a + k x` with `a ∈ F`, and an extension `f'` of `f` with
-`f'(x) = w` sends it to `f(a) + k w`. -/
-theorem adjoin_repr {F : AddSubgroup B} (f : F →+ (⊤ : AddSubgroup A)) {x : B} {w : A}
-    (f' : adjoinElem F x →+ (⊤ : AddSubgroup A))
-    (hf'F : ∀ a : F, (f' ⟨a, le_adjoinElem F x a.2⟩ : A) = (f a : A))
-    (hf'x : (f' ⟨x, mem_adjoinElem_right F x⟩ : A) = w) (z : adjoinElem F x) :
-    ∃ (a : F) (k : ℤ), (z : B) = a + k • x ∧ (f' z : A) = f a + k • w := by
+/-- Two homomorphisms on `⟨F, x⟩` that agree on `F` and at `x` agree everywhere. -/
+theorem adjoin_hom_ext {F : AddSubgroup B} {x : B} {E₁ E₂ : AddSubgroup A}
+    (φ₁ : adjoinElem F x →+ E₁) (φ₂ : adjoinElem F x →+ E₂)
+    (hF : ∀ a : F, (φ₁ ⟨a, le_adjoinElem F x a.2⟩ : A) = (φ₂ ⟨a, le_adjoinElem F x a.2⟩ : A))
+    (hx : (φ₁ ⟨x, mem_adjoinElem_right F x⟩ : A) = (φ₂ ⟨x, mem_adjoinElem_right F x⟩ : A))
+    (z : adjoinElem F x) : (φ₁ z : A) = (φ₂ z : A) := by
   obtain ⟨a, ha, k, hrepr⟩ := mem_adjoinElem_iff.1 z.property
   obtain rfl : z = ⟨a, le_adjoinElem F x ha⟩ + k • ⟨x, mem_adjoinElem_right F x⟩ :=
     Subtype.ext (by simpa using hrepr.symm)
-  refine ⟨⟨a, ha⟩, k, rfl, ?_⟩
-  rw [map_add, map_zsmul, AddSubgroup.coe_add, AddSubgroup.coe_zsmul, hf'x]
-  exact congrArg (· + k • w) (hf'F ⟨a, ha⟩)
+  simp only [map_add, map_zsmul, AddSubgroup.coe_add, AddSubgroup.coe_zsmul, hF ⟨a, ha⟩, hx]
+
+/-- An injective `f : F → 𝓐` (into `⊤`, as the library's stage maps) as an isomorphism of `F`
+onto its image `A_i`. -/
+noncomputable def onto {F : AddSubgroup B} (f : F →+ (⊤ : AddSubgroup A))
+    (hf : Function.Injective f) :
+    F ≃+ AddMonoidHom.range ((⊤ : AddSubgroup A).subtype.comp f) :=
+  AddMonoidHom.ofInjective (f := (⊤ : AddSubgroup A).subtype.comp f)
+    (Subtype.val_injective.comp hf)
 
 omit hp in
-/-- **Lemma `normalize`, as applied in Steps 2 and 3.** If `F ≤ D'` with `F` finite and
-`D' \ F` nonempty, there is `x ∈ D' \ F` with `p x ∈ F` and `x` proper with respect to `F`.
-From `exists_kaplanskyNormalized` applied to `p^{j-1} d` for the least `j` with `p^j d ∈ F`. -/
-@[paper_claim "thm:bf/proof-odd-step2/c02", paper_claim "thm:bf/proof-odd-step3/c02"]
-theorem exists_normalized (hB : IsPrimaryPGroup p B) {F D' : AddSubgroup B}
-    (hF : Set.Finite (F : Set B)) (hFD : F ≤ D') (hne : ∃ d ∈ D', d ∉ F) :
-    ∃ x ∈ D', x ∉ F ∧ p • x ∈ F ∧ IsProper p F x := by
-  classical
-  obtain ⟨d, hdD, hdF⟩ := hne
-  have hex : ∃ j, p ^ j • d ∈ F := let ⟨m, hm⟩ := hB d; ⟨m, by rw [hm]; exact F.zero_mem⟩
-  have hj0 : Nat.find hex ≠ 0 := fun h ↦ hdF (by simpa [h] using Nat.find_spec hex)
-  obtain ⟨i, hi⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-  have hx'F : p ^ i • d ∉ F := Nat.find_min hex (by omega)
-  have hpx' : p • (p ^ i • d) ∈ F := by
-    have h1 := Nat.find_spec hex
-    rw [hi] at h1
-    rwa [smul_smul, ← pow_succ']
-  obtain ⟨x, hxx', hxProper, -⟩ := exists_kaplanskyNormalized (p := p) hF (p ^ i • d)
-  refine ⟨x, ?_, fun hx ↦ hx'F ?_, ?_, hxProper⟩
-  · simpa using D'.add_mem (D'.nsmul_mem hdD (p ^ i)) (hFD hxx')
-  · simpa using F.sub_mem hx hxx'
-  · simpa [smul_sub] using F.add_mem hpx' (F.nsmul_mem hxx' p)
+/-- Every map respects `[0, 0)`. -/
+theorem respects_zero {F : AddSubgroup B} {E : AddSubgroup A} (f : F →+ E) : Respects p f 0 0 := by
+  have h0 : ∀ β : Ordinal.{0}, β ≤ 0 → β = 0 := fun β hβ ↦ nonpos_iff_eq_zero.1 hβ
+  refine ⟨fun β hβ x ↦ ?_, fun β hβ x _ ↦ ?_⟩ <;> rw [h0 β hβ] <;> simp [ulmSubgroup_zero]
 
-/-- **Lemma `adjoin`, existence of the extension.** If `x ∉ F`, `p x ∈ F` and `p w = f(p x)`,
-then `f` extends to a homomorphism `f'` on `⟨F, x⟩` with `f'(x) = w`, and its image lies in
-`⟨f(F), w⟩`. From `socle_extend_build_map`. -/
+/-- The hypotheses of Lemma `adjoin` (`RootLemmas.AdjoinSetup`) for an injective stage map
+`f : F → 𝓐` respecting `[γ, δ)`, with `E = f(F)`. -/
+noncomputable def adjoinSetupOf (hB : IsReducedPGroup p B) {F : AddSubgroup B}
+    (f : F →+ (⊤ : AddSubgroup A)) (hf : Function.Injective f) {γ δ : Ordinal.{0}}
+    (hγδ : γ ≤ δ) (hresp : Respects p f γ δ) {x : B} (hx : x ∉ F)
+    (hxProper : IsProper p F x) (hpx : p • x ∈ F) {w : A}
+    (hpw : p • w = (f ⟨p • x, hpx⟩ : A)) : RootLemmas.AdjoinSetup p A B where
+  hB := hB
+  E := AddMonoidHom.range ((⊤ : AddSubgroup A).subtype.comp f)
+  F := F
+  g := onto f hf
+  γ := γ
+  δ := δ
+  hγδ := hγδ
+  hg := (respects_iff_hill p (onto f hf) γ δ).1 ((Respects.congr fun _ ↦ rfl).1 hresp)
+  x := x
+  hxF := hx
+  hxProper := hxProper
+  hpx := hpx
+  w := w
+  hpw := hpw
+
+/-- **Lemma `adjoin`, existence of the extension.** If `f : F → 𝓐` is injective, `x ∉ F` is
+proper with respect to `F`, `p x ∈ F` and `p w = f(p x)`, then `f` extends to a homomorphism `f'`
+on `⟨F, x⟩` with `f'(x) = w`, whose image lies in `⟨f(F), w⟩`: the map `ĝ` of
+`RootLemmas.AdjoinSetup` (with the trivial interval `[0, 0)`, which every map respects). -/
 @[paper_claim "thm:bf/proof-odd-step2/c10", paper_claim "thm:bf/proof-odd-step3/c07"]
-theorem exists_adjoin_extension {F : AddSubgroup B} (f : F →+ (⊤ : AddSubgroup A)) {x : B}
-    (hx : x ∉ F) (hpx : p • x ∈ F) {w : A} (hpw : p • w = (f ⟨p • x, hpx⟩ : A)) :
+theorem exists_adjoin_extension (hB : IsReducedPGroup p B) {F : AddSubgroup B}
+    (f : F →+ (⊤ : AddSubgroup A)) (hf : Function.Injective f) {x : B}
+    (hx : x ∉ F) (hxProper : IsProper p F x) (hpx : p • x ∈ F) {w : A}
+    (hpw : p • w = (f ⟨p • x, hpx⟩ : A)) :
     ∃ f' : adjoinElem F x →+ (⊤ : AddSubgroup A),
       (∀ a : F, (f' ⟨a, le_adjoinElem F x a.2⟩ : A) = (f a : A)) ∧
       (f' ⟨x, mem_adjoinElem_right F x⟩ : A) = w ∧
       ∀ z, (f' z : A) ∈ adjoinElem (AddMonoidHom.range ((⊤ : AddSubgroup A).subtype.comp f)) w := by
-  obtain ⟨f', hf'F, hf'x⟩ := socle_extend_build_map (p := p) f hx hpx hpw
-  refine ⟨f', hf'F, hf'x, fun z ↦ ?_⟩
-  obtain ⟨a, k, -, hfz⟩ := adjoin_repr f f' hf'F hf'x z
-  rw [hfz]
-  exact mem_adjoinElem_iff.2 ⟨f a, ⟨a, rfl⟩, k, rfl⟩
+  let S := adjoinSetupOf p hB f hf le_rfl (respects_zero p f) hx hxProper hpx hpw
+  refine ⟨(S.E'.subtype.comp S.ghat).codRestrict ⊤ fun _ ↦ AddSubgroup.mem_top _,
+    fun a ↦ S.ghat_extends a, S.ghat_x, fun z ↦ (S.ghat z).2⟩
 
-/-- **Lemma `adjoin`(1).** Let `f` be injective and respect `[γ, δ)` with `γ` a limit or zero,
-let `x ∉ F` be proper with respect to `F` with `p x ∈ F` and `h(x) = β < γ`, and let `w` be
-proper with respect to `f(F)` with `h(w) = β` and `p w = f(p x)`. Then the extension `f'` with
-`f'(x) = w` is injective and respects `[γ, δ)`. -/
+/-- **Lemma `adjoin`(1).** Let `f` be injective and respect `[γ, δ)`, `γ ≤ δ`, let `x ∉ F` be
+proper with respect to `F` with `p x ∈ F` and `h(x) = β`, and let `w` be proper with respect to
+`f(F)` with `h(w) = β` and `p w = f(p x)`. Then every extension `f'` of `f` to `⟨F, x⟩` with
+`f'(x) = w` is injective and respects `[γ, δ)`: it is the map `ĝ` of case (1) of
+`RootLemmas.AdjoinSetup` (`ghat_injective`, `ghat_respects`). -/
 @[paper_claim "thm:bf/proof-odd-step3/c08", paper_claim "thm:bf/proof-odd-long/c24"]
-theorem adjoin_one {F : AddSubgroup B} (f : F →+ (⊤ : AddSubgroup A))
-    (hf : Function.Injective f) {γ δ : Ordinal.{0}} (hγ : Order.IsSuccPrelimit γ)
-    (hresp : Respects p f γ δ) {x : B} {w : A} {β : Ordinal.{0}} (hpx : p • x ∈ F)
+theorem adjoin_one (hB : IsReducedPGroup p B) {F : AddSubgroup B} (f : F →+ (⊤ : AddSubgroup A))
+    (hf : Function.Injective f) {γ δ : Ordinal.{0}} (hγδ : γ ≤ δ)
+    (hresp : Respects p f γ δ) {x : B} {w : A} {β : Ordinal.{0}} (hx : x ∉ F) (hpx : p • x ∈ F)
     (hxβ : x ∈ ulmSubgroup p β (G := B)) (hxSucc : x ∉ ulmSubgroup p (Order.succ β) (G := B))
-    (hβ : β < γ) (hwβ : w ∈ ulmSubgroup p β (G := A))
+    (hwβ : w ∈ ulmSubgroup p β (G := A))
     (hwSucc : w ∉ ulmSubgroup p (Order.succ β) (G := A)) (hxProper : IsProper p F x)
     (hwProper : IsProper p (AddMonoidHom.range ((⊤ : AddSubgroup A).subtype.comp f)) w)
     (hpw : p • w = (f ⟨p • x, hpx⟩ : A)) (f' : adjoinElem F x →+ (⊤ : AddSubgroup A))
     (hf'F : ∀ a : F, (f' ⟨a, le_adjoinElem F x a.2⟩ : A) = (f a : A))
     (hf'x : (f' ⟨x, mem_adjoinElem_right F x⟩ : A) = w) :
     Function.Injective f' ∧ Respects p f' γ δ := by
-  have hpres : IsHeightPresBelowOn p f' γ := by
-    intro γ' hγ' z
-    obtain ⟨a, k, hz, hfz⟩ := adjoin_repr f f' hf'F hf'x z
-    rw [hz, hfz]
-    exact FiniteEmbedding.proper_adjoin_rep_mem_iff_of_below p f hresp.presBelow hγ'
-      hxβ hxSucc hwβ hwSucc hxProper hwProper hpx hpw a k
-  refine ⟨FiniteEmbedding.socle_extend_build_map_injective_of_heightPresBelow p f hf hxβ hxSucc
-      hxProper hpx f' hf'F hpres (hγ.succ_lt hβ),
-    presAt_of_presBelow p hγ hpres, ?_⟩
-  exact OddLongCountdown.floorThrough_of_exact_extension p f hresp.2 hxβ hxSucc hwβ hxProper hpx
-    hpw f' hf'F hf'x
+  let S := adjoinSetupOf p hB f hf hγδ hresp hx hxProper hpx hpw
+  have h1 : S.Case1 := ⟨hwProper, by
+    change ulmHeight p w = ulmHeight p x
+    rw [ulmHeight_eq_of_mem_not_mem_succ p w β hwβ hwSucc,
+      ulmHeight_eq_of_mem_not_mem_succ p x β hxβ hxSucc]⟩
+  have heq : ∀ z, (f' z : A) = (S.ghat z : A) :=
+    adjoin_hom_ext f' S.ghat (fun a ↦ (hf'F a).trans (S.ghat_extends a).symm)
+      (hf'x.trans S.ghat_x.symm)
+  refine ⟨fun z₁ z₂ h ↦ S.ghat_injective (.inl h1) (Subtype.ext (by rw [← heq, ← heq, h])), ?_⟩
+  refine (Respects.congr fun z ↦ ?_).1
+    ((respects_iff_hill p (S.ghatEquiv (.inl h1)) γ δ).2 (S.ghat_respects (.inl h1)))
+  rw [S.ghatEquiv_toAddMonoidHom]
+  exact (heq z).symm
 
-/-- **Lemma `adjoin`(2).** Let `f` be injective and respect `[γ, δ)` with `γ ≤ δ`, `γ` a limit or
-zero, let `x ∉ F` be proper with respect to `F` with `p x ∈ F` and `h(x) = β ≥ γ`, and let
-`w ∉ f(F)` with `h(w) ≥ min {β, δ}` and `p w = f(p x)`. Then the extension `f'` with
-`f'(x) = w` is injective and respects `[γ, δ)`. -/
+/-- **Lemma `adjoin`(2).** Let `f` be injective and respect `[γ, δ)` with `γ ≤ δ`, let `x ∉ F` be
+proper with respect to `F` with `p x ∈ F` and `h(x) = β ≥ γ`, and let `w ∉ f(F)` with
+`h(w) ≥ min {β, δ}` and `p w = f(p x)`. Then every extension `f'` of `f` to `⟨F, x⟩` with
+`f'(x) = w` is injective and respects `[γ, δ)`: it is the map `ĝ` of case (2) of
+`RootLemmas.AdjoinSetup`. -/
 @[paper_claim "thm:bf/proof-odd-step2/c15", paper_claim "thm:bf/proof-odd-long/c34"]
-theorem adjoin_two {F : AddSubgroup B} (f : F →+ (⊤ : AddSubgroup A))
-    (hf : Function.Injective f) {γ δ : Ordinal.{0}} (hγ : Order.IsSuccPrelimit γ) (hγδ : γ ≤ δ)
-    (hresp : Respects p f γ δ) {x : B} {w : A} {β : Ordinal.{0}} (hpx : p • x ∈ F)
+theorem adjoin_two (hB : IsReducedPGroup p B) {F : AddSubgroup B} (f : F →+ (⊤ : AddSubgroup A))
+    (hf : Function.Injective f) {γ δ : Ordinal.{0}} (hγδ : γ ≤ δ)
+    (hresp : Respects p f γ δ) {x : B} {w : A} {β : Ordinal.{0}} (hx : x ∉ F) (hpx : p • x ∈ F)
     (hxβ : x ∈ ulmSubgroup p β (G := B)) (hxSucc : x ∉ ulmSubgroup p (Order.succ β) (G := B))
     (hβ : γ ≤ β) (hxProper : IsProper p F x) (hw : w ∈ ulmSubgroup p (min β δ) (G := A))
     (hwout : w ∉ AddMonoidHom.range ((⊤ : AddSubgroup A).subtype.comp f))
@@ -1384,23 +1330,28 @@ theorem adjoin_two {F : AddSubgroup B} (f : F →+ (⊤ : AddSubgroup A))
     (hf'F : ∀ a : F, (f' ⟨a, le_adjoinElem F x a.2⟩ : A) = (f a : A))
     (hf'x : (f' ⟨x, mem_adjoinElem_right F x⟩ : A) = w) :
     Function.Injective f' ∧ Respects p f' γ δ := by
-  have hxγ : x ∈ ulmSubgroup p γ (G := B) := ulmSubgroup_antitone p hβ hxβ
-  have hwγ : w ∈ ulmSubgroup p γ (G := A) := ulmSubgroup_antitone p (le_min hβ hγδ) hw
-  have hpres : IsHeightPresBelowOn p f' γ := by
-    intro γ' hγ' z
-    obtain ⟨a, k, hz, hfz⟩ := adjoin_repr f f' hf'F hf'x z
-    rw [hz, hfz, add_mem_cancel_right (zsmul_mem (ulmSubgroup_antitone p hγ'.le hxγ) k),
-      add_mem_cancel_right (zsmul_mem (ulmSubgroup_antitone p hγ'.le hwγ) k)]
-    exact hresp.presBelow γ' hγ' a
-  refine ⟨FiniteEmbedding.socle_extend_build_map_injective_of_not_mem_range p f hf hpx hpw hwout
-      f' hf'F hf'x, presAt_of_presBelow p hγ hpres, ?_⟩
-  by_cases hβδ : β ≤ δ
-  · rw [min_eq_left hβδ] at hw
-    exact OddLongCountdown.floorThrough_of_exact_extension p f hresp.2 hxβ hxSucc hw hxProper
-      hpx hpw f' hf'F hf'x
-  · rw [min_eq_right (le_of_not_ge hβδ)] at hw
-    exact OddLongCountdown.floorThrough_of_mem_extension p f hresp.2
-      (ulmSubgroup_antitone p (le_of_not_ge hβδ) hxβ) hw f' hf'F hf'x
+  let S := adjoinSetupOf p hB f hf hγδ hresp hx hxProper hpx hpw
+  have hxh := ulmHeight_eq_of_mem_not_mem_succ p x β hxβ hxSucc
+  have h2 : S.Case2 := by
+    refine ⟨?_, ?_, hwout⟩
+    · change ((γ : Ordinal.{0}) : WithTop Ordinal.{0}) ≤ ulmHeight p x
+      rw [hxh]
+      exact_mod_cast hβ
+    · change min (ulmHeight p x) ((δ : Ordinal.{0}) : WithTop Ordinal.{0}) ≤ ulmHeight p w
+      rw [hxh, ← WithTop.coe_min]
+      exact coe_le_ulmHeight_of_mem p w _ hw
+  have heq : ∀ z, (f' z : A) = (S.ghat z : A) :=
+    adjoin_hom_ext f' S.ghat (fun a ↦ (hf'F a).trans (S.ghat_extends a).symm)
+      (hf'x.trans S.ghat_x.symm)
+  refine ⟨fun z₁ z₂ h ↦ S.ghat_injective (.inr h2) (Subtype.ext (by rw [← heq, ← heq, h])), ?_⟩
+  refine (Respects.congr fun z ↦ ?_).1
+    ((respects_iff_hill p (S.ghatEquiv (.inr h2)) γ δ).2 (S.ghat_respects (.inr h2)))
+  rw [S.ghatEquiv_toAddMonoidHom]
+  exact (heq z).symm
+
+-- Lemma `normalize`, as applied in Steps 2 and 3: the owner's `HillInvariants.exists_normalized`.
+attribute [paper_claim "thm:bf/proof-odd-step2/c02", paper_claim "thm:bf/proof-odd-step3/c02"]
+  HillInvariants.exists_normalized
 
 omit hp in
 /-- **The only `p`-group with no element of order `p` is the trivial group.** If every `x` with
@@ -1466,7 +1417,7 @@ omit hp in
 /-- **Step 2, the new element is below the cap.** In the middle case, a nonzero `x` (here
 `x ∉ B_i`) of height `β` has `β < ωα + ω`, since `λ_𝓑 < ωα + ω`. -/
 @[paper_claim "thm:bf/proof-odd-step2/c07"]
-theorem step2_height_lt (hmid : MiddleCase p hA hB α) {x : B} (hx : x ∉ Bi)
+theorem step2_height_lt (hmid : OddMiddleCase p hA hB α) {x : B} (hx : x ∉ Bi)
     {β : Ordinal.{0}} (hxβ : x ∈ ulmSubgroup p β (G := B)) : β < ω * α + ω := by
   by_contra hcap
   have hbot : ulmSubgroup p β (G := B) = ⊥ :=
@@ -1474,25 +1425,24 @@ theorem step2_height_lt (hmid : MiddleCase p hA hB α) {x : B} (hx : x ∉ Bi)
   rw [hbot, AddSubgroup.mem_bot] at hxβ
   exact hx (hxβ ▸ Bi.zero_mem)
 
-omit hp in
 /-- **Step 2, the image of `p x`.** `p x ∈ B_i ∩ 𝓑_{β+1}`, and since `g_i` is height
 nondecreasing below `ωα + ω` and `β + 1 ≤ ωα + ω`, `g_i(p x) ∈ 𝓐_{β+1}`. -/
 @[paper_claim "thm:bf/proof-odd-step2/c08"]
-theorem step2_image_px (hmid : MiddleCase p hA hB α) (gi : Bi →+ (⊤ : AddSubgroup A))
-    (hstar : Respects p gi (ω * α) (ω * α + ω)) {x : B} (hx : x ∉ Bi) (hpx : p • x ∈ Bi)
+theorem step2_image_px (hmid : OddMiddleCase p hA hB α) (gi : Bi →+ (⊤ : AddSubgroup A))
+    (hstar : OddSetup.Star p α gi) {x : B} (hx : x ∉ Bi) (hpx : p • x ∈ Bi)
     {β : Ordinal.{0}} (hxβ : x ∈ ulmSubgroup p β (G := B)) :
     p • x ∈ ulmSubgroup p (Order.succ β) (G := B) ∧
       (gi ⟨p • x, hpx⟩ : A) ∈ ulmSubgroup p (Order.succ β) (G := A) := by
+  replace hstar : Respects p gi (ω * α) (ω * α + ω) := (OddSetup.star_iff p α gi).1 hstar
   have hpxβ : p • x ∈ ulmSubgroup p (Order.succ β) (G := B) :=
     (mem_ulmSubgroup_succ_iff p β _).2 ⟨x, hxβ, rfl⟩
   exact ⟨hpxβ, hstar.2 _ (Order.succ_le_of_lt (step2_height_lt p hmid hx hxβ)) _ hpxβ⟩
 
-omit hp in
 /-- **Step 2, the root.** There is `w ∈ 𝓐_β` with `p w = g_i(p x)`, since
 `𝓐_{β+1} = p 𝓐_β`. -/
 @[paper_claim "thm:bf/proof-odd-step2/c09"]
-theorem step2_exists_root (hmid : MiddleCase p hA hB α) (gi : Bi →+ (⊤ : AddSubgroup A))
-    (hstar : Respects p gi (ω * α) (ω * α + ω)) {x : B} (hx : x ∉ Bi) (hpx : p • x ∈ Bi)
+theorem step2_exists_root (hmid : OddMiddleCase p hA hB α) (gi : Bi →+ (⊤ : AddSubgroup A))
+    (hstar : OddSetup.Star p α gi) {x : B} (hx : x ∉ Bi) (hpx : p • x ∈ Bi)
     {β : Ordinal.{0}} (hxβ : x ∈ ulmSubgroup p β (G := B)) :
     ∃ w ∈ ulmSubgroup p β (G := A), p • w = (gi ⟨p • x, hpx⟩ : A) :=
   (mem_ulmSubgroup_succ_iff p β _).1 (step2_image_px p hmid gi hstar hx hpx hxβ).2
@@ -1538,23 +1488,23 @@ theorem step2_injective (hBp : IsPrimaryPGroup p B) (hB1 : B₁ p α b D ≤ Bi)
   refine (injective_iff_map_eq_zero g').2 fun z hz ↦ ?_
   exact congrArg Subtype.val (Subsingleton.elim (⟨z, hz⟩ : g'.ker) 0)
 
-omit hp in
-/-- **Step 2, `w` is new.** If the extension `g_{i+1}` with `g_{i+1}(x) = w` is injective and
-`x ∉ B_i`, then `w ∉ A_i = g_i(B_i)`. -/
+/-- **Step 2, `w` is new.** If the extension `g_{i+1}` of `g_i` with `g_{i+1}(x) = w` is
+injective, then `w ∉ A_i = g_i(B_i)`: by Lemma `adjoin`, the extension is injective exactly when
+`w ∉ A_i` (`RootLemmas.AdjoinSetup.ghat_injective_iff`). -/
 @[paper_claim "thm:bf/proof-odd-step2/c14"]
-theorem step2_w_not_mem (gi : Bi →+ (⊤ : AddSubgroup A)) {x : B} (hx : x ∉ Bi) {w : A}
+theorem step2_w_not_mem (hB : IsReducedPGroup p B) (gi : Bi →+ (⊤ : AddSubgroup A))
+    (hgi : Function.Injective gi) {x : B} (hx : x ∉ Bi) (hxProper : IsProper p Bi x)
+    (hpx : p • x ∈ Bi) {w : A} (hpw : p • w = (gi ⟨p • x, hpx⟩ : A))
     (g' : adjoinElem Bi x →+ (⊤ : AddSubgroup A))
     (hg'F : ∀ a : Bi, (g' ⟨a, le_adjoinElem Bi x a.2⟩ : A) = (gi a : A))
     (hg'x : (g' ⟨x, mem_adjoinElem_right Bi x⟩ : A) = w) (hg' : Function.Injective g') :
     w ∉ AddMonoidHom.range ((⊤ : AddSubgroup A).subtype.comp gi) := by
-  rintro ⟨a, ha⟩
-  have h0 : g' (⟨x, mem_adjoinElem_right Bi x⟩ - ⟨a, le_adjoinElem Bi x a.2⟩) = 0 := by
-    apply Subtype.ext
-    rw [map_sub, AddSubgroup.coe_sub, hg'x, hg'F, ← ha]
-    simp
-  have := hg' (h0.trans (map_zero g').symm)
-  have hxa : x = a := by simpa [sub_eq_zero] using congrArg Subtype.val this
-  exact hx (hxa ▸ a.2)
+  let S := adjoinSetupOf p hB gi hgi le_rfl (respects_zero p gi) hx hxProper hpx hpw
+  have heq : ∀ z, (g' z : A) = (S.ghat z : A) :=
+    adjoin_hom_ext g' S.ghat (fun a ↦ (hg'F a).trans (S.ghat_extends a).symm)
+      (hg'x.trans S.ghat_x.symm)
+  exact S.ghat_injective_iff.1 fun z₁ z₂ h ↦
+    hg' (Subtype.ext ((heq z₁).trans ((congrArg Subtype.val h).trans (heq z₂).symm)))
 
 end Step2
 
@@ -1563,17 +1513,94 @@ omit hp in
 theorem B₁_le_Dhi (D : AddSubgroup B) : B₁ p α b D ≤ Dhi p α b D :=
   sup_le le_sup_left inf_le_left
 
-omit hp in
-/-- In the middle case a map that is height nondecreasing below `ωα + ω` is height nondecreasing
-at every level, since `𝓑_{ωα+ω} = 0`. -/
-theorem floorOn_of_middle (hmid : MiddleCase p hA hB α) {F : AddSubgroup B} {E : AddSubgroup A}
-    (f : F →+ E) (h : ∀ β ≤ ω * α + ω, IsHeightFloorAt p f β) : IsHeightFloorOn p f := by
-  intro γ z hz
-  by_cases hγ : γ ≤ ω * α + ω
-  · exact h γ hγ z hz
-  · obtain rfl : z = 0 := Subtype.ext (by
-      simpa [tail_eq_bot_of_middle p hmid] using ulmSubgroup_antitone p (le_of_not_ge hγ) hz)
-    simp
+/-- Adjoining `x ∉ S` with `p x ∈ S` multiplies the order by `p`: the elements of `⟨S, x⟩` are
+the `a + j x` with `a ∈ S` and `0 ≤ j < p`, each once. -/
+theorem card_adjoinElem {S : AddSubgroup B} {x : B} (hx : x ∉ S) (hpx : p • x ∈ S) :
+    Nat.card (adjoinElem S x) = Nat.card S * p := by
+  have hp0 : (0 : ℤ) < p := by exact_mod_cast hp.out.pos
+  let f : S × Fin p → adjoinElem S x := fun q ↦
+    ⟨(q.1 : B) + (q.2 : ℕ) • x, mem_adjoinElem_iff.2 ⟨q.1, q.1.2, ((q.2 : ℕ) : ℤ), by simp⟩⟩
+  have hbij : Function.Bijective f := by
+    constructor
+    · rintro ⟨a, i⟩ ⟨a', i'⟩ h
+      have h' : (a : B) + (i : ℕ) • x = a' + (i' : ℕ) • x := congrArg Subtype.val h
+      have hdiff : (((i : ℕ) : ℤ) - ((i' : ℕ) : ℤ)) • x ∈ S := by
+        have : (((i : ℕ) : ℤ) - ((i' : ℕ) : ℤ)) • x = (a' : B) - a := by
+          rw [sub_zsmul, natCast_zsmul, natCast_zsmul,
+            show (a' : B) = a + (i : ℕ) • x - (i' : ℕ) • x by rw [h']; abel]
+          abel
+        rw [this]
+        exact S.sub_mem a'.2 a.2
+      have hdvd := dvd_of_zsmul_mem_of_not_mem (p := p) hx hpx _ hdiff
+      have hmod : ((i' : ℕ) : ℤ) % p = ((i : ℕ) : ℤ) % p := (Int.modEq_iff_dvd.2 hdvd)
+      rw [Int.emod_eq_of_lt (by positivity) (by exact_mod_cast i'.2),
+        Int.emod_eq_of_lt (by positivity) (by exact_mod_cast i.2)] at hmod
+      have hii : i = i' := Fin.ext (by exact_mod_cast hmod.symm)
+      subst hii
+      have : a = a' := Subtype.ext (by simpa using h')
+      rw [this]
+    · rintro ⟨z, hz⟩
+      obtain ⟨a, ha, k, hrepr⟩ := mem_adjoinElem_iff.1 hz
+      have h0 : 0 ≤ k % p := Int.emod_nonneg _ hp0.ne'
+      have hlt : k % p < p := Int.emod_lt_of_pos _ hp0
+      refine ⟨(⟨a + (k / p) • (p • x), S.add_mem ha (S.zsmul_mem hpx _)⟩,
+        ⟨(k % p).toNat, by omega⟩), Subtype.ext ?_⟩
+      change a + (k / p) • (p • x) + (k % p).toNat • x = z
+      rw [← hrepr, add_assoc]
+      congr 1
+      have e : ((k % p).toNat : ℤ) = k % p := Int.toNat_of_nonneg h0
+      simp only [← natCast_zsmul, e, smul_smul, ← add_smul]
+      rw [Int.ediv_mul_add_emod]
+  rw [← Nat.card_eq_of_bijective f hbij, Nat.card_prod, Nat.card_eq_fintype_card (α := Fin p),
+    Fintype.card_fin]
+
+/-- **Extending one element at a time until the domain is `D`.** Let `P` be an invariant of
+injective maps `g_i : B_i → 𝓐` with `B_i ≤ D`, `D` finite, such that every `g_i` with `P` extends,
+for every `x ∈ D \ B_i` as in Lemma `normalize`, to an injective `g_{i+1}` on `⟨B_i, x⟩` with
+`P`. Then every `g_i` with `P` extends to an injective map on `D` with `P`. By induction on
+`|D| - |B_i|`, which each extension decreases (`card_adjoinElem`); this is the "since `D` is
+finite, after finitely many extensions `B_i = D`" of Steps 2 and 3. -/
+theorem climb (hBp : IsPrimaryPGroup p B) {D : AddSubgroup B} (hD : Set.Finite (D : Set B))
+    (P : (Bi : AddSubgroup B) → (Bi →+ (⊤ : AddSubgroup A)) → Prop)
+    (hstep : ∀ (Bi : AddSubgroup B), Bi ≤ D → ∀ gi : Bi →+ (⊤ : AddSubgroup A),
+      Function.Injective gi → P Bi gi → ∀ x ∈ D, x ∉ Bi → p • x ∈ Bi → IsProper p Bi x →
+      ∃ g' : adjoinElem Bi x →+ (⊤ : AddSubgroup A),
+        (∀ a : Bi, (g' ⟨a, le_adjoinElem Bi x a.2⟩ : A) = (gi a : A)) ∧
+        Function.Injective g' ∧ P (adjoinElem Bi x) g') :
+    ∀ (k : ℕ) (Bi : AddSubgroup B) (hBiD : Bi ≤ D) (gi : Bi →+ (⊤ : AddSubgroup A)),
+      Nat.card D - Nat.card Bi ≤ k → Function.Injective gi → P Bi gi →
+      ∃ f : D →+ (⊤ : AddSubgroup A), Function.Injective f ∧ P D f ∧
+        ∀ y : Bi, (f ⟨y, hBiD y.2⟩ : A) = (gi y : A) := by
+  have : Finite D := hD.to_subtype
+  have hp2 := hp.out.two_le
+  have hdone : ∀ (Bi : AddSubgroup B) (hBiD : Bi ≤ D) (gi : Bi →+ (⊤ : AddSubgroup A)),
+      D ≤ Bi → Function.Injective gi → P Bi gi →
+      ∃ f : D →+ (⊤ : AddSubgroup A), Function.Injective f ∧ P D f ∧
+        ∀ y : Bi, (f ⟨y, hBiD y.2⟩ : A) = (gi y : A) := by
+    intro Bi hBiD gi hDB hgi hP
+    obtain rfl := le_antisymm hBiD hDB
+    exact ⟨gi, hgi, hP, fun _ ↦ rfl⟩
+  intro k
+  induction k with
+  | zero =>
+      intro Bi hBiD gi hk hgi hP
+      exact hdone Bi hBiD gi (AddSubgroup.eq_of_le_of_card_ge hBiD (by omega)).ge hgi hP
+  | succ k ih =>
+      intro Bi hBiD gi hk hgi hP
+      by_cases hne : ((D : Set B) \ Bi).Nonempty
+      · obtain ⟨x, ⟨hxD, hxBi⟩, hpx, hprop⟩ :=
+          HillInvariants.exists_normalized p hBp hBiD (hD.subset hBiD) hne
+        obtain ⟨g', hg'F, hinj', hP'⟩ := hstep Bi hBiD gi hgi hP x hxD hxBi hpx hprop
+        have hadj : adjoinElem Bi x ≤ D :=
+          sup_le hBiD ((AddSubgroup.closure_le _).2 (Set.singleton_subset_iff.2 hxD))
+        have hc := card_adjoinElem p hxBi hpx
+        have : Finite Bi := (hD.subset hBiD).to_subtype
+        have hpos : 0 < Nat.card Bi := Nat.card_pos
+        have hle := AddSubgroup.card_le_of_le hadj
+        have h2 : 2 * Nat.card Bi ≤ Nat.card Bi * p := by nlinarith
+        obtain ⟨f, hf, hfP, hfe⟩ := ih (adjoinElem Bi x) hadj g' (by omega) hinj' hP'
+        exact ⟨f, hf, hfP, fun y ↦ (hfe ⟨y, le_adjoinElem Bi x y.2⟩).trans (hg'F y)⟩
+      · exact hdone Bi hBiD gi (fun y hy ↦ by_contra fun hy' ↦ hne ⟨y, hy, hy'⟩) hgi hP
 
 section Step2Conclusion
 
@@ -1581,33 +1608,37 @@ variable {D : AddSubgroup B}
 
 /-- **Step 2, conclusion.** In the middle case, an injective `g_1 : B_1 → 𝓐` satisfying `⋆`
 extends, after finitely many one-element extensions inside `D_hi`, to an injective map on all of
-`D_hi` satisfying `⋆`. The library's free climb (`LocalFiniteEmbedding.finite_free_climb_within`)
-keeps heights nondecreasing; preservation below `ωα` is then checked once, as every element of
-`D_hi` is `b + d` with `b ∈ B ≤ B_1` and `d ∈ 𝓑_{ωα}`. -/
+`D_hi` satisfying `⋆` (`climb`). The step: Lemma `normalize` gives `x ∈ D_hi \ B_i` of height
+`β` with `ωα ≤ β < ωα + ω` (`step2_height_ge`, `step2_height_lt`), a root `w ∈ 𝓐_β` of
+`g_i(p x)` (`step2_exists_root`), and Lemma `adjoin` the extension (`exists_adjoin_extension`),
+injective (`step2_injective`), so `w ∉ A_i` (`step2_w_not_mem`), and satisfying `⋆` by its
+case (2) (`adjoin_two`). -/
 @[paper_claim "thm:bf/proof-odd-step2/c16"]
-theorem step2_conclusion (hmid : MiddleCase p hA hB α) (hD : Set.Finite (D : Set B))
+theorem step2_conclusion (hmid : OddMiddleCase p hA hB α) (hD : Set.Finite (D : Set B))
     (hBD : tupleSubgroup b ≤ D) (g₁ : B₁ p α b D →+ (⊤ : AddSubgroup A))
-    (hg₁ : Function.Injective g₁) (hstar : Respects p g₁ (ω * α) (ω * α + ω)) :
+    (hg₁ : Function.Injective g₁) (hstar : OddSetup.Star p α g₁) :
     ∃ f : Dhi p α b D →+ (⊤ : AddSubgroup A), Function.Injective f ∧
-      Respects p f (ω * α) (ω * α + ω) ∧
+      OddSetup.Star p α f ∧
       ∀ y : B₁ p α b D, (f ⟨y, B₁_le_Dhi p D y.2⟩ : A) = (g₁ y : A) := by
-  obtain ⟨f, hfinj, hffloor, hfdom⟩ := LocalFiniteEmbedding.finite_free_climb_within p hB
-    (hD.subset (sup_le hBD inf_le_left)) (B₁ p α b D) (B₁_le_Dhi p D) le_sup_right g₁ hg₁
-    (floorOn_of_middle p hmid g₁ hstar.2)
-  refine ⟨f, hfinj, Respects.of_presBelow
-    (Ordinal.isSuccPrelimit_mul_left Ordinal.isSuccLimit_omega0) ?_ fun β _ ↦ hffloor β, hfdom⟩
-  rintro γ hγ ⟨_, hz⟩
-  obtain ⟨e, he, d, hd, rfl⟩ := AddSubgroup.mem_sup.mp hz
-  have hdγ : d ∈ ulmSubgroup p γ (G := B) := ulmSubgroup_antitone p hγ.le (AddSubgroup.mem_inf.1 hd).2
-  have hfd : (f ⟨d, AddSubgroup.mem_sup_right hd⟩ : A) ∈ ulmSubgroup p γ (G := A) :=
-    hffloor γ _ hdγ
-  have hfe : (f ⟨e, AddSubgroup.mem_sup_left he⟩ : A) =
-      (g₁ ⟨e, AddSubgroup.mem_sup_left he⟩ : A) := hfdom ⟨e, AddSubgroup.mem_sup_left he⟩
-  rw [show (⟨e + d, hz⟩ : Dhi p α b D) =
-      ⟨e, AddSubgroup.mem_sup_left he⟩ + ⟨d, AddSubgroup.mem_sup_right hd⟩ from rfl,
-    map_add, AddSubgroup.coe_add, AddSubgroup.coe_add, add_mem_cancel_right hdγ,
-    add_mem_cancel_right hfd, hfe]
-  exact hstar.1 γ hγ.le ⟨e, AddSubgroup.mem_sup_left he⟩
+  obtain ⟨f, hf, ⟨-, hfstar⟩, hfe⟩ := climb p hB.primary (D := Dhi p α b D)
+    (hD.subset (sup_le hBD inf_le_left))
+    (fun Bj gj ↦ B₁ p α b D ≤ Bj ∧ OddSetup.Star p α gj)
+    (fun Bj hBjD gj hgj ⟨hB1j, hstarj⟩ x hxD hx hpx hxProper ↦ by
+      obtain ⟨β, hxβ, hxSucc⟩ := exists_ulmHeight_eq_of_ne_zero (p := p) hB
+        fun h0 : x = 0 ↦ hx (h0 ▸ Bj.zero_mem)
+      have hβge := step2_height_ge p hB1j hxD hxProper hxβ hxSucc
+      have hβlt := step2_height_lt p hmid hx hxβ
+      obtain ⟨w, hwβ, hpw⟩ := step2_exists_root p hmid gj hstarj hx hpx hxβ
+      obtain ⟨g', hg'F, hg'x, -⟩ := exists_adjoin_extension p hB gj hgj hx hxProper hpx hpw
+      have hinj := step2_injective p hB.primary hB1j hBjD gj hgj hxD g' hg'F
+      have hwout := step2_w_not_mem p hB gj hgj hx hxProper hpx hpw g' hg'F hg'x hinj
+      obtain ⟨-, hresp⟩ := adjoin_two p hB gj hgj le_self_add
+        ((OddSetup.star_iff p α gj).1 hstarj) hx hpx hxβ hxSucc hβge hxProper
+        (by rwa [min_eq_left hβlt.le]) hwout hpw g' hg'F hg'x
+      exact ⟨g', hg'F, hinj, hB1j.trans (le_adjoinElem Bj x),
+        (OddSetup.star_iff p α g').2 hresp⟩)
+    _ (B₁ p α b D) (B₁_le_Dhi p D) g₁ le_rfl hg₁ ⟨le_rfl, hstar⟩
+  exact ⟨f, hf, hfstar, hfe⟩
 
 end Step2Conclusion
 
@@ -1641,59 +1672,103 @@ theorem pres_below_succ_succ (C : AlgBFOddCondData p hA hB α a b) {F : AddSubgr
   have h2 : Order.succ (Order.succ β) < ω * α := hlim.succ_lt (hlim.succ_lt hβ)
   exact ⟨⟨h2, fun γ hγ ↦ h.1 γ (hγ.trans h2.le)⟩, C.ulm_below β hβ⟩
 
-/-- **Lemma `proper-image`, with Kaplansky's normalization (variant, untagged).** If `g_i` is
-injective, preserves heights below `ωα`, `x` has height `β < ωα`, `p x ∈ B_i`, `x` is proper with
-respect to `B_i` and **`h(p x)` is maximal among proper representatives of `x + B_i`**, then some
-`w` proper with respect to `A_i` has `p w = g_i(p x)` and `h(w) = β`. This is the library's
-`FiniteEmbedding.exists_kaplanskyTarget_of_heightPresBelow`; the maximality hypothesis is not
-in the paper's Lemma `proper-image`, so this does not check `step3/c06` or `odd-long/c23`. -/
-theorem proper_image_of_normalized (C : AlgBFOddCondData p hA hB α a b)
-    (hBi : Set.Finite (Bi : Set B)) (gi : Bi →+ (⊤ : AddSubgroup A))
-    (hgi : Function.Injective gi) (hpres : IsHeightPresBelowOn p gi (ω * α)) {x : B}
-    (hpx : p • x ∈ Bi) {β : Ordinal.{0}} (hβ : β < ω * α)
-    (hxβ : x ∈ ulmSubgroup p β (G := B)) (hxSucc : x ∉ ulmSubgroup p (Order.succ β) (G := B))
-    (hxProper : IsProper p Bi x)
-    (hpxMax : ∀ y : B, y - x ∈ Bi → IsProper p Bi y → ulmHeight p (p • y) ≤ ulmHeight p (p • x)) :
-    ∃ w : A, p • w = (gi ⟨p • x, hpx⟩ : A) ∧ w ∈ ulmSubgroup p β (G := A) ∧
-      w ∉ ulmSubgroup p (Order.succ β) (G := A) ∧
-      IsProper p (AddMonoidHom.range ((⊤ : AddSubgroup A).subtype.comp gi)) w := by
-  have hlim := Ordinal.isSuccPrelimit_mul_left (b := α) Ordinal.isSuccLimit_omega0
-  exact FiniteEmbedding.exists_kaplanskyTarget_of_heightPresBelow p hBi gi hgi hpres hβ
-    (hlim.succ_lt hβ) (hlim.succ_lt (hlim.succ_lt hβ)) (C.ulm_below β hβ) hpx hxβ hxSucc hxProper
-    hpxMax
+/-- **Lemma `proper-image`, as used in Step 3 and in the low case of the countdown.** Let `g_i` be
+injective on a finite `B_i` and respect `[ωα, δ)`, and let `x` be proper with respect to `B_i`,
+with `p x ∈ B_i` and `h(x) = β < ωα`. Then some `w`, proper with respect to `A_i = g_i(B_i)`, has
+`p w = g_i(p x)` and `h(w) = β`. This is `RootLemmas.ProperImageSetup.proper_image`: `g_i` is
+height preserving below `β + 2` and `dim U_β(𝓑) = dim U_β(𝓐)` (`pres_below_succ_succ`). -/
+@[paper_claim "thm:bf/proof-odd-step3/c06", paper_claim "thm:bf/proof-odd-long/c23"]
+theorem proper_image_step (C : AlgBFOddCondData p hA hB α a b) (hBi : Set.Finite (Bi : Set B))
+    (gi : Bi →+ (⊤ : AddSubgroup A)) (hgi : Function.Injective gi) {δ : Ordinal.{0}}
+    (h : Respects p gi (ω * α) δ) {x : B} (hpx : p • x ∈ Bi) (hxProper : IsProper p Bi x)
+    {β : Ordinal.{0}} (hβ : β < ω * α) (hxβ : x ∈ ulmSubgroup p β (G := B))
+    (hxSucc : x ∉ ulmSubgroup p (Order.succ β) (G := B)) :
+    ∃ w : A, IsProper p (AddMonoidHom.range ((⊤ : AddSubgroup A).subtype.comp gi)) w ∧
+      p • w = (gi ⟨p • x, hpx⟩ : A) ∧ w ∈ ulmSubgroup p β (G := A) ∧
+      w ∉ ulmSubgroup p (Order.succ β) (G := A) := by
+  obtain ⟨⟨-, hiff⟩, hulm⟩ := pres_below_succ_succ p C gi h hβ
+  have hres : Respects p (onto gi hgi).toAddMonoidHom (Order.succ (Order.succ β))
+      (Order.succ (Order.succ β)) :=
+    (Respects.congr fun _ ↦ rfl).1 (⟨hiff, fun γ hγ z hz ↦ (hiff γ hγ z).1 hz⟩ :
+      Respects p gi (Order.succ (Order.succ β)) (Order.succ (Order.succ β)))
+  have hE : ((AddMonoidHom.range ((⊤ : AddSubgroup A).subtype.comp gi) : AddSubgroup A) :
+      Set A).Finite := by
+    have : Finite Bi := hBi.to_subtype
+    rw [AddMonoidHom.coe_range]
+    exact Set.finite_range _
+  let S : RootLemmas.ProperImageSetup p A B β :=
+    { E := _, F := Bi, hE := hE, hF := hBi, g := onto gi hgi,
+      hg := ((respects_iff_hill p _ _ _).1 hres).1, x := x, hxProper := hxProper, hpx := hpx,
+      hxβ := hxβ, hxSucc := hxSucc, hulm := hulm.le }
+  exact S.proper_image
 
-/-- **Step 3, conclusion.** In the middle case, an injective `g_i : B_i → 𝓐` with
-`D_hi ≤ B_i ≤ D` satisfying `⋆` extends, after finitely many one-element extensions, to an
-injective map on all of `D` satisfying `⋆`. The library's climb below the cutoff `ωα`
-(`LocalFiniteEmbedding.finite_cutoff_climb_within`), which uses 1(c) below `ωα`. -/
+/-- **Step 3, conclusion.** An injective `g_i : B_i → 𝓐` with `D_hi ≤ B_i ≤ D` satisfying `⋆`
+extends, after finitely many one-element extensions, to an injective map on all of `D`
+satisfying `⋆` (`climb`). The step: Lemma `normalize` gives `x ∈ D \ B_i`, of height
+`β < ωα` (`step3_height_lt`); Lemma `proper-image` gives `w` (`proper_image_step`); Lemma
+`adjoin` gives the extension (`exists_adjoin_extension`), injective and satisfying `⋆` by its
+case (1) (`adjoin_one`). -/
 @[paper_claim "thm:bf/proof-odd-step3/c09"]
-theorem step3_conclusion (C : AlgBFOddCondData p hA hB α a b) (hmid : MiddleCase p hA hB α)
+theorem step3_conclusion (C : AlgBFOddCondData p hA hB α a b)
     (hD : Set.Finite (D : Set B)) (hDhi : Dhi p α b D ≤ Bi) (hBiD : Bi ≤ D)
     (gi : Bi →+ (⊤ : AddSubgroup A)) (hgi : Function.Injective gi)
-    (hstar : Respects p gi (ω * α) (ω * α + ω)) :
+    (hstar : OddSetup.Star p α gi) :
     ∃ f : D →+ (⊤ : AddSubgroup A), Function.Injective f ∧
-      Respects p f (ω * α) (ω * α + ω) ∧ ∀ y : Bi, (f ⟨y, hBiD y.2⟩ : A) = (gi y : A) := by
-  have hlim := Ordinal.isSuccPrelimit_mul_left (b := α) Ordinal.isSuccLimit_omega0
-  obtain ⟨f, hfinj, hffloor, hfpres, hfdom⟩ := LocalFiniteEmbedding.finite_cutoff_climb_within p
-    hB hD hlim C.ulm_below
-    ⟨Bi, hBiD, hD.subset hBiD, gi, hgi, floorOn_of_middle p hmid gi hstar.2, hstar.presBelow,
-      le_sup_right.trans hDhi⟩
-  exact ⟨f, hfinj, Respects.of_presBelow hlim hfpres fun β _ ↦ hffloor β, hfdom⟩
+      OddSetup.Star p α f ∧ ∀ y : Bi, (f ⟨y, hBiD y.2⟩ : A) = (gi y : A) := by
+  obtain ⟨f, hf, ⟨-, hfstar⟩, hfe⟩ := climb p hB.primary hD
+    (fun Bj gj ↦ Dhi p α b D ≤ Bj ∧ OddSetup.Star p α gj)
+    (fun Bj hBjD gj hgj ⟨hDhij, hstarj⟩ x hxD hx hpx hxProper ↦ by
+      have hresp : Respects p gj (ω * α) (ω * α + ω) := (OddSetup.star_iff p α gj).1 hstarj
+      obtain ⟨β, hxβ, hxSucc⟩ := exists_ulmHeight_eq_of_ne_zero (p := p) hB
+        fun h0 : x = 0 ↦ hx (h0 ▸ Bj.zero_mem)
+      have hβ : β < ω * α := by
+        have := step3_height_lt p hDhij hxD hx
+        rwa [ulmHeight_eq_of_mem_not_mem_succ p x β hxβ hxSucc, WithTop.coe_lt_coe] at this
+      obtain ⟨w, hwProper, hpw, hwβ, hwSucc⟩ :=
+        proper_image_step p C (hD.subset hBjD) gj hgj hresp hpx hxProper hβ hxβ hxSucc
+      obtain ⟨g', hg'F, hg'x, -⟩ := exists_adjoin_extension p hB gj hgj hx hxProper hpx hpw
+      obtain ⟨hinj, hresp'⟩ := adjoin_one p hB gj hgj le_self_add hresp hx hpx hxβ hxSucc hwβ
+        hwSucc hxProper hwProper hpw g' hg'F hg'x
+      exact ⟨g', hg'F, hinj, hDhij.trans (le_adjoinElem Bj x),
+        (OddSetup.star_iff p α g').2 hresp'⟩)
+    _ Bi hBiD gi le_rfl hgi ⟨hDhi, hstar⟩
+  exact ⟨f, hf, hfstar, hfe⟩
 
 /-- **Steps 1–3 together.** In the middle case, `g` extends to an injective map `D → 𝓐`
-satisfying `⋆`, for every finite `D ⊇ B`. The library's
-`exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget`. -/
+satisfying `⋆`, for every finite `D ⊇ B`, by the paper's three steps. Step 1: the basis and the
+choices (`OddReachHeights.exists_step1Choice`), linearly independent `[w_j] ∈ L_j` by Rado's
+theorem (`Choices.exists_independent_transversal`), representatives `w_j ∈ w'_j + P_{r_j}`
+(`Choices.exists_rep_of_mem_L`), the map `g_1` (`OddReachHeights.Step1Choice.exists_g₁`), injective
+(`Choices.g₁_injective`) and satisfying `⋆` (`Choices.g₁_respects`). Step 2: `step2_conclusion`.
+Step 3: `step3_conclusion`. -/
 @[paper_claim "thm:bf/proof-odd-step3/c10"]
-theorem step3_extension (C : AlgBFOddCondData p hA hB α a b) (hmid : MiddleCase p hA hB α)
+theorem step3_extension (C : AlgBFOddCondData p hA hB α a b) (hmid : OddMiddleCase p hA hB α)
     (hD : Set.Finite (D : Set B)) (hBD : tupleSubgroup b ≤ D) :
     ∃ f : D →+ (⊤ : AddSubgroup A), Function.Injective f ∧
-      Respects p f (ω * α) (ω * α + ω) ∧
+      OddSetup.Star p α f ∧
       ∀ y : tupleSubgroup b, (f ⟨y, hBD y.2⟩ : A) = (g p C y : A) := by
-  obtain ⟨f, hfinj, hffloor, hfpres, hfdom⟩ :=
-    exists_finiteChallenge_cutoffEmbedding_of_oddData_of_boundedTarget p hA hB C hmid.2.2 D hBD hD
-  exact ⟨f, hfinj, Respects.of_presBelow
-    (Ordinal.isSuccPrelimit_mul_left Ordinal.isSuccLimit_omega0) hfpres fun β _ ↦ hffloor β,
-    hfdom⟩
+  obtain ⟨c₀⟩ := OddReachHeights.exists_step1Choice p C hmid hBD hD
+  let X := Choices.ofStep1 c₀
+  obtain ⟨ℓ, hℓ, hind⟩ := X.exists_independent_transversal c₀.compat hmid
+  choose w hw hwℓ using fun j ↦ X.exists_rep_of_mem_L j (hℓ j)
+  let c := X.toStep1 c₀.compat (fun j ↦ (w j : A)) hw
+  obtain ⟨g₁', h1, -, hform⟩ := c.exists_g₁
+  let g₁ : B₁ p α b D →+ (⊤ : AddSubgroup A) :=
+    g₁'.codRestrict ⊤ fun _ ↦ AddSubgroup.mem_top _
+  have hg₁ : ∀ (t : B₁ p α b D) (e : tupleSubgroup b) (k : Fin c₀.m → ℕ), (∀ j, k j < p) →
+      (t : B) = e + ∑ j, k j • ((X.x j : pSocleAt p (0 : Ordinal.{0}) (G := B)) : B) →
+        (g₁ t : A) = (g p C e : A) + ∑ j, k j • (w j : A) :=
+    fun t e k _ ht ↦ hform t e k ht
+  have hindw : LinearIndependent (ZMod p)
+      fun j ↦ (roomSubmodule p (tupleSubgroup a) 0).mkQ (w j) := by
+    rwa [show (fun j ↦ (roomSubmodule p (tupleSubgroup a) 0).mkQ (w j)) = ℓ from funext hwℓ]
+  obtain ⟨f₂, hinj₂, hstar₂, hext₂⟩ := step2_conclusion p hmid hD hBD g₁
+    (Choices.g₁_injective X w hindw g₁ hg₁) (X.g₁_respects c₀.compat w hw g₁ hg₁)
+  obtain ⟨f, hinj, hstar, hext⟩ :=
+    step3_conclusion p C hD le_rfl (sup_le hBD inf_le_left) f₂ hinj₂ hstar₂
+  refine ⟨f, hinj, hstar, fun y ↦ ?_⟩
+  exact (hext ⟨y, AddSubgroup.mem_sup_left y.2⟩).trans
+    ((hext₂ ⟨y, AddSubgroup.mem_sup_left y.2⟩).trans (h1 y))
 
 end Step3
 
@@ -1743,20 +1818,27 @@ theorem height_goal (hA : IsReducedPGroup p A) (hB : IsReducedPGroup p B) {m : �
     {c : Fin m → A} {d : Fin m → B} (C' : TupleIsoMap (Fin.append a c) (Fin.append b d))
     (hpres : ∀ β ≤ ω * α, ∀ x : tupleSubgroup (Fin.append b d),
       (x : B) ∈ ulmSubgroup p β (G := B) ↔ (C'.equiv x : A) ∈ ulmSubgroup p β (G := A)) :
-    ∀ x : tupleSubgroup (Fin.append b d),
-      (ulmHeight p (x : B) = ulmHeight p (C'.equiv x : A) ∧ ulmHeight p (x : B) < ω * α) ∨
-        (ω * α ≤ ulmHeight p (x : B) ∧ ω * α ≤ ulmHeight p (C'.equiv x : A)) :=
+    OddSetup.HeightGoal p (ω * α) C' :=
   heightsMatchBelow_of_heightPresBelowOn p hA hB
     (Ordinal.isSuccPrelimit_mul_left Ordinal.isSuccLimit_omega0) C'
     fun β hβ x ↦ hpres β hβ.le x
 
-/-- **The odd middle case is done:** in the middle case, `(𝓐, ā) ≤_{2α+1} (𝓑, b̄)`. The
-library's sufficiency of the odd condition (`algBFOddSufficiencyAt`), which runs the induction
-on the rank of which this case is a step. -/
+/-- **The odd middle case is done:** in the middle case, `(𝓐, ā) ≤_{2α+1} (𝓑, b̄)`. For a
+challenge `d̄` and `D = ⟨b̄d̄⟩`, Steps 1–3 extend `g` to `D` (`step3_extension`), the response
+`c̄` and the isomorphism `⟨b̄d̄⟩ → ⟨āc̄⟩` come from `tuple_response`, `⋆` gives the height goal
+(`height_goal`), and the height goal gives `(𝓑, b̄d̄) ≤_{2α} (𝓐, āc̄)`
+(`OddSetup.bfRel_of_heightGoal`, which uses the induction hypothesis through the library's
+characterization at `2α`). -/
 @[paper_claim "thm:bf/proof-odd-step3/c13"]
 theorem middle_case_done [Countable A] [Countable B] (C : AlgBFOddCondData p hA hB α a b)
-    (_hmid : MiddleCase p hA hB α) : BFRel (2 * α + 1) n a b :=
-  algBFOddSufficiencyAt p α hA hB a b ⟨C⟩
+    (hmid : OddMiddleCase p hA hB α) : BFRel (2 * α + 1) n a b := by
+  refine (OddSetup.bf_odd_iff_forall_challenge α a b).2 fun m d ↦ ?_
+  obtain ⟨f, hf, hstar, hext⟩ := step3_extension p C hmid
+    (tupleSubgroup_finite p hB.primary _) (tupleSubgroup_le_append_left b d)
+  obtain ⟨c, -, -, C', hC'⟩ := tuple_response p C d f hf hext
+  refine ⟨c, OddSetup.bfRel_of_heightGoal p hA hB C C' (height_goal p hA hB C' fun β hβ x ↦ ?_)⟩
+  rw [hC']
+  exact ((star_iff_respects p α f).1 hstar).1 β hβ x
 
 end Response
 
@@ -1811,25 +1893,13 @@ theorem long_high_root (gi : Bi →+ (⊤ : AddSubgroup A)) {k : ℕ} (h : StarK
   exact (mem_ulmSubgroup_succ_iff p _ _).2
     ⟨x, ulmSubgroup_antitone p (Order.le_succ _) hx, rfl⟩
 
-omit hp in
-/-- In a reduced group a nonzero element has height below the length. -/
-theorem ulmHeight_lt_ulmLength' [Fact p.Prime] {G : Type u} [AddCommGroup G]
-    (hG : IsReducedPGroup p G) {x : G} (hx : x ≠ 0) :
-    ulmHeight p x < ((ulmLength p hG : Ordinal.{0}) : WithTop Ordinal.{0}) := by
-  obtain ⟨β, hβ, hβs⟩ := exists_ulmHeight_eq_of_ne_zero (p := p) hG hx
-  rw [ulmHeight_eq_of_mem_not_mem_succ p x β hβ hβs, WithTop.coe_lt_coe]
-  by_contra hle
-  have hbot : ulmSubgroup p β (G := G) = ⊥ := le_bot_iff.mp
-    ((ulmSubgroup_antitone p (not_lt.mp hle)).trans (ulmLength.at_ulmLength p hG).le)
-  exact hx (by simpa [hbot] using hβ)
-
 /-- **In the middle case no level is lost:** every nonzero element of `𝓑` (so of `D`) has height
 below `λ_𝓑 < ωα + ω`. -/
 @[paper_claim "thm:bf/proof-odd-long/c06"]
-theorem middle_heights_lt (hmid : MiddleCase p hA hB α) :
+theorem middle_heights_lt (hmid : OddMiddleCase p hA hB α) :
     (∀ y : B, y ≠ 0 → ulmHeight p y < ((ulmLength p hB : Ordinal.{0}) : WithTop Ordinal.{0})) ∧
       (ulmLength p hB : Ordinal.{0}) < ω * α + ω :=
-  ⟨fun _ hy ↦ ulmHeight_lt_ulmLength' p hB hy, hmid.2.1.trans_lt hmid.2.2⟩
+  ⟨fun _ hy ↦ BaseLimit.ulmHeight_lt_ulmLength p hB hy, hmid.2.1.trans_lt hmid.2.2⟩
 
 /-- **`g_0 = g` satisfies `⋆_n`** for every `n < ω`, since `ωα + n ≤ ωα + ω`. In the paper
 `n = log_p [D : B]`. -/
@@ -1849,18 +1919,18 @@ theorem starK_zero {F : AddSubgroup B} {E : AddSubgroup A} {f : F →+ E}
 Lemma `adjoin`(1) with `[ωα, ωα + k + 1)` gives `g_{i+1}` injective satisfying `⋆_{k+1}`, hence
 `⋆_k`. -/
 @[paper_claim "thm:bf/proof-odd-long/c25"]
-theorem long_low_case (gi : Bi →+ (⊤ : AddSubgroup A)) (hgi : Function.Injective gi) {k : ℕ}
-    (h : StarK p α (k + 1) gi) {x : B} {w : A} {β : Ordinal.{0}} (hpx : p • x ∈ Bi)
+theorem long_low_case (hB : IsReducedPGroup p B) (gi : Bi →+ (⊤ : AddSubgroup A))
+    (hgi : Function.Injective gi) {k : ℕ}
+    (h : StarK p α (k + 1) gi) {x : B} {w : A} {β : Ordinal.{0}} (hx : x ∉ Bi) (hpx : p • x ∈ Bi)
     (hxβ : x ∈ ulmSubgroup p β (G := B)) (hxSucc : x ∉ ulmSubgroup p (Order.succ β) (G := B))
-    (hβ : β < ω * α) (hwβ : w ∈ ulmSubgroup p β (G := A))
+    (hwβ : w ∈ ulmSubgroup p β (G := A))
     (hwSucc : w ∉ ulmSubgroup p (Order.succ β) (G := A)) (hxProper : IsProper p Bi x)
     (hwProper : IsProper p (AddMonoidHom.range ((⊤ : AddSubgroup A).subtype.comp gi)) w)
     (hpw : p • w = (gi ⟨p • x, hpx⟩ : A)) (g' : adjoinElem Bi x →+ (⊤ : AddSubgroup A))
     (hg'F : ∀ a : Bi, (g' ⟨a, le_adjoinElem Bi x a.2⟩ : A) = (gi a : A))
     (hg'x : (g' ⟨x, mem_adjoinElem_right Bi x⟩ : A) = w) :
     Function.Injective g' ∧ StarK p α (k + 1) g' ∧ StarK p α k g' := by
-  obtain ⟨hinj, hresp⟩ := adjoin_one p gi hgi
-    (Ordinal.isSuccPrelimit_mul_left Ordinal.isSuccLimit_omega0) h hpx hxβ hxSucc hβ hwβ hwSucc
+  obtain ⟨hinj, hresp⟩ := adjoin_one p hB gi hgi le_self_add h hx hpx hxβ hxSucc hwβ hwSucc
     hxProper hwProper hpw g' hg'F hg'x
   exact ⟨hinj, hresp, StarK.lower p hresp⟩
 
@@ -1901,7 +1971,7 @@ theorem long_y_mem (gi : Bi →+ (⊤ : AddSubgroup A)) {k : ℕ} (h : StarK p �
 (Proposition `inf-room`: `β' + ω = ωα + ω ≤ λ_𝓐`), so the room `R_{β'}(𝓐, E)` of a finite `E`
 (here `A_i`) is nonzero. -/
 @[paper_claim "thm:bf/proof-odd-long/c31"]
-theorem long_room_nontrivial (hlong : LongCase p hA hB α) {E : AddSubgroup A}
+theorem long_room_nontrivial (hlong : OddLongCase p hA hB α) {E : AddSubgroup A}
     (hE : Set.Finite (E : Set A)) {β' : Ordinal.{0}} (h1 : ω * α ≤ β') (h2 : β' < ω * α + ω) :
     Set.Infinite (pSocleAt p β' (G := A) : Set A) ∧ Nontrivial (room p E β') := by
   have hinf := AlgBFEvenStrongCondData.infinite_pSocleAt_of_longWindow p hA hlong.2 h1 h2
@@ -1912,7 +1982,7 @@ theorem long_room_nontrivial (hlong : LongCase p hA hB α) {E : AddSubgroup A}
 `B_i` and `h(x) = β ≥ ωα`, there is `w` with `p w = g_i(p x)`, `h(w) ≥ β'` and `w ∉ A_i`. From
 `long_y_mem`, `long_room_nontrivial` and `exists_root_of_room`. -/
 @[paper_claim "thm:bf/proof-odd-long/c32"]
-theorem long_exists_w (hlong : LongCase p hA hB α) (hBi : Set.Finite (Bi : Set B))
+theorem long_exists_w (hlong : OddLongCase p hA hB α) (hBi : Set.Finite (Bi : Set B))
     (gi : Bi →+ (⊤ : AddSubgroup A)) {k : ℕ} (h : StarK p α (k + 1) gi) {x : B}
     (hpx : p • x ∈ Bi) {β : Ordinal.{0}} (hxβ : x ∈ ulmSubgroup p β (G := B))
     (hβ : ω * α ≤ β) :
@@ -1934,7 +2004,7 @@ theorem long_exists_w (hlong : LongCase p hA hB α) (hBi : Set.Finite (Bi : Set 
 `h(x) = β ≥ ωα`, then `g_i` extends to an injective `g_{i+1}` on `⟨B_i, x⟩` satisfying `⋆_k`. From
 `long_exists_w`, `exists_adjoin_extension` and Lemma `adjoin`(2) (`adjoin_two`). -/
 @[paper_claim "thm:bf/proof-odd-long/c26"]
-theorem long_high_case (hlong : LongCase p hA hB α) (hBi : Set.Finite (Bi : Set B))
+theorem long_high_case (hlong : OddLongCase p hA hB α) (hBi : Set.Finite (Bi : Set B))
     (gi : Bi →+ (⊤ : AddSubgroup A)) (hgi : Function.Injective gi) {k : ℕ}
     (h : StarK p α (k + 1) gi) {x : B} (hx : x ∉ Bi) (hpx : p • x ∈ Bi)
     (hxProper : IsProper p Bi x) {β : Ordinal.{0}} (hxβ : x ∈ ulmSubgroup p β (G := B))
@@ -1943,52 +2013,48 @@ theorem long_high_case (hlong : LongCase p hA hB α) (hBi : Set.Finite (Bi : Set
       (∀ a : Bi, (g' ⟨a, le_adjoinElem Bi x a.2⟩ : A) = (gi a : A)) ∧
       Function.Injective g' ∧ StarK p α k g' := by
   obtain ⟨w, hpw, hw, hwout⟩ := long_exists_w p hlong hBi gi h hpx hxβ hβ
-  obtain ⟨g', hg'F, hg'x, -⟩ := exists_adjoin_extension p gi hx hpx hpw
-  obtain ⟨hinj, hresp⟩ := adjoin_two p gi hgi
-    (Ordinal.isSuccPrelimit_mul_left Ordinal.isSuccLimit_omega0) le_self_add (StarK.lower p h)
-    hpx hxβ hxSucc hβ hxProper hw hwout hpw g' hg'F hg'x
+  obtain ⟨g', hg'F, hg'x, -⟩ := exists_adjoin_extension p hB gi hgi hx hxProper hpx hpw
+  obtain ⟨hinj, hresp⟩ := adjoin_two p hB gi hgi le_self_add (StarK.lower p h)
+    hx hpx hxβ hxSucc hβ hxProper hw hwout hpw g' hg'F hg'x
   exact ⟨g', hg'F, hinj, hresp⟩
 
-/-- **The odd long case, and with it the odd case of `(⇐)`, is done:** in the long case
-`(𝓐, ā) ≤_{2α+1} (𝓑, b̄)`. The library's `algBFOddSufficiencyAt`. -/
-@[paper_claim "thm:bf/proof-odd-long/c35"]
-theorem long_case_done [Countable A] [Countable B] (C : AlgBFOddCondData p hA hB α a b)
-    (_hlong : LongCase p hA hB α) : BFRel (2 * α + 1) n a b :=
-  algBFOddSufficiencyAt p α hA hB a b ⟨C⟩
-
-/-- **The odd case of `(⇐)`:** for countable groups, conditions 1(a)–(e) give
-`(𝓐, ā) ≤_{2α+1} (𝓑, b̄)`. -/
-@[paper_claim "thm:bf/proof-odd-long/c35"]
-theorem odd_case_done [Countable A] [Countable B] (hA : IsReducedPGroup p A)
-    (hB : IsReducedPGroup p B) (h : AlgBFOddCond p hA hB α a b) : BFRel (2 * α + 1) n a b :=
-  algBFOddSufficiencyAt p α hA hB a b h
-
-
-/-- **One step of the countdown, with Kaplansky's normalization (variant, untagged).** In the
-long case, if `g_i` is injective on a finite `B_i` and satisfies `⋆_{k+1}`, and `x ∉ B_i` with
-`p x ∈ B_i` is proper with respect to `B_i` **with `h(p x)` maximal among proper representatives
-of `x + B_i`**, then `g_i` extends to an injective `g_{i+1}` on `⟨B_i, x⟩` satisfying `⋆_k`. The
-maximality is what the library's Lemma `proper-image` needs (`proper_image_of_normalized`) in the
-case `h(x) < ωα`; so this does not check `odd-long/c11` (nor `c03`, `c21`), where `x` is only as
-in Lemma `normalize`. -/
-theorem countdown_step_normalized (C : AlgBFOddCondData p hA hB α a b)
-    (hlong : LongCase p hA hB α) (hBi : Set.Finite (Bi : Set B))
+/-- **Case `β < ωα` of the countdown.** If `g_i` is injective on a finite `B_i` and satisfies
+`⋆_{k+1}`, and `x ∉ B_i` is proper with respect to `B_i`, `p x ∈ B_i`, `h(x) = β < ωα`, then
+`g_i` extends to an injective `g_{i+1}` on `⟨B_i, x⟩` satisfying `⋆_k`: Lemma `proper-image`
+(`proper_image_step`) gives `w`, and Lemma `adjoin`(1) keeps `⋆_{k+1}` (`long_low_case`). -/
+@[paper_claim "thm:bf/proof-odd-long/c21"]
+theorem long_low_exists (C : AlgBFOddCondData p hA hB α a b) (hBi : Set.Finite (Bi : Set B))
     (gi : Bi →+ (⊤ : AddSubgroup A)) (hgi : Function.Injective gi) {k : ℕ}
     (h : StarK p α (k + 1) gi) {x : B} (hx : x ∉ Bi) (hpx : p • x ∈ Bi)
-    (hxProper : IsProper p Bi x)
-    (hpxMax : ∀ y : B, y - x ∈ Bi → IsProper p Bi y → ulmHeight p (p • y) ≤ ulmHeight p (p • x)) :
+    (hxProper : IsProper p Bi x) {β : Ordinal.{0}} (hxβ : x ∈ ulmSubgroup p β (G := B))
+    (hxSucc : x ∉ ulmSubgroup p (Order.succ β) (G := B)) (hβ : β < ω * α) :
+    ∃ g' : adjoinElem Bi x →+ (⊤ : AddSubgroup A),
+      (∀ a : Bi, (g' ⟨a, le_adjoinElem Bi x a.2⟩ : A) = (gi a : A)) ∧
+      Function.Injective g' ∧ StarK p α k g' := by
+  obtain ⟨w, hwProper, hpw, hwβ, hwSucc⟩ :=
+    proper_image_step p C hBi gi hgi h hpx hxProper hβ hxβ hxSucc
+  obtain ⟨g', hg'F, hg'x, -⟩ := exists_adjoin_extension p hB gi hgi hx hxProper hpx hpw
+  obtain ⟨hinj, -, hk⟩ := long_low_case p hB gi hgi h hx hpx hxβ hxSucc hwβ hwSucc hxProper
+    hwProper hpw g' hg'F hg'x
+  exact ⟨g', hg'F, hinj, hk⟩
+
+/-- **One step of the countdown.** In the long case, if `g_i` is injective on a finite `B_i` and
+satisfies `⋆_{k+1}`, and `x ∉ B_i` is as in Lemma `normalize` (`p x ∈ B_i`, `x` proper with
+respect to `B_i`), then its extension `g_{i+1}` to `⟨B_i, x⟩` satisfies `⋆_k`: the two cases
+`h(x) < ωα` (`long_low_exists`) and `h(x) ≥ ωα` (`long_high_case`). In the second case the step
+may lose one level, which is the precise form of the remark `thm:bf/proof-odd-long/c03`. -/
+@[paper_claim "thm:bf/proof-odd-long/c11", paper_claim "thm:bf/proof-odd-long/c03"]
+theorem countdown_step (C : AlgBFOddCondData p hA hB α a b) (hlong : OddLongCase p hA hB α)
+    (hBi : Set.Finite (Bi : Set B)) (gi : Bi →+ (⊤ : AddSubgroup A))
+    (hgi : Function.Injective gi) {k : ℕ} (h : StarK p α (k + 1) gi) {x : B} (hx : x ∉ Bi)
+    (hpx : p • x ∈ Bi) (hxProper : IsProper p Bi x) :
     ∃ g' : adjoinElem Bi x →+ (⊤ : AddSubgroup A),
       (∀ a : Bi, (g' ⟨a, le_adjoinElem Bi x a.2⟩ : A) = (gi a : A)) ∧
       Function.Injective g' ∧ StarK p α k g' := by
   obtain ⟨β, hxβ, hxSucc⟩ := exists_ulmHeight_eq_of_ne_zero (p := p) hB
     fun h0 : x = 0 ↦ hx (h0 ▸ Bi.zero_mem)
   rcases lt_or_ge β (ω * α) with hβ | hβ
-  · obtain ⟨w, hpw, hwβ, hwSucc, hwProper⟩ := proper_image_of_normalized p C hBi gi hgi
-      h.presBelow hpx hβ hxβ hxSucc hxProper hpxMax
-    obtain ⟨g', hg'F, hg'x, -⟩ := exists_adjoin_extension p gi hx hpx hpw
-    obtain ⟨hinj, -, hk⟩ := long_low_case p gi hgi h hpx hxβ hxSucc hβ hwβ hwSucc hxProper
-      hwProper hpw g' hg'F hg'x
-    exact ⟨g', hg'F, hinj, hk⟩
+  · exact long_low_exists p C hBi gi hgi h hx hpx hxProper hxβ hxSucc hβ
   · exact long_high_case p hlong hBi gi hgi h hx hpx hxProper hxβ hxSucc hβ
 
 omit hp in
@@ -2012,9 +2078,9 @@ theorem countdown_chain {Bs : ℕ → AddSubgroup B} (gs : ∀ i, Bs i →+ (⊤
       exact hstep i (by omega) _ h1
 
 omit hp in
-/-- **The countdown suffices.** With `n` extensions, `g_n` satisfies `⋆_0`, which is height
+/-- **The countdown suffices** (conditional form, untagged; the construction is
+`long_extension`). With `n` extensions, `g_n` satisfies `⋆_0`, which is height
 preservation below `ωα`, all that the height goal needs. From `countdown_chain`. -/
-@[paper_claim "thm:bf/proof-odd-long/c10"]
 theorem countdown_suffices {Bs : ℕ → AddSubgroup B} (gs : ∀ i, Bs i →+ (⊤ : AddSubgroup A))
     (N : ℕ) (h0 : StarK p α N (gs 0))
     (hstep : ∀ i < N, ∀ k : ℕ, StarK p α (k + 1) (gs i) → StarK p α k (gs (i + 1))) :
@@ -2023,47 +2089,6 @@ theorem countdown_suffices {Bs : ℕ → AddSubgroup B} (gs : ∀ i, Bs i →+ (
   have h := countdown_chain p gs N h0 hstep N le_rfl
   rw [Nat.sub_self] at h
   exact ⟨h, h.1⟩
-
-/-- Adjoining `x ∉ S` with `p x ∈ S` multiplies the order by `p`: the elements of `⟨S, x⟩` are
-the `a + j x` with `a ∈ S` and `0 ≤ j < p`, each once. -/
-theorem card_adjoinElem {S : AddSubgroup B} {x : B} (hx : x ∉ S) (hpx : p • x ∈ S) :
-    Nat.card (adjoinElem S x) = Nat.card S * p := by
-  have hp0 : (0 : ℤ) < p := by exact_mod_cast hp.out.pos
-  let f : S × Fin p → adjoinElem S x := fun q ↦
-    ⟨(q.1 : B) + (q.2 : ℕ) • x, mem_adjoinElem_iff.2 ⟨q.1, q.1.2, ((q.2 : ℕ) : ℤ), by simp⟩⟩
-  have hbij : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, i⟩ ⟨a', i'⟩ h
-      have h' : (a : B) + (i : ℕ) • x = a' + (i' : ℕ) • x := congrArg Subtype.val h
-      have hdiff : (((i : ℕ) : ℤ) - ((i' : ℕ) : ℤ)) • x ∈ S := by
-        have : (((i : ℕ) : ℤ) - ((i' : ℕ) : ℤ)) • x = (a' : B) - a := by
-          rw [sub_zsmul, natCast_zsmul, natCast_zsmul,
-            show (a' : B) = a + (i : ℕ) • x - (i' : ℕ) • x by rw [h']; abel]
-          abel
-        rw [this]
-        exact S.sub_mem a'.2 a.2
-      have hdvd := dvd_of_zsmul_mem_of_not_mem (p := p) hx hpx _ hdiff
-      have hmod : ((i' : ℕ) : ℤ) % p = ((i : ℕ) : ℤ) % p := (Int.modEq_iff_dvd.2 hdvd)
-      rw [Int.emod_eq_of_lt (by positivity) (by exact_mod_cast i'.2),
-        Int.emod_eq_of_lt (by positivity) (by exact_mod_cast i.2)] at hmod
-      have hii : i = i' := Fin.ext (by exact_mod_cast hmod.symm)
-      subst hii
-      have : a = a' := Subtype.ext (by simpa using h')
-      rw [this]
-    · rintro ⟨z, hz⟩
-      obtain ⟨a, ha, k, hrepr⟩ := mem_adjoinElem_iff.1 hz
-      have h0 : 0 ≤ k % p := Int.emod_nonneg _ hp0.ne'
-      have hlt : k % p < p := Int.emod_lt_of_pos _ hp0
-      refine ⟨(⟨a + (k / p) • (p • x), S.add_mem ha (S.zsmul_mem hpx _)⟩,
-        ⟨(k % p).toNat, by omega⟩), Subtype.ext ?_⟩
-      change a + (k / p) • (p • x) + (k % p).toNat • x = z
-      rw [← hrepr, add_assoc]
-      congr 1
-      have e : ((k % p).toNat : ℤ) = k % p := Int.toNat_of_nonneg h0
-      simp only [← natCast_zsmul, e, smul_smul, ← add_smul]
-      rw [Int.ediv_mul_add_emod]
-  rw [← Nat.card_eq_of_bijective f hbij, Nat.card_prod, Nat.card_eq_fintype_card (α := Fin p),
-    Fintype.card_fin]
 
 /-- **After `n` extensions, `B_n = D`.** If `[D : B] = p^n` and `B = B_0 ⊆ B_1 ⊆ … ⊆ B_n ⊆ D`
 with `B_{i+1} = ⟨B_i, x_i⟩`, `x_i ∉ B_i` and `p x_i ∈ B_i`, then `B_n = D`: each step multiplies
@@ -2086,6 +2111,133 @@ theorem countdown_fills_D {D : AddSubgroup B} (hD : Set.Finite (D : Set B)) (N :
         ring
   have : Finite D := hD.to_subtype
   exact AddSubgroup.eq_of_le_of_card_ge hle (by rw [hN, hcard N le_rfl])
+
+/-- **`[D : B_i]` is a power of `p`.** For `B_i ≤ D` with `D` finite, `|D| = p^N |B_i|` for some
+`N`: adjoining a normalized element multiplies the order by `p` (`card_adjoinElem`), until the
+domain is `D`. With `B_i = B` this is the paper's `n = log_p [D : B]`, the number of
+extensions. -/
+@[paper_claim "thm:bf/proof-odd-long/c08"]
+theorem exists_pow_index (hBp : IsPrimaryPGroup p B) {D : AddSubgroup B}
+    (hD : Set.Finite (D : Set B)) :
+    ∀ (k : ℕ) (Bi : AddSubgroup B), Bi ≤ D → Nat.card D - Nat.card Bi ≤ k →
+      ∃ N : ℕ, Nat.card D = p ^ N * Nat.card Bi := by
+  have : Finite D := hD.to_subtype
+  have hp2 := hp.out.two_le
+  intro k
+  induction k with
+  | zero =>
+      intro Bi hBiD hk
+      have := AddSubgroup.eq_of_le_of_card_ge hBiD (by omega)
+      subst this
+      exact ⟨0, by simp⟩
+  | succ k ih =>
+      intro Bi hBiD hk
+      by_cases hne : ((D : Set B) \ Bi).Nonempty
+      · obtain ⟨x, ⟨hxD, hxBi⟩, hpx, -⟩ :=
+          HillInvariants.exists_normalized p hBp hBiD (hD.subset hBiD) hne
+        have hadj : adjoinElem Bi x ≤ D :=
+          sup_le hBiD ((AddSubgroup.closure_le _).2 (Set.singleton_subset_iff.2 hxD))
+        have hc := card_adjoinElem p hxBi hpx
+        have : Finite Bi := (hD.subset hBiD).to_subtype
+        have hpos : 0 < Nat.card Bi := Nat.card_pos
+        have hle := AddSubgroup.card_le_of_le hadj
+        have h2 : 2 * Nat.card Bi ≤ Nat.card Bi * p := by nlinarith
+        obtain ⟨N, hN⟩ := ih (adjoinElem Bi x) hadj (by omega)
+        exact ⟨N + 1, by rw [hN, hc, pow_succ]; ring⟩
+      · have hDB : D ≤ Bi := fun y hy ↦ by
+          by_contra hy'
+          exact hne ⟨y, hy, hy'⟩
+        obtain rfl := le_antisymm hBiD hDB
+        exact ⟨0, by simp⟩
+
+/-- **The countdown, induction step by step.** In the long case, let `g_i` be injective on
+`B_i ≤ D` with `[D : B_i] = p^N` and satisfy `⋆_N`. Then `g_i` extends to an injective map on `D`
+satisfying `⋆_0`. By induction on `N`: if `N = 0` then `B_i = D`; otherwise Lemma `normalize`
+gives the next `x` and `countdown_step` an extension to `⟨B_i, x⟩` with `⋆_{N-1}` and
+`[D : ⟨B_i, x⟩] = p^{N-1}`. So the map after `i` steps satisfies `⋆_{n-i}`. -/
+@[paper_claim "thm:bf/proof-odd-long/c12"]
+theorem countdown (C : AlgBFOddCondData p hA hB α a b) (hlong : OddLongCase p hA hB α)
+    {D : AddSubgroup B} (hD : Set.Finite (D : Set B)) :
+    ∀ (N : ℕ) (Bi : AddSubgroup B) (hBiD : Bi ≤ D) (gi : Bi →+ (⊤ : AddSubgroup A)),
+      Function.Injective gi → StarK p α N gi → Nat.card D = p ^ N * Nat.card Bi →
+      ∃ f : D →+ (⊤ : AddSubgroup A), Function.Injective f ∧ StarK p α 0 f ∧
+        ∀ y : Bi, (f ⟨y, hBiD y.2⟩ : A) = (gi y : A) := by
+  have : Finite D := hD.to_subtype
+  intro N
+  induction N with
+  | zero =>
+      intro Bi hBiD gi hgi h hc
+      have := AddSubgroup.eq_of_le_of_card_ge hBiD (by simp at hc; omega)
+      subst this
+      exact ⟨gi, hgi, h, fun _ ↦ rfl⟩
+  | succ N ih =>
+      intro Bi hBiD gi hgi h hc
+      have : Finite Bi := (hD.subset hBiD).to_subtype
+      have hpos : 0 < Nat.card Bi := Nat.card_pos
+      have hne : ((D : Set B) \ Bi).Nonempty := by
+        by_contra hne
+        have hDB : D ≤ Bi := fun y hy ↦ by
+          by_contra hy'
+          exact hne ⟨y, hy, hy'⟩
+        have hle := AddSubgroup.card_le_of_le hDB
+        have hp1 : 1 < p ^ (N + 1) := Nat.one_lt_pow (Nat.succ_ne_zero N) hp.out.one_lt
+        nlinarith
+      obtain ⟨x, ⟨hxD, hxBi⟩, hpx, hprop⟩ :=
+        HillInvariants.exists_normalized p hB.primary hBiD (hD.subset hBiD) hne
+      obtain ⟨g', hg'F, hinj', hk'⟩ :=
+        countdown_step p C hlong (hD.subset hBiD) gi hgi h hxBi hpx hprop
+      have hadj : adjoinElem Bi x ≤ D :=
+        sup_le hBiD ((AddSubgroup.closure_le _).2 (Set.singleton_subset_iff.2 hxD))
+      have hcard : Nat.card D = p ^ N * Nat.card (adjoinElem Bi x) := by
+        rw [card_adjoinElem p hxBi hpx, hc, pow_succ]
+        ring
+      obtain ⟨f, hf, hf0, hfe⟩ := ih (adjoinElem Bi x) hadj g' hinj' hk' hcard
+      exact ⟨f, hf, hf0, fun y ↦ (hfe ⟨y, le_adjoinElem Bi x y.2⟩).trans (hg'F y)⟩
+
+/-- **The countdown suffices.** In the long case, for a finite `D ⊇ B` with `[D : B] = p^n`,
+`g_0 = g` satisfies `⋆_n` (`g_starK`), there are `n` extensions, and the last map, defined on
+`D`, satisfies `⋆_0`, which is all the height goal needs (`countdown`). -/
+@[paper_claim "thm:bf/proof-odd-long/c10"]
+theorem long_extension (C : AlgBFOddCondData p hA hB α a b) (hlong : OddLongCase p hA hB α)
+    {D : AddSubgroup B} (hD : Set.Finite (D : Set B)) (hBD : tupleSubgroup b ≤ D) :
+    ∃ f : D →+ (⊤ : AddSubgroup A), Function.Injective f ∧ StarK p α 0 f ∧
+      ∀ y : tupleSubgroup b, (f ⟨y, hBD y.2⟩ : A) = (g p C y : A) := by
+  obtain ⟨N, hN⟩ := exists_pow_index p hB.primary hD _ (tupleSubgroup b) hBD le_rfl
+  let g0 : tupleSubgroup b →+ (⊤ : AddSubgroup A) :=
+    ((tupleSubgroup a).subtype.comp (g p C)).codRestrict ⊤ fun _ ↦ AddSubgroup.mem_top _
+  have hg0 : Function.Injective g0 := fun x y hxy ↦
+    C.iso.equiv.injective (Subtype.ext (congrArg Subtype.val hxy :))
+  have hs : StarK p α N g0 := (Respects.congr fun _ ↦ rfl).1 (g_starK p C N)
+  exact countdown p C hlong hD N _ hBD g0 hg0 hs hN
+
+/-- **The odd long case, and with it the odd case of `(⇐)`, is done:** in the long case
+`(𝓐, ā) ≤_{2α+1} (𝓑, b̄)`. For a challenge `d̄` and `D = ⟨b̄d̄⟩`, the countdown extends `g` to `D`
+with `⋆_0` (`long_extension`), which is height preservation below `ωα` (`starK_zero`); then
+`tuple_response`, `height_goal` and `OddSetup.bfRel_of_heightGoal`. -/
+@[paper_claim "thm:bf/proof-odd-long/c35"]
+theorem long_case_done [Countable A] [Countable B] (C : AlgBFOddCondData p hA hB α a b)
+    (hlong : OddLongCase p hA hB α) : BFRel (2 * α + 1) n a b := by
+  refine (OddSetup.bf_odd_iff_forall_challenge α a b).2 fun m d ↦ ?_
+  obtain ⟨f, hf, hstar, hext⟩ := long_extension p C hlong
+    (tupleSubgroup_finite p hB.primary _) (tupleSubgroup_le_append_left b d)
+  obtain ⟨c, -, -, C', hC'⟩ := tuple_response p C d f hf hext
+  refine ⟨c, OddSetup.bfRel_of_heightGoal p hA hB C C' (height_goal p hA hB C' fun β hβ x ↦ ?_)⟩
+  rw [hC']
+  exact starK_zero p hstar β hβ x
+
+/-- **The odd case of `(⇐)`:** for countable groups, conditions 1(a)–(e) give
+`(𝓐, ā) ≤_{2α+1} (𝓑, b̄)`. By the three cases (`OddSetup.odd_cases`): the short case
+(`OddSetup.short_case_answer`), the middle case (`middle_case_done`) and the long case
+(`long_case_done`). -/
+@[paper_claim "thm:bf/proof-odd-long/c35"]
+theorem odd_case_done [Countable A] [Countable B] (hA : IsReducedPGroup p A)
+    (hB : IsReducedPGroup p B) (h : AlgBFOddCond p hA hB α a b) : BFRel (2 * α + 1) n a b := by
+  obtain ⟨C⟩ := h
+  rcases (OddSetup.odd_cases p hA hB C).1 with hs | hm | hl
+  · exact (OddSetup.bf_odd_iff_forall_challenge α a b).2 fun m d ↦
+      OddSetup.short_case_answer p hA hB C hs d
+  · exact middle_case_done p C hm
+  · exact long_case_done p C hl
 
 end OddLong
 

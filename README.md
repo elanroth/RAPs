@@ -5,7 +5,7 @@ forth relations between tuples in countable **r**educed **a**belian **p**-groups
 accompanies the paper *Extending Isomorphisms of Reduced Abelian p-Groups* and builds on
 [UlmsTheorem](https://github.com/elanroth/UlmsTheorem), a formalization of Ulm's theorem.
 
-[The theorem](#the-theorem) · [Scott complexity](#scott-complexity) · [Where it is in Lean](#where-it-is-in-lean) · [Checking the proofs](#checking-the-proofs) · [License](#license-and-citation)
+[The theorem](#the-theorem) · [Scott complexity](#scott-complexity) · [Where it is in Lean](#where-it-is-in-lean) · [The proof, claim by claim](#the-proof-claim-by-claim) · [Checking the proofs](#checking-the-proofs) · [License](#license-and-citation)
 
 ## The theorem
 
@@ -38,8 +38,10 @@ let $`g`$ be the map $`b_i\mapsto a_i`$, and let $`\alpha`$ be an ordinal.
 Every ordinal is zero, a limit, $`2\alpha+1`$ or $`2\alpha+2`$, so the three parts cover every
 $`\gamma`$. In part 1, clause (e) makes the jump map in (d) well defined.
 
-This is the statement Lean proves. It differs from the paper in two places: the paper states
-the room clause of 2(d) as an equality, and it assumes $`\alpha`$ countable.
+This is the statement the library proves. It differs from the paper in two places: the paper
+states the room clause of 2(d) as an equality, and it assumes $`\alpha`$ countable. The
+paper's form, with the equality, is proved too: see
+[the proof, claim by claim](#the-proof-claim-by-claim).
 
 ## Scott complexity
 
@@ -70,6 +72,31 @@ The relation $`(\mathcal{A},\bar a)\le_\gamma(\mathcal{B},\bar b)`$ is `BFRel γ
 called `G`, `H` there. [`RAPs.lean`](RAPs.lean) prints the three theorems in full and lists
 the modules in reading order.
 
+## The proof, claim by claim
+
+The modules under [`RAPs/Paper`](RAPs/Paper) follow the paper's proofs sentence by sentence, in
+the paper's order, and state each assertion as a theorem of its own, so the paper can be read
+with the Lean statement of every step beside it. Start at [`RAPs/Paper.lean`](RAPs/Paper.lean),
+which lists the modules in reading order.
+
+- Each assertion (a *claim*) has an identifier such as `lemma:rel-root/c06`. A declaration that
+  checks a claim carries the tag `@[paper_claim "lemma:rel-root/c06"]`, and its docstring says
+  what the claim is.
+- Each module lists the claims that Lean checks by a different argument than the paper gives,
+  and the claims it does not check, with the reason.
+- The theorem in the paper's form, with room equality in 2(d), is
+  [`RAPs.Paper.BF.Statement.main_theorem`](RAPs/Paper/BF/Statement.lean).
+
+| Paper | Module |
+|---|---|
+| Sections 2–3: heights, properness, the Hill invariant, the transfer lemma | [`HillInvariants`](RAPs/Paper/HillInvariants.lean) |
+| Section 4: the room, the jump space and jump map, the worked example | [`InducedSpaces`](RAPs/Paper/InducedSpaces.lean) |
+| Section 4: the root lemmas, the adjoining lemma, Rado's theorem | [`RootLemmas`](RAPs/Paper/RootLemmas.lean) |
+| The relations and the statement of the theorem | [`BF/Statement`](RAPs/Paper/BF/Statement.lean) |
+| Proof: base and limit cases | [`BF/BaseLimit`](RAPs/Paper/BF/BaseLimit.lean) |
+| Proof: the odd case | [`BF/OddSetup`](RAPs/Paper/BF/OddSetup.lean), [`BF/OddReachHeights`](RAPs/Paper/BF/OddReachHeights.lean), [`BF/OddBudget`](RAPs/Paper/BF/OddBudget.lean), [`BF/OddRest`](RAPs/Paper/BF/OddRest.lean) |
+| Proof: the even case, the "only if" direction, the corollary without parameters | [`BF/EvenNecessity`](RAPs/Paper/BF/EvenNecessity.lean) |
+
 ## Checking the proofs
 
 Install Lean with [elan](https://github.com/leanprover/elan), download prebuilt Mathlib, and build:
@@ -82,7 +109,9 @@ lake build
 
 The Lean version is pinned in [`lean-toolchain`](lean-toolchain). The build fails if any
 proof is incomplete, and [`RAPsTest/AxiomGate.lean`](RAPsTest/AxiomGate.lean) checks that the
-three theorems use only Lean's standard axioms. The proofs were written with the help of AI
+three theorems use only Lean's standard axioms;
+[`RAPsTest/PaperClaims.lean`](RAPsTest/PaperClaims.lean) checks the same for every declaration
+tagged with a claim of the paper. The proofs were written with the help of AI
 coding assistants; Lean's kernel checks every proof.
 
 ## License and citation

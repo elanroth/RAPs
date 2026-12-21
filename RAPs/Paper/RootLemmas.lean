@@ -139,12 +139,11 @@ condition, and the library's `FiniteRado.hasIndependentTransversalOn_of_conditio
 
 ## Claims of this part that Lean does not check
 
-* `thm:rado/c04`: in Step 1 of the odd middle case, every choice from the affine sets `L_j`
-  keeps the needed heights, so only linear independence is left. Preview of Step 1 of the main
-  proof; see `RAPs.Paper.BF.OddRest`, where the sets `L_j` exist.
-* `thm:rado/c05`: by Rado's theorem it remains to check the dimension inequality for every `J`,
-  which comes from condition 1(d). Preview of Step 1 of the main proof; see
-  `RAPs.Paper.BF.OddRest`.
+None. The two sentences of the remark after Rado's theorem that look ahead to Step 1 of the
+main proof (`thm:rado/c04`: every choice from the affine sets `L_j` keeps the needed heights;
+`thm:rado/c05`: the dimension inequality for every `J` comes from condition 1(d)) are checked
+in `RAPs.Paper.BF.OddRest`, where the sets `L_j` exist
+(`every_choice_keeps_heights`, `rado_condition`).
 
 The setup sentences `lemma:rel-root/c02`, `lemma:rel-root/c04`, `lemma:proper-image/c10` and
 `lemma:adjoin/c14` only open a case or a contradiction and need no Lean statement.
