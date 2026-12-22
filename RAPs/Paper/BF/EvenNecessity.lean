@@ -11,6 +11,7 @@ import RAPs.Paper.InducedSpaces
 import RAPs.Paper.RootLemmas
 import RAPs.Paper.BF.Statement
 import RAPs.Paper.BF.BaseLimit
+import RAPs.Paper.BF.OddRest
 
 /-!
 # The main theorem: the even case of `(⇐)`, the direction `(⇒)`, and the corollary
@@ -25,7 +26,8 @@ The file builds on the earlier files of the walk-through: the height conditions 
 `normalize` of `RAPs.Paper.HillInvariants`, the room facts and Zippin's theorem of
 `RAPs.Paper.InducedSpaces`, Lemma `proper-image` of `RAPs.Paper.RootLemmas`, the paper's lists of
 conditions (`Statement.PartOneConditions`, `PartTwoConditions`, `PartThreeConditions`) and the
-earlier parts of the theorem of `RAPs.Paper.BF.Statement`, and `RAPs.Paper.BF.BaseLimit`.
+earlier parts of the theorem of `RAPs.Paper.BF.Statement`, the base and limit case of
+`RAPs.Paper.BF.BaseLimit`, and the odd case of `RAPs.Paper.BF.OddRest`.
 
 ## The paper's condition of part 2
 
@@ -63,11 +65,11 @@ room goal holds (`even_short_room_goal`).
 `⋆_k` (`Star`) is height preservation below `ωα + k` in the paper's sense, which includes the
 level `ωα + k` (`star_iff`; for an isomorphism it is `HillInvariants.HeightPreservingBelow`,
 `star_iff_heightPreservingBelow`); `⋆_{k+1}` implies `⋆_k` (`star_succ_imp`), and `g`
-satisfies every `⋆_N` (`even_long_initial_star`). The induction step adjoins an element `x` of `D` given by
-Lemma `normalize` (`HillInvariants.exists_normalized`). If `h(x) = β < ωα + ω` then `β < ωα + M`
-(`even_long_low_lt_cutoff`), so `⋆_{k+1}` makes the map height preserving below `β + 2`
-(`even_long_pres_below_add_two`); the Ulm invariants of `B` are dominated by those of `A` below
-`ωα + ω` (`even_long_ulm_below`, `even_long_ulm_window`, `even_long_ulm_le`); Lemma
+satisfies every `⋆_N` (`even_long_initial_star`). The induction step adjoins an element `x`
+of `D` given by Lemma `normalize` (`HillInvariants.exists_normalized`). If `h(x) = β < ωα + ω`
+then `β < ωα + M` (`even_long_low_lt_cutoff`), so `⋆_{k+1}` makes the map height preserving
+below `β + 2` (`even_long_pres_below_add_two`); the Ulm invariants of `B` are dominated by those
+of `A` below `ωα + ω` (`even_long_ulm_below`, `even_long_ulm_window`, `even_long_ulm_le`); Lemma
 `proper-image` (`RootLemmas.ProperImageSetup.proper_image`, through `proper_image`) gives a
 proper image `w` (`even_long_proper_image`), and Lemma
 `adjoin`(1) extends the map (`even_long_adjoin_low`, `even_long_step_low`). If `h(x) ≥ ωα + ω`
@@ -85,9 +87,9 @@ extensions reach all of `D` with `⋆_M` (`even_long_iterate`, `even_long_final`
 `g_n⁻¹` are defined (`even_long_floors`). On the window the room of `⟨b̄d̄⟩` is `ℵ₀`
 (`even_long_room_target`) and the left side is at most `ℵ₀` (`even_long_room_source_le`), so the
 room goal holds (`even_long_room_goal`). Assembled, these steps give the long case
-(`even_long_case`); with part 1 at `α` for the exchanged groups (`Statement.bf_odd_iff`, the
-induction hypothesis) the even case follows (`even_sufficiency`), and with it `(⇐)`
-(`sufficiency`).
+(`even_long_case`); with part 1 at `α` for the exchanged groups (the induction hypothesis, here
+the walk-through's odd case `OddRest.odd_case_done`) the even case follows
+(`even_sufficiency`), and with it `(⇐)` (`sufficiency`).
 
 ## The direction `(⇒)`
 
@@ -121,6 +123,10 @@ clause (`lengths_of_ulm_eq_below`), and `P_β = 0` exactly when `β ≥ λ`
 
 ## Claims that Lean checks by a different argument
 
+- `thm:bf/proof-even-goals/c08`: the paper's sentence only identifies the five goals with
+  conditions (a)–(e) of part 1 for the exchanged groups; Lean states it as an equivalence with
+  the relation at `2α + 1` for the exchanged pair, proved by part 1 of the theorem
+  (`Statement.bf_odd_iff`), where the paper would invoke the induction hypothesis.
 - `thm:bf/proof-even-short/c01`: the paper extends `g` to all of `B` by Fuchs' Lemma
   `nice-extend`; Lean answers each challenge by the library's construction for `⟨b̄d̄⟩`
   (`AlgebraicBFConditions.evenFiniteTupleOddResponses_of_evenData`).
@@ -141,9 +147,13 @@ clause (`lengths_of_ulm_eq_below`), and `P_β = 0` exactly when `β ≥ λ`
   library's one-generator extension lemmas (`FiniteEmbedding.socle_extend_build_map_*`, and the
   local `extend_presBelow_succ_of_mem`), which do the same computation, not
   `RootLemmas.adjoin_lemma` itself.
-- `thm:bf/proof-even-long/c46`: the even long case is assembled from this file's steps, but the
-  even short case is the library's construction (see `…/proof-even-short/c01`), and parts 1 and 3
-  are cited from `Statement.bf_odd_iff` and `Statement.bf_limit_iff`.
+- `thm:bf/proof-even-long/c46`: every part runs through the walk-through's own cases (the odd
+  case of `OddRest`, the even case of this file, the base and limit case of `BaseLimit`). What is
+  still taken from the library: the even short case is the library's construction in place of
+  Fuchs' Lemma `nice-extend` (see `…/proof-even-short/c01`), and inside the odd case, where the
+  paper invokes the induction hypothesis at a lower rank (parts 2 and 3), Lean calls the theorem
+  itself (`Statement.bf_even_iff`, `bf_limit_iff_algebraic`; see the list of
+  `RAPs.Paper.BF.OddSetup`).
 - `thm:bf/proof-nec-iso/c02`: the paper uses a `Δ_0` equation below `γ`; Lean descends the
   relation to rank `0` (`tupleIsoMap_of_bfRel`).
 - `thm:bf/proof-nec-length/c03`, `thm:bf/proof-nec-length/c06`: the paper uses the formulas
@@ -162,9 +172,10 @@ clause (`lengths_of_ulm_eq_below`), and `P_β = 0` exactly when `β ≥ λ`
   contradiction from the formulas `ρ̂^{n+1}_β(ȳ; ū)`; Lean proves 1(d) by the game
   (`AlgBFNecessity.kernelRoomBudgetAt_of_bfRel_odd`).
 - `thm:bf/proof-nec-kernel-room/c08`: `(⇒)` is assembled from the clause theorems above, which
-  use the game; `(⇐)` is `sufficiency`, in which `(⇐)` for parts 1 and 3, and the induction
-  hypothesis of the even case, are the library's characterization through `Statement.bf_odd_iff`
-  and `Statement.bf_limit_iff`, and the even short case is the library's construction.
+  use the game; `(⇐)` is `sufficiency`, which runs through the walk-through's own odd, even, and
+  base and limit cases, except that the even short case is the library's construction in place
+  of Fuchs' lemma, and that inside the odd case the induction hypothesis at lower ranks is the
+  theorem itself (`Statement.bf_even_iff`, `bf_limit_iff_algebraic`).
 
 ## Claims of this part that Lean does not check
 
@@ -1771,8 +1782,9 @@ theorem even_long_case [Countable A] [Countable B] {α : Ordinal.{0}}
 
 /-- **The even case of `(⇐)`.** For countable groups, the conditions of part 2 imply
 `(A, ā) ≤_{2α+2} (B, b̄)`: by `even_goal_iff` it suffices to answer every `d̄`; in the long case
-the answer is `even_long_case`, and part 1 at `α` for the exchanged groups
-(`Statement.bf_odd_iff`, the induction hypothesis) turns its conditions into the relation; in
+the answer is `even_long_case`, and part 1 at `α` for the exchanged groups (the induction
+hypothesis, the walk-through's odd case `OddRest.odd_case_done`) turns its conditions into the
+relation; in
 the short case the answer is `even_short_case`. -/
 theorem even_sufficiency [Countable A] [Countable B] {α : Ordinal.{0}}
     {a : Fin n → A} {b : Fin n → B} (h : Statement.PartTwoConditions p hA hB a b α) :
@@ -1783,22 +1795,33 @@ theorem even_sufficiency [Countable A] [Countable B] {α : Ordinal.{0}}
   rcases C.lengths with hshort | hlong
   · exact even_short_case p hA hB C hshort m d
   · obtain ⟨c, hc⟩ := even_long_case p hA hB C hlong d
-    exact ⟨c, (Statement.bf_odd_iff p hB hA (Fin.append b d) (Fin.append a c) α).2 hc⟩
+    exact ⟨c, OddRest.odd_case_done p hB hA
+      ((BaseLimit.algBFOddCond_iff_partOneConditions p hB hA α _ _).2 hc)⟩
 
 /-- **The direction `(⇐)` of the main theorem**, with the even long case done: for countable
 groups, each of the paper's lists of conditions (`Statement.PartOneConditions`,
-`PartTwoConditions`, `PartThreeConditions`) implies its relation. The even part is
-`even_sufficiency`; parts 1 and 3 are the cases treated before this one in the paper, cited as
-`Statement.bf_odd_iff` and `Statement.bf_limit_iff`. -/
+`PartTwoConditions`, `PartThreeConditions`) implies its relation. Part 1 is the walk-through's
+odd case (`OddRest.odd_case_done`, through `BaseLimit.algBFOddCond_iff_partOneConditions`);
+part 2 is `even_sufficiency`; part 3 is the base and limit case (`BaseLimit.base_case`,
+`BaseLimit.limit_case`), whose hypotheses at the lower ranks are parts 1 and 2, which hold at
+every rank. -/
 @[paper_claim "thm:bf/proof-even-long/c46"]
 theorem sufficiency [Countable A] [Countable B] (α : Ordinal.{0})
     (a : Fin n → A) (b : Fin n → B) :
     (Statement.PartOneConditions p hA hB a b α → BFRel (2 * α + 1) n a b) ∧
     (Statement.PartTwoConditions p hA hB a b α → BFRel (2 * α + 2) n a b) ∧
     ((Order.IsSuccLimit α ∨ α = 0) →
-      Statement.PartThreeConditions p hA hB a b α → BFRel α n a b) :=
-  ⟨(Statement.bf_odd_iff p hA hB a b α).2, even_sufficiency p hA hB,
-    fun hα ↦ (Statement.bf_limit_iff p hA hB a b α hα).2⟩
+      Statement.PartThreeConditions p hA hB a b α → BFRel α n a b) := by
+  refine ⟨fun h ↦ OddRest.odd_case_done p hA hB
+      ((BaseLimit.algBFOddCond_iff_partOneConditions p hA hB α a b).2 h),
+    even_sufficiency p hA hB, fun hα ⟨g, hb, hc, hd⟩ ↦ ?_⟩
+  let C : AlgBFLimitCondData p hA hB α a b :=
+    { iso := g, lengths := hb, ulm_below := hc, heights := hd }
+  rcases hα with hlim | rfl
+  · exact BaseLimit.limit_case p hA hB C hlim
+      (fun _ _ _ _ _ _ _ _ hG hH _ _ _ h ↦ OddRest.odd_case_done p hG hH h)
+      (fun _ _ _ _ _ _ _ _ hG hH _ _ _ h ↦ even_sufficiency p hG hH h)
+  · exact BaseLimit.base_case p hA hB C
 
 /-- **The main theorem, as the paper states it** (`thm:bf`): for countable reduced abelian
 `p`-groups, `≤_{2α+1}`, `≤_{2α+2}` and (for `α` a limit or zero) `≤_α` are characterized by the
