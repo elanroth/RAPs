@@ -100,7 +100,8 @@ extension has no element of order `p` in its kernel (`step2_ker_no_order_p`), so
 
 `⋆_k` is `StarK`, and `⋆_{k+1}` implies `⋆_k` (`StarK.lower`). A high element costs a level
 (`long_high_root`, `exists_root_of_floor`); in the middle case this does not happen
-(`middle_heights_lt`). By 1(e) `g` respects `[ωα, ωα + ω)` (`OddSetup.g_star`), so `g` satisfies
+(`middle_heights_lt`, `middle_no_level_lost`). By 1(e) `g` respects `[ωα, ωα + ω)`
+(`OddSetup.g_star`), so `g` satisfies
 `⋆_n` (`g_starK`), with `n = log_p [D : B]` (`exists_pow_index`). One step of the countdown
 (`countdown_step`) takes `⋆_{k+1}` to `⋆_k`: if `h(x) < ωα`, Lemma `proper-image` and Lemma
 `adjoin`(1) with `[ωα, ωα + k + 1)` (`long_low_exists`, `long_low_case`); if `h(x) ≥ ωα`, with
@@ -117,10 +118,11 @@ and the last map satisfies `⋆_0` (`long_extension`), which is height preservat
 
 - `thm:bf/proof-odd-long/c03`: a heuristic sentence ("each extension may lose one level"),
   tagged with its precise form, the countdown step `countdown_step`.
-- `thm:bf/proof-odd-long/c31`: the paper gets `P_{β'}(𝓐)` infinite from Proposition `inf-room`
-  (through Zippin's theorem, for countable groups); Lean uses the library's
-  `AlgBFEvenStrongCondData.infinite_pSocleAt_of_longWindow` (a reduced group with finite socle is
-  finite), which needs no countability.
+- `thm:bf/proof-odd-long/c04`: a heuristic sentence ("`⋆_{k+1}` only gives …"), tagged with the
+  positive half of its precise form (`long_high_root`: the floor at `ωα + k + 1` and a root at
+  `ωα + k`).
+- `thm:bf/proof-odd-long/c05`: a heuristic sentence ("taking a root costs one level"), tagged with
+  the positive half of its precise form (`exists_root_of_floor`).
 
 ## Claims of this part that Lean does not check
 
@@ -1270,7 +1272,8 @@ noncomputable def adjoinSetupOf (hB : IsReducedPGroup p B) {F : AddSubgroup B}
 proper with respect to `F`, `p x ∈ F` and `p w = f(p x)`, then `f` extends to a homomorphism `f'`
 on `⟨F, x⟩` with `f'(x) = w`, whose image lies in `⟨f(F), w⟩`: the map `ĝ` of
 `RootLemmas.AdjoinSetup` (with the trivial interval `[0, 0)`, which every map respects). -/
-@[paper_claim "thm:bf/proof-odd-step2/c10", paper_claim "thm:bf/proof-odd-step3/c07"]
+@[paper_claim "thm:bf/proof-odd-step2/c10", paper_claim "thm:bf/proof-odd-step3/c07",
+  paper_claim "thm:bf/proof-odd-long/c24", paper_claim "thm:bf/proof-odd-long/c34"]
 theorem exists_adjoin_extension (hB : IsReducedPGroup p B) {F : AddSubgroup B}
     (f : F →+ (⊤ : AddSubgroup A)) (hf : Function.Injective f) {x : B}
     (hx : x ∉ F) (hxProper : IsProper p F x) (hpx : p • x ∈ F) {w : A}
@@ -1901,6 +1904,22 @@ theorem middle_heights_lt (hmid : OddMiddleCase p hA hB α) :
       (ulmLength p hB : Ordinal.{0}) < ω * α + ω :=
   ⟨fun _ hy ↦ BaseLimit.ulmHeight_lt_ulmLength p hB hy, hmid.2.1.trans_lt hmid.2.2⟩
 
+/-- **In the middle case no level is lost (the conclusion).** In the middle case
+`𝓑_{ωα+ω} = 0`, so a map that is height nondecreasing below `ωα + ω` is height nondecreasing at
+every level; in particular `g` is (`floor_of_middle`). So the root `w` of a step never has to be
+taken lower than the height of `x`. -/
+@[paper_claim "thm:bf/proof-odd-long/c06"]
+theorem middle_no_level_lost (C : AlgBFOddCondData p hA hB α a b)
+    (hmid : OddMiddleCase p hA hB α) :
+    IsHeightFloorOn p (g p C) ∧ ∀ {F : AddSubgroup B} {E : AddSubgroup A} (f : F →+ E),
+      (∀ β ≤ ω * α + ω, IsHeightFloorAt p f β) → IsHeightFloorOn p f := by
+  refine ⟨floor_of_middle p C hmid, fun f h γ z hz ↦ ?_⟩
+  by_cases hγ : γ ≤ ω * α + ω
+  · exact h γ hγ z hz
+  · obtain rfl : z = 0 := Subtype.ext (by
+      simpa [tail_eq_bot_of_middle p hmid] using ulmSubgroup_antitone p (le_of_not_ge hγ) hz)
+    simp
+
 /-- **`g_0 = g` satisfies `⋆_n`** for every `n < ω`, since `ωα + n ≤ ωα + ω`. In the paper
 `n = log_p [D : B]`. -/
 @[paper_claim "thm:bf/proof-odd-long/c09", paper_claim "thm:bf/proof-odd-long/c19"]
@@ -1935,14 +1954,13 @@ theorem long_low_case (hB : IsReducedPGroup p B) (gi : Bi →+ (⊤ : AddSubgrou
   exact ⟨hinj, hresp, StarK.lower p hresp⟩
 
 /-- **The Relative Root Lemma, as used here.** To find `w` with `p w = y`, `h(w) ≥ β'` and
-`w ∉ E`, it suffices that `y ∈ 𝓐_{β'+1}` and `R_{β'}(𝓐, E) ≠ 0`. The library's
-`exists_root_notMem_iff`; its own countdown takes another route
-(`OddLongCountdown.exists_target_root_outside_range`). -/
+`w ∉ E`, it suffices that `y ∈ 𝓐_{β'+1}` and `R_{β'}(𝓐, E) ≠ 0`
+(`RootLemmas.relative_root_lemma`). -/
 @[paper_claim "thm:bf/proof-odd-long/c28"]
 theorem exists_root_of_room {E : AddSubgroup A} {y : A} {β' : Ordinal.{0}}
     (h : y ∈ ulmSubgroup p (Order.succ β') (G := A) ∧ Nontrivial (room p E β')) :
     ∃ w : A, p • w = y ∧ w ∈ ulmSubgroup p β' (G := A) ∧ w ∉ E :=
-  (exists_root_notMem_iff p E y β').2 ⟨h.1, Or.inl ((room_nontrivial_iff p E β').1 h.2)⟩
+  (RootLemmas.relative_root_lemma p E y β').2 ⟨h.1, Or.inl h.2⟩
 
 omit hp in
 /-- **The high case, the source.** With `β' = min {β, ωα + k}` and `h(x) = β`,
@@ -1968,13 +1986,21 @@ theorem long_y_mem (gi : Bi →+ (⊤ : AddSubgroup A)) {k : ℕ} (h : StarK p �
   exact ⟨hle, h.2 _ hle _ (AddSubgroup.mem_inf.1 (long_px_mem p hpx hxβ k)).2⟩
 
 /-- **The high case, room.** In the long case, for `ωα ≤ β' < ωα + ω`, `P_{β'}(𝓐)` is infinite
-(Proposition `inf-room`: `β' + ω = ωα + ω ≤ λ_𝓐`), so the room `R_{β'}(𝓐, E)` of a finite `E`
+(Proposition `inf-room`, `InducedSpaces.rank_pSocleAt_eq_aleph0`: `β' + ω = ωα + ω ≤ λ_𝓐`, for
+countable `𝓐`), so the room `R_{β'}(𝓐, E)` of a finite `E`
 (here `A_i`) is nonzero. -/
 @[paper_claim "thm:bf/proof-odd-long/c31"]
-theorem long_room_nontrivial (hlong : OddLongCase p hA hB α) {E : AddSubgroup A}
+theorem long_room_nontrivial [Countable A] (hlong : OddLongCase p hA hB α)
+    {E : AddSubgroup A}
     (hE : Set.Finite (E : Set A)) {β' : Ordinal.{0}} (h1 : ω * α ≤ β') (h2 : β' < ω * α + ω) :
     Set.Infinite (pSocleAt p β' (G := A) : Set A) ∧ Nontrivial (room p E β') := by
-  have hinf := AlgBFEvenStrongCondData.infinite_pSocleAt_of_longWindow p hA hlong.2 h1 h2
+  have hrank : Module.rank (ZMod p) (pSocleAt p β' (G := A)) = Cardinal.aleph0 :=
+    InducedSpaces.rank_pSocleAt_eq_aleph0 p hA β'
+      ((AlgBFEvenStrongCondData.add_omega_eq_of_mem_window h1 h2).trans_le hlong.2)
+  have hinf : Set.Infinite (pSocleAt p β' (G := A) : Set A) := fun hfin ↦ by
+    have : Finite (pSocleAt p β' (G := A)) := hfin.to_subtype
+    have : Module.Finite (ZMod p) (pSocleAt p β' (G := A)) := Module.Finite.of_finite
+    exact (Module.rank_lt_aleph0 (ZMod p) _).ne hrank
   refine ⟨hinf, (room_nontrivial_iff p E β').2 fun hle ↦ ?_⟩
   exact hinf (hE.subset hle)
 
@@ -1982,7 +2008,8 @@ theorem long_room_nontrivial (hlong : OddLongCase p hA hB α) {E : AddSubgroup A
 `B_i` and `h(x) = β ≥ ωα`, there is `w` with `p w = g_i(p x)`, `h(w) ≥ β'` and `w ∉ A_i`. From
 `long_y_mem`, `long_room_nontrivial` and `exists_root_of_room`. -/
 @[paper_claim "thm:bf/proof-odd-long/c32"]
-theorem long_exists_w (hlong : OddLongCase p hA hB α) (hBi : Set.Finite (Bi : Set B))
+theorem long_exists_w [Countable A] (hlong : OddLongCase p hA hB α)
+    (hBi : Set.Finite (Bi : Set B))
     (gi : Bi →+ (⊤ : AddSubgroup A)) {k : ℕ} (h : StarK p α (k + 1) gi) {x : B}
     (hpx : p • x ∈ Bi) {β : Ordinal.{0}} (hxβ : x ∈ ulmSubgroup p β (G := B))
     (hβ : ω * α ≤ β) :
@@ -2004,7 +2031,8 @@ theorem long_exists_w (hlong : OddLongCase p hA hB α) (hBi : Set.Finite (Bi : S
 `h(x) = β ≥ ωα`, then `g_i` extends to an injective `g_{i+1}` on `⟨B_i, x⟩` satisfying `⋆_k`. From
 `long_exists_w`, `exists_adjoin_extension` and Lemma `adjoin`(2) (`adjoin_two`). -/
 @[paper_claim "thm:bf/proof-odd-long/c26"]
-theorem long_high_case (hlong : OddLongCase p hA hB α) (hBi : Set.Finite (Bi : Set B))
+theorem long_high_case [Countable A] (hlong : OddLongCase p hA hB α)
+    (hBi : Set.Finite (Bi : Set B))
     (gi : Bi →+ (⊤ : AddSubgroup A)) (hgi : Function.Injective gi) {k : ℕ}
     (h : StarK p α (k + 1) gi) {x : B} (hx : x ∉ Bi) (hpx : p • x ∈ Bi)
     (hxProper : IsProper p Bi x) {β : Ordinal.{0}} (hxβ : x ∈ ulmSubgroup p β (G := B))
@@ -2044,7 +2072,8 @@ respect to `B_i`), then its extension `g_{i+1}` to `⟨B_i, x⟩` satisfies `⋆
 `h(x) < ωα` (`long_low_exists`) and `h(x) ≥ ωα` (`long_high_case`). In the second case the step
 may lose one level, which is the precise form of the remark `thm:bf/proof-odd-long/c03`. -/
 @[paper_claim "thm:bf/proof-odd-long/c11", paper_claim "thm:bf/proof-odd-long/c03"]
-theorem countdown_step (C : AlgBFOddCondData p hA hB α a b) (hlong : OddLongCase p hA hB α)
+theorem countdown_step [Countable A] (C : AlgBFOddCondData p hA hB α a b)
+    (hlong : OddLongCase p hA hB α)
     (hBi : Set.Finite (Bi : Set B)) (gi : Bi →+ (⊤ : AddSubgroup A))
     (hgi : Function.Injective gi) {k : ℕ} (h : StarK p α (k + 1) gi) {x : B} (hx : x ∉ Bi)
     (hpx : p • x ∈ Bi) (hxProper : IsProper p Bi x) :
@@ -2112,12 +2141,8 @@ theorem countdown_fills_D {D : AddSubgroup B} (hD : Set.Finite (D : Set B)) (N :
   have : Finite D := hD.to_subtype
   exact AddSubgroup.eq_of_le_of_card_ge hle (by rw [hN, hcard N le_rfl])
 
-/-- **`[D : B_i]` is a power of `p`.** For `B_i ≤ D` with `D` finite, `|D| = p^N |B_i|` for some
-`N`: adjoining a normalized element multiplies the order by `p` (`card_adjoinElem`), until the
-domain is `D`. With `B_i = B` this is the paper's `n = log_p [D : B]`, the number of
-extensions. -/
-@[paper_claim "thm:bf/proof-odd-long/c08"]
-theorem exists_pow_index (hBp : IsPrimaryPGroup p B) {D : AddSubgroup B}
+/-- `exists_pow_index` by induction on `|D| - |B_i| ≤ k`. -/
+theorem exists_pow_index_aux (hBp : IsPrimaryPGroup p B) {D : AddSubgroup B}
     (hD : Set.Finite (D : Set B)) :
     ∀ (k : ℕ) (Bi : AddSubgroup B), Bi ≤ D → Nat.card D - Nat.card Bi ≤ k →
       ∃ N : ℕ, Nat.card D = p ^ N * Nat.card Bi := by
@@ -2150,13 +2175,24 @@ theorem exists_pow_index (hBp : IsPrimaryPGroup p B) {D : AddSubgroup B}
         obtain rfl := le_antisymm hBiD hDB
         exact ⟨0, by simp⟩
 
+/-- **`[D : B_i]` is a power of `p`.** For `B_i ≤ D` with `D` finite, `|D| = p^N |B_i|` for some
+`N`: adjoining a normalized element multiplies the order by `p` (`card_adjoinElem`), until the
+domain is `D` (`exists_pow_index_aux`). With `B_i = B` this is the paper's `n = log_p [D : B]`,
+the number of extensions. -/
+@[paper_claim "thm:bf/proof-odd-long/c08"]
+theorem exists_pow_index (hBp : IsPrimaryPGroup p B) {D : AddSubgroup B}
+    (hD : Set.Finite (D : Set B)) {Bi : AddSubgroup B} (hBiD : Bi ≤ D) :
+    ∃ N : ℕ, Nat.card D = p ^ N * Nat.card Bi :=
+  exists_pow_index_aux p hBp hD _ Bi hBiD le_rfl
+
 /-- **The countdown, induction step by step.** In the long case, let `g_i` be injective on
 `B_i ≤ D` with `[D : B_i] = p^N` and satisfy `⋆_N`. Then `g_i` extends to an injective map on `D`
 satisfying `⋆_0`. By induction on `N`: if `N = 0` then `B_i = D`; otherwise Lemma `normalize`
 gives the next `x` and `countdown_step` an extension to `⟨B_i, x⟩` with `⋆_{N-1}` and
 `[D : ⟨B_i, x⟩] = p^{N-1}`. So the map after `i` steps satisfies `⋆_{n-i}`. -/
 @[paper_claim "thm:bf/proof-odd-long/c12"]
-theorem countdown (C : AlgBFOddCondData p hA hB α a b) (hlong : OddLongCase p hA hB α)
+theorem countdown [Countable A] (C : AlgBFOddCondData p hA hB α a b)
+    (hlong : OddLongCase p hA hB α)
     {D : AddSubgroup B} (hD : Set.Finite (D : Set B)) :
     ∀ (N : ℕ) (Bi : AddSubgroup B) (hBiD : Bi ≤ D) (gi : Bi →+ (⊤ : AddSubgroup A)),
       Function.Injective gi → StarK p α N gi → Nat.card D = p ^ N * Nat.card Bi →
@@ -2198,11 +2234,12 @@ theorem countdown (C : AlgBFOddCondData p hA hB α a b) (hlong : OddLongCase p h
 `g_0 = g` satisfies `⋆_n` (`g_starK`), there are `n` extensions, and the last map, defined on
 `D`, satisfies `⋆_0`, which is all the height goal needs (`countdown`). -/
 @[paper_claim "thm:bf/proof-odd-long/c10"]
-theorem long_extension (C : AlgBFOddCondData p hA hB α a b) (hlong : OddLongCase p hA hB α)
+theorem long_extension [Countable A] (C : AlgBFOddCondData p hA hB α a b)
+    (hlong : OddLongCase p hA hB α)
     {D : AddSubgroup B} (hD : Set.Finite (D : Set B)) (hBD : tupleSubgroup b ≤ D) :
     ∃ f : D →+ (⊤ : AddSubgroup A), Function.Injective f ∧ StarK p α 0 f ∧
       ∀ y : tupleSubgroup b, (f ⟨y, hBD y.2⟩ : A) = (g p C y : A) := by
-  obtain ⟨N, hN⟩ := exists_pow_index p hB.primary hD _ (tupleSubgroup b) hBD le_rfl
+  obtain ⟨N, hN⟩ := exists_pow_index p hB.primary hD hBD
   let g0 : tupleSubgroup b →+ (⊤ : AddSubgroup A) :=
     ((tupleSubgroup a).subtype.comp (g p C)).codRestrict ⊤ fun _ ↦ AddSubgroup.mem_top _
   have hg0 : Function.Injective g0 := fun x y hxy ↦
