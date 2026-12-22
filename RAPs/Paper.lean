@@ -75,7 +75,7 @@ short case the paper uses Fuchs' extension lemma, which is not formalized, and L
 library's construction. In the "only if" direction the paper argues with infinitary formulas,
 and Lean plays the back and forth game directly.
 
-Of the 620 claims, 511 are checked, 49 of them by a different argument; 36 are not checked;
+Of the 620 claims, 511 are checked, 50 of them by a different argument; 36 are not checked;
 73 are set-up sentences that fix notation or announce a plan and assert nothing.
 
 ## What the tags guarantee, and what they do not

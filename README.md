@@ -88,7 +88,7 @@ which lists the modules in reading order.
   [`RAPs.Paper.BF.Statement.main_theorem`](RAPs/Paper/BF/Statement.lean). The same statement,
   put together from the cases of the walk-through, is
   [`RAPs.Paper.BF.EvenNecessity.main_theorem`](RAPs/Paper/BF/EvenNecessity.lean).
-- Of the paper's 620 claims, 511 are checked (49 of them by a different argument), 36 are not
+- Of the paper's 620 claims, 511 are checked (50 of them by a different argument), 36 are not
   checked, and 73 are set-up sentences that assert nothing. Of the 36, 28 need infinitary
   formulas; the others are the existence half of Zippin's theorem, Fuchs' extension lemma and
   nice systems, and four heuristic remarks with no precise statement.
