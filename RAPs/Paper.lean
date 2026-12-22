@@ -60,9 +60,23 @@ step, and ends with two lists:
 | Step 1, concluded: Claims 6, 7 and 8 and Rado's condition; Steps 2 and 3; the odd long case | `RAPs.Paper.BF.OddRest` |
 | The even case, the "only if" direction, and the corollary without parameters | `RAPs.Paper.BF.EvenNecessity` |
 
-The theorem itself, in the paper's form, is `RAPs.Paper.BF.Statement.main_theorem`. Its part 2
+The theorem itself, in the paper's form, is stated twice. `RAPs.Paper.BF.Statement.main_theorem`
+derives it from the library's three finished theorems, before any of the proof is read.
+`RAPs.Paper.BF.EvenNecessity.main_theorem` is the same statement at the end of the
+walk-through, put together from the cases above it: the "if" direction from the base, limit,
+odd and even cases as the paper proves them, the "only if" direction clause by clause. Part 2
 has the paper's equality of rooms in clause 2(d), where the library's `bf_even_iff_algebraic`
 has one inequality.
+
+Three places where the walk-through does not follow the paper's own argument are worth knowing
+before reading; each module's list has the details. Where the paper invokes the induction
+hypothesis at a lower rank, Lean calls the library's finished theorem at that rank. In the even
+short case the paper uses Fuchs' extension lemma, which is not formalized, and Lean uses the
+library's construction. In the "only if" direction the paper argues with infinitary formulas,
+and Lean plays the back and forth game directly.
+
+Of the 620 claims, 511 are checked, 49 of them by a different argument; 36 are not checked;
+73 are set-up sentences that fix notation or announce a plan and assert nothing.
 
 ## What the tags guarantee, and what they do not
 
